@@ -1,0 +1,62 @@
+# Stichfieber – Hinweise für Claude Code
+
+Stichfieber ist ein Stichkartenspiel (Rams-Familie) für 3–4 Spieler, Variante für 5. Dieses Repository enthält die Online-Version: Jeder Spieler spielt im Browser auf seinem Handy, ein Tablet kann optional das gemeinsame Spielfeld zeigen, Spieler von außerhalb sehen ein kompaktes Spielfeld auf dem Handy.
+
+Privates Projekt. Keine Infrastruktur, Konten, Bibliotheken oder Daten der Reinhardt Automobile GmbH verwenden.
+
+## Maßgebliche Dokumente
+
+Lies vor jeder Änderung an Spiellogik oder Architektur:
+
+- `docs/spielregeln.md` – verbindliche Spielregeln
+- `docs/technisches-konzept.md` – Architektur, Zustandsmaschine, Regel-Kennungen R-01 bis R-15, Protokoll, Betrieb, Umsetzungsschritte
+- `docs/entscheidungen.md` – getroffene Entscheidungen mit Begründung
+
+Weichen Code und Dokumente voneinander ab, gelten die Dokumente. Widersprüche nicht still auflösen, sondern nachfragen.
+
+## Architekturregeln
+
+- **Der Server führt das Spiel.** Clients senden nur Aktionen; der Server prüft jede Aktion gegen die Regeln und schickt jedem Gerät eine gefilterte Sicht.
+- **Verdeckte Informationen verlassen den Server nie** in Richtung eines Geräts, das sie nicht sehen darf (fremde Hände, Stock, Ablage).
+- **`engine/` ist reines Python ohne I/O:** kein FastAPI, kein Netzwerk, keine Datenbank, keine Uhrzeit, kein globaler Zufall. Zufall nur über einen übergebenen Generator mit Startwert.
+- **Regel-Kennungen:** Jede Regelprüfung, jeder Fehlercode und jeder Test verweist auf seine Kennung (z. B. `R-02`).
+- Mischen im Betrieb mit `secrets.SystemRandom`; in Tests mit festem Startwert.
+
+## Technik
+
+- Python 3.12, FastAPI, Pydantic v2, uvicorn, WebSockets
+- Persistenz: Firestore (lokal über den Firestore-Emulator)
+- Frontend: TypeScript, Vite, Preact; Gestaltung nach dem Design System „Stichfieber“ (Farben, Schriften Baloo 2 und Nunito, Kartenlayout, Fieberthermometer)
+- Betrieb: Cloud Run in europe-west1, eigenes privates Google-Cloud-Projekt, `max-instances=1`
+- Werkzeuge: `uv` für Python-Abhängigkeiten, `ruff` für Lint und Format, `mypy --strict` für `engine/`, `pytest` und `hypothesis` für Tests
+
+## Verzeichnisse (Zielbild)
+
+```
+engine/   Regeln, Zustandsmaschine, Wertung
+server/   FastAPI: REST, WebSocket, Räume, Sichtfilter, Persistenz
+web/      Frontend: Ansichten Handy und Tisch, Landingpage
+tests/    engine, server, e2e
+infra/    Dockerfile, cloudbuild.yaml, Cloud-Run-Konfiguration
+docs/     Regeln, Konzept, Entscheidungen
+```
+
+## Arbeitsweise
+
+- Vor größeren Änderungen einen Plan vorlegen (Plan-Modus) und auf Freigabe warten.
+- In kleinen, nachvollziehbaren Schritten arbeiten; jeder Schritt endet mit grünen Tests.
+- Neue Regel- oder Architekturentscheidungen in `docs/entscheidungen.md` eintragen.
+- Commit-Nachrichten auf Deutsch im Format `bereich: kurze Beschreibung` (z. B. `engine: Bedienpflicht R-02 prüfen`).
+- Nicht ohne Rückfrage: pushen, Abhängigkeiten mit Netzwerkzugriff im Betrieb hinzufügen, Cloud-Ressourcen anlegen oder ändern.
+- Texte in der Oberfläche auf Deutsch, zentral abgelegt (spätere Übersetzung möglich). Code, Bezeichner und Kommentare auf Englisch; Fachbegriffe des Spiels dürfen deutsch bleiben (`stich`, `trumpf`, `stock`).
+
+## Befehle
+
+Werden mit dem Aufbau des Projekts ergänzt (Phase 2 im Konzept). Vorgesehen:
+
+```bash
+uv sync                 # Abhängigkeiten installieren
+uv run pytest           # alle Tests
+uv run ruff check .     # Lint
+uv run mypy engine      # Typprüfung der Engine
+```

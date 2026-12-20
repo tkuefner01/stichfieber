@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+
+# Node / Frontend
+node_modules/
+web/dist/
+.vite/
+
+# Umgebung und Geheimnisse
+.env
+.env.*
+!.env.example
+*.pem
+*-key.json
+service-account*.json
+
+# Claude Code: persönliche Einstellungen nicht einchecken
+.claude/settings.local.json
+
+# Editor / System
+.DS_Store
+Thumbs.db
