@@ -78,7 +78,10 @@ export function useGame(): Game {
             const me = viewRef.current?.ich?.sitz ?? null;
             const text = eventText(event, viewRef.current, me);
             if (text) notify(text);
-            const sound = soundFor(event, me);
+            const sound = soundFor(event, me, {
+              role: joinRole,
+              tableConnected: viewRef.current?.tisch_verbunden ?? false,
+            });
             if (sound) playSound(sound);
           },
           onError: (error) => {

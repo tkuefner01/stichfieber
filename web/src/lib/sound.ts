@@ -1,19 +1,35 @@
 // Sounds synthesised with Web Audio (E-31): no files, no third parties.
 
 import type { GameEvent } from "../net/protocol";
+import type { Role } from "../net/session";
 import { getSettings } from "../settings/settings";
 
-export type SoundId = "dran" | "karte" | "stich_eigen" | "stich_fremd" | "umdrehen" | "tick" | "sieg";
+export type SoundId = "dran" | "karte" | "stich_eigen" | "stich_fremd" | "stich" | "umdrehen" | "tick" | "sieg";
 
-/** Which sound a game event makes for the player in `meSeat` (null: none). */
-export function soundFor(event: GameEvent, meSeat: number | null): SoundId | null {
+export interface SoundContext {
+  role: Role;
+  tableConnected: boolean;
+}
+
+/**
+ * Which sound a game event makes on this device (null: none). E-35: with a table
+ * connected, the table plays the shared sounds and phones keep only the personal ones.
+ */
+export function soundFor(
+  event: GameEvent,
+  meSeat: number | null,
+  context: SoundContext = { role: "spieler", tableConnected: false },
+): SoundId | null {
+  const shared = context.role === "tisch" || !context.tableConnected;
   switch (event.art) {
     case "karte_gespielt":
-      return "karte";
+      return shared ? "karte" : null;
     case "stich_gewonnen":
-      return event.daten.sitz === meSeat ? "stich_eigen" : "stich_fremd";
+      if (context.role === "tisch") return "stich";
+      if (event.daten.sitz === meSeat) return "stich_eigen";
+      return shared ? "stich_fremd" : null;
     case "spiel_gewonnen":
-      return "sieg";
+      return shared ? "sieg" : null;
     default:
       return null;
   }
@@ -94,6 +110,12 @@ const RECIPES: Record<SoundId, (c: AudioContext, t: number) => void> = {
   },
   // soft whoosh
   stich_fremd: (c, t) => noise(c, t, 0.32, 600, 2400, 0.35),
+  // table: the trick is gathered – whoosh with a friendly two-note close
+  stich: (c, t) => {
+    noise(c, t, 0.3, 600, 2400, 0.3);
+    tone(c, 659, t + 0.18, 0.25, "triangle", 0.55);
+    tone(c, 880, t + 0.28, 0.35, "triangle", 0.55);
+  },
   // muffled double flick
   umdrehen: (c, t) => {
     noise(c, t, 0.09, 1800, 700, 0.5);

@@ -1,7 +1,7 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
+import { useEffect, useLayoutEffect, useRef } from "preact/hooks";
 import { parseCard } from "../lib/cards";
-import { boxOf, flyCopy, takeBox, TRICK_AWAY_MS, TRICK_HOLD_MS, type Box } from "../lib/motion";
-import { motionEnabled } from "../settings/settings";
+import { boxOf, flyCopy, takeBox, type Box } from "../lib/motion";
+import { useTrickAway } from "../lib/trickAway";
 import type { Play, PlayerInfo, View } from "../net/protocol";
 import { t } from "../texts/de";
 import { Card } from "./Card";
@@ -41,37 +41,6 @@ function rowBox(board: HTMLElement | null, seat: number): Box | undefined {
   return { left: r.left + 24, top: r.top + (r.height - height) / 2, width: height * 0.65, height };
 }
 
-/**
- * A finished trick stays for a moment with its winner highlighted, then glides to the
- * winner's row and the board shows the line "Letzter Stich an …" (only with motion on;
- * without motion the trick stays in place until the next card, as before).
- */
-function useTrickAway(board: { current: HTMLElement | null }, lastKey: string | null, winner: number | null, live: boolean) {
-  const [away, setAway] = useState<string | null>(null);
-  useEffect(() => {
-    if (!lastKey || winner === null || !live || !motionEnabled()) return;
-    let cancelled = false;
-    const id = window.setTimeout(() => {
-      const el = board.current;
-      const target = rowBox(el, winner);
-      const cards = [...(el?.querySelectorAll<HTMLElement>(".stich .sf-card") ?? [])];
-      const flights = target
-        ? cards.map((card, i) => {
-            const from = boxOf(card);
-            card.style.visibility = "hidden";
-            return flyCopy(card, from, target, { ms: TRICK_AWAY_MS, delay: i * 40, fadeOut: true });
-          })
-        : [];
-      void Promise.all(flights).then(() => !cancelled && setAway(lastKey));
-    }, TRICK_HOLD_MS);
-    return () => {
-      cancelled = true;
-      window.clearTimeout(id);
-    };
-  }, [lastKey]);
-  return away;
-}
-
 /** Compact game field for phones: trump, current trick, all players with mini thermometer. */
 export function CompactBoard({ view, meSeat }: BoardProps) {
   const board = useRef<HTMLElement>(null);
@@ -83,7 +52,14 @@ export function CompactBoard({ view, meSeat }: BoardProps) {
   const inRound = view.phase === "stiche" || view.phase === "wertung";
   const last = inRound && view.spieler.some((p) => (p.stiche ?? 0) > 0) ? view.letzter_stich : null;
   const lastKey = last ? last.karten.map((p) => p.karte).join(",") : null;
-  const away = useTrickAway(board, view.stich.length === 0 ? lastKey : null, last?.gewinner ?? null, ready.current);
+  const away = useTrickAway(
+    board,
+    view.stich.length === 0 ? lastKey : null,
+    last?.gewinner ?? null,
+    ready.current,
+    rowBox,
+    ".stich .sf-card",
+  );
   const showLast = view.stich.length === 0 && last !== null && away !== lastKey;
   const plays = showLast ? last.karten : view.stich;
   return (

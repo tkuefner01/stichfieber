@@ -1,10 +1,13 @@
+import { useEffect, useLayoutEffect, useRef } from "preact/hooks";
 import { Card } from "../components/Card";
 import { lastTrickText, LastTrickLine, playerNote } from "../components/CompactBoard";
 import { Countdown } from "../components/Countdown";
 import { QrCode } from "../components/QrCode";
 import { Thermometer } from "../components/Thermometer";
 import { TrumpIndicator } from "../components/TrumpIndicator";
+import { boxOf, flyCopy, type Box } from "../lib/motion";
 import { seatPosition, trickOffset } from "../lib/table";
+import { useTrickAway } from "../lib/trickAway";
 import type { Play, PlayerInfo, View } from "../net/protocol";
 import type { Game } from "../state/useGame";
 import { t } from "../texts/de";
@@ -13,13 +16,36 @@ import { joinLink } from "./Lobby";
 
 const pct = (p: { x: number; y: number }) => ({ left: `${p.x}%`, top: `${p.y}%` });
 
+/** A card-sized box in the middle of a seat: where its cards come from and tricks go to. */
+function seatBox(area: HTMLElement | null, seat: number): Box | undefined {
+  const el = area?.querySelector(`.platz[data-sitz="${seat}"]`);
+  if (!el) return undefined;
+  const r = boxOf(el);
+  const height = Math.min(r.height * 0.9, 110);
+  const width = height * 0.65;
+  return { left: r.left + (r.width - width) / 2, top: r.top + (r.height - height) / 2, width, height };
+}
+
 /** The tablet during a round (E-32): seats around an oval table, the trick in the middle. */
 export function TableGame({ view, game }: { view: View; game: Game }) {
   const count = view.spieler.length;
   const deadline = deadlineOf(view, game.receivedAt);
+  const area = useRef<HTMLElement>(null);
+  // Cards that appear after the table is on screen fly in; not on first render or reload.
+  const ready = useRef(false);
+  useEffect(() => void (ready.current = true), []);
   const inRound = view.phase === "stiche" || view.phase === "wertung";
   const last = inRound && view.spieler.some((p) => (p.stiche ?? 0) > 0) ? view.letzter_stich : null;
-  const showLast = view.stich.length === 0 && last !== null;
+  const lastKey = last ? last.karten.map((p) => p.karte).join(",") : null;
+  const away = useTrickAway(
+    area,
+    view.stich.length === 0 ? lastKey : null,
+    last?.gewinner ?? null,
+    ready.current,
+    seatBox,
+    ".oval .sf-card",
+  );
+  const showLast = view.stich.length === 0 && last !== null && away !== lastKey;
   const plays = showLast ? last.karten : view.stich;
   const status = statusText(view, null);
   // Seats are numbered in play order; the list index is the seat number.
@@ -46,11 +72,18 @@ export function TableGame({ view, game }: { view: View; game: Game }) {
         </div>
       </header>
 
-      <section class="tischflaeche" data-testid="tisch">
+      <section class="tischflaeche" data-testid="tisch" ref={area}>
         <div class="oval">
           {plays.length === 0 && view.phase === "stiche" && <span class="leer">{t.table.trickEmpty}</span>}
           {plays.map((play) => (
-            <TrickCard key={play.karte} play={play} winner={showLast && play.sitz === last.gewinner} pos={trickOffset(indexOf(play.sitz), count)} />
+            <TrickCard
+              key={play.karte}
+              play={play}
+              winner={showLast && play.sitz === last.gewinner}
+              pos={trickOffset(indexOf(play.sitz), count)}
+              flyIn={ready.current}
+              area={area}
+            />
           ))}
         </div>
         {view.spieler.map((p, i) => (
@@ -61,9 +94,25 @@ export function TableGame({ view, game }: { view: View; game: Game }) {
   );
 }
 
-function TrickCard({ play, winner, pos }: { play: Play; winner: boolean; pos: { x: number; y: number } }) {
+interface TrickCardProps {
+  play: Play;
+  winner: boolean;
+  pos: { x: number; y: number };
+  flyIn: boolean;
+  area: { current: HTMLElement | null };
+}
+
+/** A card of the trick; a newly played card flies in from its player's seat. */
+function TrickCard({ play, winner, pos, flyIn, area }: TrickCardProps) {
+  const figure = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    if (!flyIn) return;
+    const card = figure.current?.querySelector<HTMLElement>(".sf-card");
+    const from = seatBox(area.current, play.sitz);
+    if (card && from) void flyCopy(card, from, boxOf(card), { hideOriginal: true, ms: 420 });
+  }, []);
   return (
-    <figure class={winner ? "stichkarte gewinner" : "stichkarte"} style={pct(pos)} data-sitz-karte={play.sitz}>
+    <figure ref={figure} class={winner ? "stichkarte gewinner" : "stichkarte"} style={pct(pos)} data-sitz-karte={play.sitz}>
       <Card code={play.karte} scale={0.62} />
     </figure>
   );
