@@ -11,7 +11,9 @@ import { Thermometer } from "./components/Thermometer";
 import { Toasts } from "./components/Toast";
 import { TrumpIndicator } from "./components/TrumpIndicator";
 import type { PlayerInfo, View } from "./net/protocol";
+import { TableGame } from "./screens/TableGame";
 import { updateSettings, useSettings } from "./settings/settings";
+import type { Game } from "./state/useGame";
 import { THEMES, type ThemeId } from "./settings/themes";
 import { t } from "./texts/de";
 
@@ -52,6 +54,39 @@ function Section({ title, children }: { title: string; children: preact.Componen
       <h2>{title}</h2>
       {children}
     </section>
+  );
+}
+
+const EXTRA: PlayerInfo = { id: "e", spitzname: "Emil", verbunden: true, sitz: 4, punkte: 18, aktiv: true, stiche: 0 };
+
+/** The round table with 3, 4 or 5 seats (E-32), in a tablet-sized frame. */
+function TablePreview() {
+  const [count, setCount] = useState(4);
+  const seats = [...players, EXTRA].slice(0, count);
+  const view: View = {
+    ...sampleView,
+    spieler: seats,
+    am_zug: count - 1,
+    stich: [
+      { sitz: 0, karte: "P-10" },
+      { sitz: 1, karte: "P-K" },
+      { sitz: 2, karte: "H-7" },
+    ].slice(0, count - 1),
+  };
+  const game = { receivedAt: Date.now() } as Game;
+  return (
+    <>
+      <div class="wahl" role="radiogroup">
+        {[3, 4, 5].map((n) => (
+          <button key={n} type="button" role="radio" aria-checked={count === n} class={count === n ? "an" : ""} onClick={() => setCount(n)}>
+            {n}
+          </button>
+        ))}
+      </div>
+      <div class="galerie-tisch">
+        <TableGame view={view} game={game} />
+      </div>
+    </>
   );
 }
 
@@ -131,6 +166,9 @@ export function Gallery() {
       </Section>
       <Section title="Spielfeld-Leiste">
         <CompactBoard view={sampleView} meSeat={1} />
+      </Section>
+      <Section title="Tisch (Tablet quer)">
+        <TablePreview />
       </Section>
       <Section title="Knöpfe und Countdown">
         <Button kind="primaer">Spiel starten</Button>

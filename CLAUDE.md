@@ -69,7 +69,7 @@ cd web && npm install && npx playwright install chromium webkit   # Frontend ein
 cd web && npm run typecheck && npm test   # TypeScript und Vitest
 cd web && npm run build                   # nach web/dist, uvicorn liefert es unter /spiel/ aus
 cd web && npm run dev                     # Vite-Dev-Server, Proxy /api und /ws auf :8000
-cd web && npm run e2e                     # Abnahme Schritt 4: 4 iPhones spielen eine ganze Partie
+cd web && npm run e2e                     # Abnahme Schritt 4 und 5: 4 iPhones; Tablet als Tisch mit 3 iPhones
 ```
 
 Protokoll: `docs/protokoll.md`. Servertests nutzen eine feste Uhr (`FakeClock`) und rufen `RoomManager.tick` direkt auf; Hintergrundschleifen sind in Tests aus (`background=False`).

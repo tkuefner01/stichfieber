@@ -4,7 +4,7 @@ Online-Version des Kartenspiels **Stichfieber**: Jeder Spieler spielt auf seinem
 
 ## Stand
 
-Phase 4 von 8: Spiel-Engine (`engine/`), lokaler Server (`server/`) und Handy-Ansicht (`web/`, Preact + Vite + TypeScript, gestaltet nach dem Design System „Stichfieber“). Man kann eine komplette Partie mit 3 bis 5 Handys im WLAN spielen. Nächster Schritt: Tisch-Ansicht (siehe `docs/technisches-konzept.md`, Abschnitt 13).
+Phase 5 von 8: Spiel-Engine (`engine/`), lokaler Server (`server/`), Handy-Ansicht und Tisch-Ansicht für ein Tablet (`web/`, Preact + Vite + TypeScript, gestaltet nach dem Design System „Stichfieber“). Man kann eine komplette Partie mit 3 bis 5 Handys im WLAN spielen, auf Wunsch mit einem Tablet als gemeinsamem Spielfeld. Nächster Schritt: Ausrollen auf Cloud Run (siehe `docs/technisches-konzept.md`, Abschnitt 13).
 
 ## Entwicklung
 
@@ -29,7 +29,7 @@ npm run dev          # Vite auf :5173/spiel/, leitet /api und /ws an uvicorn auf
 npm run typecheck    # TypeScript prüfen
 npm test             # Unit-Tests (Vitest)
 npm run build        # nach web/dist, wird von uvicorn unter /spiel/ ausgeliefert
-npm run e2e          # baut und lässt 4 iPhones (WebKit) eine ganze Partie spielen
+npm run e2e          # baut; 4 iPhones spielen eine ganze Partie, dann Tablet als Tisch mit 3 iPhones
 ```
 
 Alle Bausteine zum Ansehen: `/spiel/#galerie`. Screenshots des e2e-Tests je Phase: `web/test-results/screens/`.
@@ -42,6 +42,8 @@ Alle Bausteine zum Ansehen: `/spiel/#galerie`. Screenshots des e2e-Tests je Phas
 3. IP-Adresse des Macs: `ipconfig getifaddr en0`
 4. Auf einem Handy `http://<IP>:8000/spiel/` öffnen, Spitznamen eingeben, „Raum erstellen“.
 5. Die anderen öffnen den angezeigten Link oder geben den Raumcode ein. Der Gastgeber startet das Spiel.
+
+**Mit Tablet als Tisch:** Auf dem Tablet (quer) `http://<IP>:8000/spiel/` öffnen, „Als Tisch öffnen (Tablet)“ → „Neuen Raum anlegen“. Die Handys scannen den QR-Code, das Tablet startet das Spiel und führt durch die Wertung. Ein Tablet kann auch per Raumcode zu einem laufenden Raum dazukommen („Als Tisch dazukommen“); es zeigt dann nur an. Mit Tablet blenden die Handys ihr Spielfeld standardmäßig aus, und die gemeinsamen Klänge kommen vom Tablet.
 
 Ohne HTTPS gibt es im WLAN kein „Teilen“ und kein Wachhalten des Bildschirms (Wake Lock); die App bietet dann „Link kopieren“. Mit eigener Domain und HTTPS (Schritt 6) gehen beide.
 

@@ -427,6 +427,15 @@ html[data-rolle="tisch"] .einstellungen-knopf {
   box-shadow: inset 0 0 0 10px var(--surface-2);
   color: var(--surface-ink);
 }
+.oval .stichkarte .sf-card {
+  --k: 0.62;
+}
+/* Lower tablets (1024×768): smaller cards so five fit without overlapping. */
+@media (max-height: 820px) {
+  .oval .stichkarte .sf-card {
+    --k: 0.5;
+  }
+}
 .oval .stichkarte {
   position: absolute;
   margin: 0;
@@ -503,8 +512,7 @@ html[data-rolle="tisch"] .einstellungen-knopf {
   white-space: nowrap;
 }
 .platz .offline {
-  font: 700 13px/1 var(--font-text);
-  color: var(--surface-muted);
+  font-weight: 700;
 }
 .platz small {
   font-size: 15px;
@@ -559,4 +567,14 @@ html[data-rolle="tisch"] .wertung .sf-trumpf {
 }
 html[data-rolle="tisch"] .sf-toast {
   font-size: 22px;
+}
+/* Galerie: Tisch in einem Tablet-Rahmen */
+.galerie-tisch {
+  width: 1024px;
+  max-width: none;
+  border: 2px dashed var(--ink-muted);
+  overflow: hidden;
+}
+.galerie-tisch .tisch {
+  height: 700px;
 }

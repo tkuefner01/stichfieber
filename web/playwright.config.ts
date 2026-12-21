@@ -15,7 +15,11 @@ export default defineConfig({
     baseURL: `http://localhost:${PORT}`,
     trace: "retain-on-failure",
   },
-  projects: [{ name: "iphone", use: { ...devices["iPhone 13"] } }],
+  projects: [
+    { name: "iphone", testMatch: "game.spec.ts", use: { ...devices["iPhone 13"] } },
+    // Abnahme Schritt 5: the tablet as table, phones join by its QR code.
+    { name: "tablet", testMatch: "table.spec.ts", use: { ...devices["iPad (gen 7) landscape"] } },
+  ],
   webServer: {
     command: `env -u FIRESTORE_EMULATOR_HOST -u GOOGLE_CLOUD_PROJECT uv run uvicorn server.app:create_app --factory --port ${PORT}`,
     cwd: "..",

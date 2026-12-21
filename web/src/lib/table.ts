@@ -24,5 +24,5 @@ export function seatPosition(index: number, count: number): Point {
 
 /** Centre of the card a seat plays, inside the oval: towards that seat. */
 export function trickOffset(index: number, count: number): Point {
-  return onEllipse(seatAngle(index, count), 26, 22);
+  return onEllipse(seatAngle(index, count), 30, 27);
 }

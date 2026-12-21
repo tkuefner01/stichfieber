@@ -113,7 +113,7 @@ function TrickCard({ play, winner, pos, flyIn, area }: TrickCardProps) {
   }, []);
   return (
     <figure ref={figure} class={winner ? "stichkarte gewinner" : "stichkarte"} style={pct(pos)} data-sitz-karte={play.sitz}>
-      <Card code={play.karte} scale={0.62} />
+      <Card code={play.karte} />
     </figure>
   );
 }
@@ -124,9 +124,11 @@ function Seat({ player, view, style }: { player: PlayerInfo; view: View; style: 
     <div class={classes.join(" ")} style={style} data-sitz={player.sitz} data-testid="platz">
       <div class="name">
         <b>{player.spitzname}</b>
-        {!player.verbunden && <span class="offline">⚡ {t.table.offline}</span>}
       </div>
-      <small>{playerNote(player, view)}</small>
+      <small>
+        {playerNote(player, view)}
+        {!player.verbunden && <span class="offline"> ⚡ {t.table.offline}</span>}
+      </small>
       <Thermometer points={player.punkte ?? 20} compact />
     </div>
   );
