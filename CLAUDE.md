@@ -52,11 +52,13 @@ docs/     Regeln, Konzept, Entscheidungen
 
 ## Befehle
 
-Werden mit dem Aufbau des Projekts ergänzt (Phase 2 im Konzept). Vorgesehen:
-
 ```bash
-uv sync                 # Abhängigkeiten installieren
-uv run pytest           # alle Tests
-uv run ruff check .     # Lint
-uv run mypy engine      # Typprüfung der Engine
+uv sync                                   # Abhängigkeiten installieren (inkl. Python 3.12)
+uv run pytest                             # alle schnellen Tests (Regeln, Hypothesis, kleine Simulation)
+uv run pytest -m slow                     # 10.000 Zufallspartien je Spielerzahl (mehrere Minuten)
+uv run ruff check . && uv run ruff format --check .   # Lint und Format
+uv run mypy                               # Typprüfung der Engine (strict)
+uv run python scripts/simulate.py --games 10000       # Simulation mit Balancing-Statistik
 ```
+
+Regeltests tragen `@pytest.mark.rule("R-xx")`; `tests/engine/test_rule_coverage.py` prüft, dass jede Regel R-01 bis R-15 mindestens einen Test hat.

@@ -4,7 +4,15 @@ Online-Version des Kartenspiels **Stichfieber**: Jeder Spieler spielt auf seinem
 
 ## Stand
 
-Phase 1 von 8: Dokumentation und Repository angelegt. Nächster Schritt: Spiel-Engine (siehe `docs/technisches-konzept.md`, Abschnitt 13).
+Phase 2 von 8: Spiel-Engine (`engine/`) mit Zustandsmaschine, Regeln R-01 bis R-15, Wertung und 5-Spieler-Variante; Regeltests, Hypothesis-Invarianten und Simulation. Nächster Schritt: Server lokal (siehe `docs/technisches-konzept.md`, Abschnitt 13).
+
+## Entwicklung
+
+```bash
+uv sync
+uv run pytest
+uv run python scripts/simulate.py --games 1000
+```
 
 ## Dokumentation
 
