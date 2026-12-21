@@ -1,6 +1,6 @@
 # Stichfieber – Spielregeln
 
-Stand: 20.12.2026 · Thomas Küfner
+Stand: 21.12.2026 · Thomas Küfner
 
 Alle starten mit 20 Punkten. Jeder Stich zählt Punkte herunter, und wer zuerst bei 0 ist, gewinnt. Wer mitspielt und keinen Stich macht, bekommt Strafpunkte. In jeder Runde entscheidet man deshalb neu: mitspielen oder aussetzen?
 
@@ -13,7 +13,7 @@ Alle starten mit 20 Punkten. Jeder Stich zählt Punkte herunter, und wer zuerst 
 | Start | jeder Spieler hat 20 Punkte |
 | Ziel | als Erster 0 Punkte erreichen |
 | Pro Stich | −1 Punkt (bei Herz-Trumpf −2) |
-| Kein Stich | +5 Punkte (bei Herz-Trumpf +10) |
+| Kein Stich | +5 Punkte (bei Herz-Trumpf +10); bei 5 Spielern +3 (bei Herz-Trumpf +6) |
 
 ## Kartenrangfolge
 
@@ -59,6 +59,8 @@ Jeder Spieler notiert 20 Punkte. Ein Spieler wird per Los zum ersten Geber besti
 | mitgespielt, kein Stich | +5 Punkte | +10 Punkte |
 | ausgesetzt | 0 | 0 |
 
+Bei 5 Spielern gilt für „mitgespielt, kein Stich“ +3 Punkte, bei Herz-Trumpf +6 (siehe Variante für 5 Spieler).
+
 **Beispiel:** Anna macht in einer Herzrunde 2 Stiche und geht von 9 auf 5 Punkte. Ben spielt mit, macht keinen Stich und geht von 6 auf 16 Punkte.
 
 ## Variante für 5 Spieler
@@ -68,6 +70,7 @@ Bei 5 Spielern liegen nach dem Geben nur 7 Karten im Stock. Das reicht nicht, we
 - Die beim Tauschen abgelegten Karten kommen verdeckt auf einen **Ablagestapel**.
 - Ist der Stock leer und ein Spieler möchte noch tauschen, wird der Ablagestapel gemischt und bildet den **neuen Stock**.
 - Wer erst einen Teil seiner Karten ziehen konnte, zieht den Rest aus dem neuen Stock.
+- Wer mitspielt und keinen Stich macht, bekommt nur **+3 Punkte** (bei Herz-Trumpf +6). Mit 5 Spielern teilen sich mehr Spieler die 5 Stiche; bei +5 würden die Punkte oft eher steigen als fallen.
 
 Alle anderen Regeln bleiben gleich. Mit 6 oder mehr Spielern ist Stichfieber nicht spielbar.
 

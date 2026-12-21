@@ -8,7 +8,7 @@ Stichfieber Online läuft im Browser ohne App-Installation. Jeder Spieler spielt
 
 | Thema | Festlegung |
 | --- | --- |
-| Spielregeln | Dokument „Stichfieber – Spielregeln“, Stand 20.12.2026 |
+| Spielregeln | Dokument „Stichfieber – Spielregeln“, Stand 21.12.2026 |
 | Spieler | 3–4, Variante für 5 Spieler (Ablage wird neu gemischt) |
 | Spielorte | am selben Tisch, von zu Hause oder gemischt |
 | Geräte | Handy je Spieler (Pflicht), Tablet als Spielfeld (optional) |
@@ -81,12 +81,12 @@ Jede Regel bekommt eine Kennung. Tests, Fehlermeldungen und das Regeldokument ve
 | R-04 | Höchster Trumpf gewinnt, sonst höchste Karte der ausgespielten Farbe | Stichauswertung |
 | R-05 | Tausch höchstens 3 Karten | Anzahl 0–3, Karten müssen auf der Hand sein |
 | R-06 | Stock leer: kein Tausch mehr (3–4 Spieler) | Anzahl begrenzt auf Stockgröße |
-| R-07 | 5 Spieler: Ablage neu mischen, wenn der Stock leer ist | Engine-Variante „fuenf\_spieler“ |
+| R-07 | 5 Spieler: Ablage neu mischen, wenn der Stock leer ist | Engine-Variante „fuenf\_spieler“ (dort auch Strafe +3, R-12) |
 | R-08 | Erster Spieler spielt immer mit | Aktion „aussetzen“ für ihn gesperrt |
 | R-09 | Kreuz Trumpf: alle spielen mit | Phase ENTSCHEIDEN entfällt |
 | R-10 | Aussetzen höchstens zweimal hintereinander | Zähler je Spieler |
 | R-11 | Unter 3 Punkten kein Aussetzen | Punktestand < 3 sperrt „aussetzen“ |
-| R-12 | Wertung: −1 je Stich, +5 ohne Stich; Herz doppelt | Wertungsfunktion |
+| R-12 | Wertung: −1 je Stich, +5 ohne Stich (5 Spieler: +3); Herz doppelt | Wertungsfunktion |
 | R-13 | Alle anderen setzen aus: erster Spieler erhält 5 Stiche | Sonderfall in ENTSCHEIDEN |
 | R-14 | Sieg bei 0 oder weniger; bei Gleichstand gewinnt, wer weiter unter 0 liegt | Prüfung nach jeder Wertung |
 

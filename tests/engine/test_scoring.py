@@ -44,7 +44,29 @@ def play_round(state: GameState) -> tuple[GameState, list[object]]:
     ],
 )
 def test_r12_player_delta(trump: Suit, active: bool, tricks: int, delta: int) -> None:
-    assert player_delta(trump, active, tricks) == delta
+    for num_players in (3, 4):
+        assert player_delta(trump, active, tricks, num_players) == delta
+
+
+@pytest.mark.rule("R-12")
+@pytest.mark.parametrize(
+    ("trump", "active", "tricks", "delta"),
+    [
+        (Suit.PIK, True, 0, 3),  # E-18: five players, penalty 3
+        (Suit.HERZ, True, 0, 6),  # doubled with Herz
+        (Suit.PIK, True, 2, -2),  # tricks unchanged
+        (Suit.HERZ, True, 1, -2),
+        (Suit.PIK, False, 0, 0),
+    ],
+)
+def test_r12_five_players_penalty_three(trump: Suit, active: bool, tricks: int, delta: int) -> None:
+    assert player_delta(trump, active, tricks, 5) == delta
+
+
+@pytest.mark.rule("R-12")
+def test_r12_round_deltas_use_player_count() -> None:
+    assert round_deltas(Suit.PIK, [True] * 4, [5, 0, 0, 0]) == (-5, 5, 5, 5)
+    assert round_deltas(Suit.PIK, [True] * 5, [5, 0, 0, 0, 0]) == (-5, 3, 3, 3, 3)
 
 
 @pytest.mark.rule("R-12")
@@ -63,10 +85,21 @@ def test_r12_round_scoring_matches_tricks() -> None:
     assert result is not None
     assert sum(result.tricks) == 5
     for p in state.players:
-        assert result.deltas[p.seat] == player_delta(Suit.HERZ, True, result.tricks[p.seat])
+        assert result.deltas[p.seat] == player_delta(Suit.HERZ, True, result.tricks[p.seat], 4)
         assert p.points == 20 + result.deltas[p.seat]
     assert sum(isinstance(e, TrickWon) for e in events) == 5
     assert any(isinstance(e, RoundScored) for e in events)
+
+
+@pytest.mark.rule("R-12")
+def test_r12_five_player_round_scores_penalty_three() -> None:
+    state, _ = play_round(to_decisions(5, trump=Suit.KREUZ))
+    result = state.last_result
+    assert result is not None
+    for p in state.players:
+        tricks = result.tricks[p.seat]
+        assert result.deltas[p.seat] == (3 if tricks == 0 else -tricks)
+        assert p.points == 20 + result.deltas[p.seat]
 
 
 def test_trick_play_order_skips_players_who_sit_out() -> None:

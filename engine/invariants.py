@@ -74,7 +74,9 @@ def check_state(state: GameState) -> None:
         if result.all_others_out:
             _check(result.tricks[first] == TRICKS_PER_ROUND, "R-13 five tricks to first")
         for seat, delta in enumerate(result.deltas):
-            expected = player_delta(result.trump, result.active[seat], result.tricks[seat])
+            expected = player_delta(
+                result.trump, result.active[seat], result.tricks[seat], state.num_players
+            )
             _check(delta == expected, "R-12 scoring matches tricks")
 
     if phase not in (Phase.ENDE,):
