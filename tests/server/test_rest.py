@@ -1,0 +1,43 @@
+from __future__ import annotations
+
+from fastapi.testclient import TestClient
+
+from server.codes import ROOM_CODE_ALPHABET
+from tests.server.conftest import create_room
+
+
+def test_health(client: TestClient) -> None:
+    assert client.get("/healthz").json() == {"status": "ok", "raeume": 0}
+
+
+def test_create_room_as_table(client: TestClient) -> None:
+    data = create_room(client, nickname=None)
+    assert len(data["raum"]) == 4
+    assert set(data["raum"]) <= set(ROOM_CODE_ALPHABET)
+    assert data["gastgeber_token"]
+    assert data["token"] is None
+    assert data["spieler_id"] is None
+
+
+def test_create_room_as_player(client: TestClient) -> None:
+    data = create_room(client, nickname="Anna")
+    assert data["token"] and data["spieler_id"]
+    info = client.get(f"/api/raeume/{data['raum'].lower()}").json()
+    assert info == {"raum": data["raum"], "phase": "lobby", "spieler": 1, "beitritt_moeglich": True}
+
+
+def test_player_room_needs_nickname(client: TestClient) -> None:
+    response = client.post("/api/raeume", json={"rolle": "spieler"})
+    assert response.status_code == 400
+    assert response.json()["code"] == "ungueltig"
+
+
+def test_unknown_room(client: TestClient) -> None:
+    assert client.get("/api/raeume/ZZZZ").status_code == 404
+
+
+def test_tokens_are_stored_hashed(client: TestClient, store) -> None:  # type: ignore[no-untyped-def]
+    data = create_room(client)
+    saved = store.rooms[data["raum"]]
+    assert data["gastgeber_token"] not in str(saved)
+    assert data["token"] not in str(saved)

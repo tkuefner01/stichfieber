@@ -1,0 +1,165 @@
+"""FastAPI application: REST, WebSocket and background loops.
+
+Run locally: ``uv run uvicorn server.app:create_app --factory --reload``
+"""
+
+from __future__ import annotations
+
+import asyncio
+import contextlib
+import logging
+import random
+import time
+from collections.abc import AsyncIterator, Callable
+from typing import Any
+
+from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
+from fastapi.responses import JSONResponse
+from pydantic import ValidationError
+
+from server.config import Settings, load_settings
+from server.protocol import (
+    MAX_MESSAGE_BYTES,
+    Aktion,
+    CreateRoom,
+    Hallo,
+    Ping,
+    client_message,
+    error_message,
+)
+from server.ratelimit import TokenBucket
+from server.rooms import ActionError, Client, RoomManager
+from server.store import MemoryStore, RoomStore
+from server.texts import text
+
+log = logging.getLogger("stichfieber.app")
+
+
+class WebSocketConnection:
+    def __init__(self, websocket: WebSocket) -> None:
+        self.websocket = websocket
+
+    async def send(self, message: dict[str, Any]) -> None:
+        await self.websocket.send_json(message)
+
+    async def close(self) -> None:
+        with contextlib.suppress(Exception):
+            await self.websocket.close()
+
+
+def default_store(settings: Settings) -> RoomStore:
+    if settings.use_firestore:
+        from server.store_firestore import FirestoreStore
+
+        return FirestoreStore(project=settings.firestore_project or "stichfieber-local")
+    return MemoryStore()
+
+
+async def _every(seconds: float, job: Callable[[], Any]) -> None:
+    while True:
+        await asyncio.sleep(seconds)
+        try:
+            await job()
+        except Exception:
+            log.exception("background job failed")
+
+
+def create_app(
+    store: RoomStore | None = None,
+    clock: Callable[[], float] = time.time,
+    rng: random.Random | None = None,
+    background: bool = True,
+    settings: Settings | None = None,
+) -> FastAPI:
+    settings = settings or load_settings()
+    manager = RoomManager(store or default_store(settings), clock, rng)
+
+    @contextlib.asynccontextmanager
+    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        await manager.load()
+        tasks = []
+        if background:
+            tasks.append(asyncio.create_task(_every(settings.tick_seconds, manager.tick)))
+            tasks.append(asyncio.create_task(_every(settings.cleanup_seconds, manager.cleanup)))
+        yield
+        for task in tasks:
+            task.cancel()
+
+    app = FastAPI(title="Stichfieber", lifespan=lifespan)
+    app.state.manager = manager
+
+    @app.get("/healthz")
+    async def healthz() -> dict[str, Any]:
+        return {"status": "ok", "raeume": len(manager.rooms)}
+
+    @app.post("/api/raeume")
+    async def create_room(body: CreateRoom) -> JSONResponse:
+        try:
+            created = await manager.create_room(body.rolle, body.spitzname)
+        except ActionError as err:
+            return JSONResponse(error_message(err.code, text(err.code)), status_code=400)
+        return JSONResponse(
+            {
+                "raum": created.room.code,
+                "gastgeber_token": created.host_token,
+                "token": created.member_token,
+                "spieler_id": created.member_id,
+            },
+            status_code=201,
+        )
+
+    @app.get("/api/raeume/{code}")
+    async def check_room(code: str) -> dict[str, Any]:
+        info = manager.info(code)
+        if info is None:
+            raise HTTPException(status_code=404, detail=text("raum_unbekannt"))
+        return info
+
+    @app.websocket("/ws")
+    async def websocket_endpoint(websocket: WebSocket) -> None:
+        await websocket.accept()
+        connection = WebSocketConnection(websocket)
+        bucket = TokenBucket(settings.messages_per_second, settings.messages_per_second, clock)
+        client: Client | None = None
+
+        async def fail(code: str) -> None:
+            await connection.send(error_message(code, text(code)))
+
+        try:
+            while True:
+                raw = await websocket.receive_text()
+                if len(raw.encode()) > MAX_MESSAGE_BYTES:
+                    await fail("ungueltig")
+                    continue
+                if not bucket.allow():
+                    await fail("zu_viele_nachrichten")
+                    continue
+                try:
+                    message = client_message.validate_json(raw)
+                except ValidationError:
+                    await fail("ungueltig")
+                    continue
+                if isinstance(message, Ping):
+                    await connection.send({"typ": "pong"})
+                elif isinstance(message, Hallo):
+                    if client is not None:
+                        await fail("ungueltig")
+                        continue
+                    try:
+                        client = await manager.connect(connection, message)
+                    except ActionError as err:
+                        await fail(err.code)
+                        await connection.close()
+                        return
+                elif isinstance(message, Aktion):
+                    if client is None:
+                        await fail("ungueltig")
+                        continue
+                    await manager.handle(client, message)
+        except WebSocketDisconnect:
+            pass
+        finally:
+            if client is not None:
+                await manager.disconnect(client)
+
+    return app

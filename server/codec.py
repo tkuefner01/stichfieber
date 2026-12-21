@@ -1,4 +1,4 @@
-"""Lossless conversion of the engine's ``GameState`` to JSON-compatible dicts and back."""
+"""Lossless conversion of ``GameState`` and ``Room`` to JSON-compatible dicts and back."""
 
 from __future__ import annotations
 
@@ -7,6 +7,7 @@ from typing import Any
 
 from engine.cards import Card, Suit
 from engine.state import GameState, Phase, PlayerState, RoundResult
+from server.model import LastTrick, Member, Room
 
 JSON = dict[str, Any]
 
@@ -101,3 +102,48 @@ def state_from_json(data: JSON) -> GameState:
         last_result=result_from_json(last) if last else None,
         winners=tuple(int(w) for w in data["winners"]),
     )
+
+
+def room_to_json(room: Room) -> JSON:
+    return {
+        "code": room.code,
+        "host_token_hash": room.host_token_hash,
+        "host_member_id": room.host_member_id,
+        "members": [
+            {"id": m.id, "nickname": m.nickname, "token_hash": m.token_hash} for m in room.members
+        ],
+        "game": state_to_json(room.game) if room.game else None,
+        "version": room.version,
+        "deadline": room.deadline,
+        "last_trick": (
+            {"winner": room.last_trick.winner, "plays": [list(p) for p in room.last_trick.plays]}
+            if room.last_trick
+            else None
+        ),
+        "processed_actions": list(room.processed_actions),
+        "updated_at": room.updated_at,
+    }
+
+
+def room_from_json(data: JSON) -> Room:
+    last = data["last_trick"]
+    room = Room(
+        code=data["code"],
+        host_token_hash=data["host_token_hash"],
+        host_member_id=data["host_member_id"],
+        members=[
+            Member(id=m["id"], nickname=m["nickname"], token_hash=m["token_hash"])
+            for m in data["members"]
+        ],
+        game=state_from_json(data["game"]) if data["game"] else None,
+        version=int(data["version"]),
+        deadline=data["deadline"],
+        last_trick=(
+            LastTrick(int(last["winner"]), tuple((int(s), str(c)) for s, c in last["plays"]))
+            if last
+            else None
+        ),
+        updated_at=float(data["updated_at"]),
+    )
+    room.processed_actions.extend(data["processed_actions"])
+    return room

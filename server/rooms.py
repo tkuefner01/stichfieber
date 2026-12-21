@@ -1,0 +1,417 @@
+"""Room management: lobby, actions, timers (R-15, E-19), persistence and broadcasting.
+
+The manager is transport-agnostic: connections are objects with an async ``send``.
+Every accepted change is stored before any device is notified (Konzept Abschnitt 9).
+"""
+
+from __future__ import annotations
+
+import asyncio
+import logging
+import random
+import secrets
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from typing import Any, Protocol
+
+from engine.actions import Action, Continue
+from engine.defaults import default_action
+from engine.events import Event, TrickWon
+from engine.game import apply, new_game
+from engine.rules import RuleViolation
+from engine.state import MAX_PLAYERS, MIN_PLAYERS, Phase
+from server.codec import room_from_json, room_to_json
+from server.codes import hash_token, new_member_id, new_room_code, new_token, token_matches
+from server.model import LastTrick, Member, Room
+from server.protocol import (
+    Aktion,
+    Hallo,
+    error_message,
+    event_message,
+    parse_member,
+    parse_order,
+    to_engine_action,
+)
+from server.store import RoomStore
+from server.texts import text
+from server.views import player_view, table_view
+
+log = logging.getLogger("stichfieber.rooms")
+
+TURN_SECONDS = 60.0  # R-15
+CONTINUE_SECONDS = 60.0  # E-19
+ROOM_TTL_SECONDS = 12 * 3600.0  # Konzept Abschnitt 8
+
+TIMED_PHASES = {Phase.TRUMPF, Phase.TAUSCHEN, Phase.ENTSCHEIDEN, Phase.STICHE}
+HOST_ACTIONS = {"reihenfolge", "entfernen", "start", "neues_spiel", "schliessen", "weiter"}
+
+
+class Connection(Protocol):
+    async def send(self, message: dict[str, Any]) -> None: ...
+
+    async def close(self) -> None: ...
+
+
+@dataclass(eq=False)
+class Client:
+    """One connected device."""
+
+    connection: Connection
+    room_code: str
+    role: str  # "spieler" | "tisch"
+    member_id: str | None
+    is_host: bool
+
+
+class ActionError(Exception):
+    def __init__(self, code: str, rule: str | None = None) -> None:
+        super().__init__(code)
+        self.code = code
+        self.rule = rule
+
+
+@dataclass
+class Created:
+    room: Room
+    host_token: str
+    member_token: str | None
+    member_id: str | None
+
+
+@dataclass
+class _Outcome:
+    events: list[Event] = field(default_factory=list)
+    log: dict[str, Any] = field(default_factory=dict)
+    close_reason: str | None = None  # room closed
+    removed: str | None = None  # member removed from the lobby
+
+
+class RoomManager:
+    def __init__(
+        self,
+        store: RoomStore,
+        clock: Callable[[], float],
+        rng: random.Random | None = None,
+        turn_seconds: float = TURN_SECONDS,
+        continue_seconds: float = CONTINUE_SECONDS,
+    ) -> None:
+        self.store = store
+        self.clock = clock
+        self.rng = rng if rng is not None else secrets.SystemRandom()  # E-20
+        self.turn_seconds = turn_seconds
+        self.continue_seconds = continue_seconds
+        self.rooms: dict[str, Room] = {}
+        self.clients: dict[str, list[Client]] = {}
+        self._locks: dict[str, asyncio.Lock] = {}
+
+    # ----------------------------------------------------------------- helpers
+
+    def _lock(self, code: str) -> asyncio.Lock:
+        return self._locks.setdefault(code, asyncio.Lock())
+
+    async def _save(self, room: Room, entry: dict[str, Any] | None) -> None:
+        room.updated_at = self.clock()
+        await self.store.save(room_to_json(room), entry)
+
+    def _set_deadline(self, room: Room) -> None:
+        game = room.game
+        if game is None:
+            room.deadline = None
+        elif game.phase in TIMED_PHASES:
+            room.deadline = self.clock() + self.turn_seconds
+        elif game.phase is Phase.WERTUNG:
+            room.deadline = self.clock() + self.continue_seconds
+        else:
+            room.deadline = None
+
+    def view_for(self, room: Room, client: Client) -> dict[str, Any]:
+        now = self.clock()
+        if client.member_id is not None and room.member(client.member_id) is not None:
+            view = player_view(room, client.member_id, now)
+        else:
+            view = table_view(room, now, is_host=client.is_host)
+        return {"typ": "sicht", **view}
+
+    async def _send(self, client: Client, message: dict[str, Any]) -> None:
+        try:
+            await client.connection.send(message)
+        except Exception:  # connection gone; it will be cleaned up on disconnect
+            log.debug("send failed room=%s member=%s", client.room_code, client.member_id)
+
+    async def _broadcast(self, room: Room, events: list[Event], standard: bool) -> None:
+        messages = [event_message(e, room.version, standard) for e in events]
+        for client in list(self.clients.get(room.code, [])):
+            for message in messages:
+                await self._send(client, message)
+            await self._send(client, self.view_for(room, client))
+
+    def _refresh_connected(self, room: Room) -> None:
+        online = {c.member_id for c in self.clients.get(room.code, []) if c.member_id}
+        for member in room.members:
+            member.connected = member.id in online
+
+    # ----------------------------------------------------------------- rooms
+
+    async def create_room(self, role: str, nickname: str | None) -> Created:
+        host_token = new_token()
+        code = new_room_code(set(self.rooms))
+        room = Room(code=code, host_token_hash=hash_token(host_token), host_member_id=None)
+        member_token = member_id = None
+        if role == "spieler":
+            if not nickname:
+                raise ActionError("ungueltig")
+            member_token = new_token()
+            member_id = new_member_id()
+            room.members.append(Member(member_id, nickname, hash_token(member_token)))
+            room.host_member_id = member_id
+        self.rooms[code] = room
+        await self._save(room, {"art": "raum_angelegt"})
+        log.info("room created room=%s", code)
+        return Created(room, host_token, member_token, member_id)
+
+    def info(self, code: str) -> dict[str, Any] | None:
+        room = self.rooms.get(code.upper())
+        if room is None:
+            return None
+        return {
+            "raum": room.code,
+            "phase": room.phase,
+            "spieler": len(room.members),
+            "beitritt_moeglich": room.game is None and len(room.members) < MAX_PLAYERS,
+        }
+
+    async def load(self) -> None:
+        """Restore rooms after a restart; drop rooms inactive for more than 12 hours."""
+        now = self.clock()
+        for data in await self.store.load_all():
+            room = room_from_json(data)
+            if now - room.updated_at > ROOM_TTL_SECONDS:
+                await self.store.delete(room.code)
+                continue
+            self.rooms[room.code] = room
+        log.info("rooms restored count=%d", len(self.rooms))
+
+    async def cleanup(self) -> list[str]:
+        now = self.clock()
+        stale = [c for c, r in self.rooms.items() if now - r.updated_at > ROOM_TTL_SECONDS]
+        for code in stale:
+            await self._close_room(self.rooms[code], "raum_geschlossen")
+        return stale
+
+    async def _close_room(self, room: Room, reason: str) -> None:
+        room.closed = True
+        self.rooms.pop(room.code, None)
+        await self.store.delete(room.code)
+        for client in self.clients.pop(room.code, []):
+            await self._send(client, error_message(reason, text(reason)))
+            await client.connection.close()
+        log.info("room closed room=%s", room.code)
+
+    # ----------------------------------------------------------------- connections
+
+    async def connect(self, connection: Connection, hallo: Hallo) -> Client:
+        """Handle ``hallo``; raises ``ActionError`` if the device may not enter."""
+        room = self.rooms.get(hallo.raum)
+        if room is None:
+            raise ActionError("raum_unbekannt")
+        async with self._lock(room.code):
+            is_host = token_matches(hallo.gastgeber_token, room.host_token_hash)
+            new_member_token: str | None = None
+            member: Member | None = None
+            if hallo.rolle == "spieler":
+                if hallo.token is not None:
+                    member = next(
+                        (m for m in room.members if token_matches(hallo.token, m.token_hash)),
+                        None,
+                    )
+                    if member is None:
+                        raise ActionError("token_ungueltig")
+                elif hallo.spitzname is not None:
+                    member, new_member_token = await self._join(room, hallo.spitzname)
+                else:
+                    raise ActionError("ungueltig")
+                is_host = is_host or member.id == room.host_member_id
+            client = Client(
+                connection, room.code, hallo.rolle, member.id if member else None, is_host
+            )
+            self.clients.setdefault(room.code, []).append(client)
+            self._refresh_connected(room)
+            welcome: dict[str, Any] = {
+                "typ": "willkommen",
+                "raum": room.code,
+                "rolle": hallo.rolle,
+                "spieler_id": client.member_id,
+                "gastgeber": is_host,
+            }
+            if new_member_token is not None:
+                welcome["token"] = new_member_token
+            await self._send(client, welcome)
+            await self._broadcast(room, [], standard=False)
+            log.info("connected room=%s member=%s", room.code, client.member_id)
+            return client
+
+    async def _join(self, room: Room, nickname: str) -> tuple[Member, str]:
+        if room.game is not None:
+            raise ActionError("spiel_laeuft")
+        if len(room.members) >= MAX_PLAYERS:
+            raise ActionError("raum_voll")
+        if any(m.nickname.casefold() == nickname.casefold() for m in room.members):
+            raise ActionError("spitzname_vergeben")
+        token = new_token()
+        member = Member(new_member_id(), nickname, hash_token(token))
+        room.members.append(member)
+        room.version += 1
+        await self._save(room, {"art": "beitritt", "spieler": member.id})
+        return member, token
+
+    async def disconnect(self, client: Client) -> None:
+        clients = self.clients.get(client.room_code, [])
+        if client in clients:
+            clients.remove(client)
+        room = self.rooms.get(client.room_code)
+        if room is not None:
+            self._refresh_connected(room)
+            await self._broadcast(room, [], standard=False)
+        log.info("disconnected room=%s member=%s", client.room_code, client.member_id)
+
+    # ----------------------------------------------------------------- actions
+
+    async def handle(self, client: Client, aktion: Aktion) -> None:
+        room = self.rooms.get(client.room_code)
+        if room is None:
+            await self._send(client, error_message("raum_geschlossen", text("raum_geschlossen")))
+            return
+        async with self._lock(room.code):
+            if aktion.id in room.processed_actions:
+                await self._send(client, self.view_for(room, client))  # duplicate: ignore
+                return
+            if aktion.version != room.version:
+                await self._send(
+                    client, error_message("veraltet", text("veraltet"), action_id=aktion.id)
+                )
+                await self._send(client, self.view_for(room, client))
+                return
+            try:
+                outcome = self._perform(room, client, aktion)
+            except ActionError as err:
+                await self._send(
+                    client, error_message(err.code, text(err.code), err.rule, aktion.id)
+                )
+                return
+            room.processed_actions.append(aktion.id)
+            await self._commit(room, outcome, standard=False)
+
+    def _perform(self, room: Room, client: Client, aktion: Aktion) -> _Outcome:
+        art = aktion.art
+        entry: dict[str, Any] = {"art": art, "spieler": client.member_id, "daten": aktion.daten}
+        try:
+            if art in HOST_ACTIONS and not client.is_host:
+                raise ActionError("nur_gastgeber")
+            if art == "schliessen":
+                return _Outcome(log=entry, close_reason="raum_geschlossen")
+            if art == "reihenfolge":
+                self._reorder(room, parse_order(aktion.daten))
+                return _Outcome(log=entry)
+            if art == "entfernen":
+                removed = self._remove(room, parse_member(aktion.daten))
+                return _Outcome(log=entry, removed=removed)
+            if art == "start":
+                return _Outcome(events=self._start(room), log=entry)
+            if art == "neues_spiel":
+                if room.game is None or room.game.phase is not Phase.ENDE:
+                    raise ActionError("falsche_phase")
+                room.game = None
+                room.last_trick = None
+                return _Outcome(log=entry)
+            # game actions
+            if room.game is None:
+                raise ActionError("falsche_phase")
+            if art == "weiter":
+                action: Action = Continue()
+            else:
+                seat = room.seat_of(client.member_id) if client.member_id else None
+                if seat is None:
+                    raise ActionError("nur_spieler")
+                action = to_engine_action(art, aktion.daten, seat)
+            return _Outcome(events=self._apply(room, action), log=entry)
+        except ValueError as err:  # includes pydantic.ValidationError and bad card codes
+            raise ActionError("ungueltig") from err
+
+    def _reorder(self, room: Room, order: list[str]) -> None:
+        if room.game is not None:
+            raise ActionError("falsche_phase")
+        if sorted(order) != sorted(m.id for m in room.members):
+            raise ActionError("spieler_unbekannt")
+        by_id = {m.id: m for m in room.members}
+        room.members = [by_id[i] for i in order]
+
+    def _remove(self, room: Room, member_id: str) -> str:
+        if room.game is not None:
+            raise ActionError("falsche_phase")
+        member = room.member(member_id)
+        if member is None or member_id == room.host_member_id:
+            raise ActionError("spieler_unbekannt")
+        room.members.remove(member)
+        return member_id
+
+    def _start(self, room: Room) -> list[Event]:
+        if room.game is not None:
+            raise ActionError("falsche_phase")
+        if not MIN_PLAYERS <= len(room.members) <= MAX_PLAYERS:
+            raise ActionError("spieleranzahl")
+        room.game, events = new_game(len(room.members), self.rng)
+        room.last_trick = None
+        return list(events)
+
+    def _apply(self, room: Room, action: Action) -> list[Event]:
+        assert room.game is not None
+        try:
+            room.game, events = apply(room.game, action, self.rng)
+        except RuleViolation as err:
+            raise ActionError(err.code, err.rule.value if err.rule else None) from err
+        for event in events:
+            if isinstance(event, TrickWon):
+                room.last_trick = LastTrick(event.seat, tuple((s, c.code) for s, c in event.plays))
+        return events
+
+    async def _commit(self, room: Room, outcome: _Outcome, standard: bool) -> None:
+        if outcome.close_reason is not None:
+            await self._close_room(room, outcome.close_reason)
+            return
+        room.version += 1
+        self._set_deadline(room)
+        entry = {
+            **outcome.log,
+            "version": room.version,
+            "standardzug": standard,
+            "zeit": self.clock(),
+        }
+        await self._save(room, entry)  # store before anybody is notified
+        if outcome.removed is not None:
+            for client in list(self.clients.get(room.code, [])):
+                if client.member_id == outcome.removed:
+                    await self._send(client, error_message("entfernt", text("entfernt")))
+                    self.clients[room.code].remove(client)
+                    await client.connection.close()
+        await self._broadcast(room, outcome.events, standard)
+
+    # ----------------------------------------------------------------- timer
+
+    async def tick(self) -> None:
+        """Make the default move (R-15) or continue (E-19) where the deadline has passed."""
+        now = self.clock()
+        for room in list(self.rooms.values()):
+            if room.deadline is None or room.deadline > now or room.game is None:
+                continue
+            async with self._lock(room.code):
+                if room.deadline is None or room.deadline > now or room.game is None:
+                    continue
+                game = room.game
+                action = Continue() if game.phase is Phase.WERTUNG else default_action(game)
+                if action is None:
+                    room.deadline = None
+                    continue
+                entry = {"art": "standardzug", "spieler": None, "daten": repr(action)}
+                outcome = _Outcome(events=self._apply(room, action), log=entry)
+                log.info("default move room=%s seat=%s", room.code, game.to_act)
+                await self._commit(room, outcome, standard=True)
