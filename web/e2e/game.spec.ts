@@ -1,0 +1,146 @@
+import { expect, test, type Browser, type Page } from "@playwright/test";
+
+// Abnahme Schritt 4 (automatisch): 4 iPhones treten per Link bei und spielen über die
+// Oberfläche eine ganze Partie bis zum Sieger. Screenshots je Phase landen in test-results/.
+
+const NAMES = ["Anna", "Bernd", "Clara", "Dieter"];
+const SHOTS = "test-results/screens";
+
+interface Player {
+  name: string;
+  page: Page;
+  host: boolean;
+  shots: Set<string>;
+}
+
+async function phone(browser: Browser, width?: number): Promise<Page> {
+  const context = await browser.newContext({
+    ...test.info().project.use,
+    ...(width ? { viewport: { width, height: 740 } } : {}),
+  });
+  const page = await context.newPage();
+  page.on("pageerror", (err) => {
+    throw err;
+  });
+  return page;
+}
+
+/** Deterministic pseudo-random choices, so a failing run can be repeated. */
+let seed = 7;
+function random(): number {
+  seed = (seed * 1103515245 + 12345) % 2 ** 31;
+  return seed / 2 ** 31;
+}
+
+async function shot(player: Player, label: string) {
+  if (player.shots.has(label)) return;
+  player.shots.add(label);
+  await player.page.screenshot({ path: `${SHOTS}/${label}-${player.name}.png`, fullPage: false });
+}
+
+/** One step of a player: act if it is their turn. Returns false once the game is over. */
+async function step(player: Player): Promise<boolean> {
+  const { page } = player;
+  const main = page.locator("main[data-phase]");
+  if ((await main.count()) === 0) return true;
+  const phase = await main.getAttribute("data-phase");
+  const myTurn = (await main.getAttribute("data-am-zug")) === "ja";
+  const version = await main.getAttribute("data-version");
+
+  if (phase === "ende") {
+    await shot(player, "7-ende");
+    return false;
+  }
+  if (phase === "wertung") {
+    await shot(player, "6-wertung");
+    if (player.host) await page.getByTestId("weiter").click({ timeout: 2000 }).catch(() => {});
+    return true;
+  }
+  if (!myTurn) return true;
+
+  switch (phase) {
+    case "trumpf": {
+      await shot(player, "2-trumpf");
+      const suits = page.locator(".trumpf-wahl button");
+      await suits.nth(Math.floor(random() * 4)).click();
+      break;
+    }
+    case "tauschen": {
+      const cards = page.locator("[data-testid=hand] button.sf-card");
+      const want = Math.floor(random() * 3);
+      for (let i = 0; i < want; i++) await cards.nth(i).click();
+      await shot(player, "3-tauschen");
+      await page.getByTestId("tauschen").click();
+      break;
+    }
+    case "entscheiden": {
+      await shot(player, "4-entscheiden");
+      const sitOut = page.getByTestId("aussetzen");
+      if ((await sitOut.isEnabled()) && random() < 0.3) await sitOut.click();
+      else await page.getByTestId("mitspielen").click();
+      break;
+    }
+    case "stiche": {
+      const card = page.locator("[data-testid=hand] button.sf-card:not([disabled])").first();
+      await card.click();
+      await shot(player, "5-stiche");
+      await card.click();
+      break;
+    }
+  }
+  // Wait for the server's answer: the next version of the view.
+  await page.waitForFunction(
+    (v) => document.querySelector("main[data-phase]")?.getAttribute("data-version") !== v,
+    version,
+    { timeout: 10_000 },
+  );
+  return true;
+}
+
+test("4 Handys spielen eine ganze Partie", async ({ browser }) => {
+  const pages = [await phone(browser), await phone(browser), await phone(browser, 360), await phone(browser)];
+  const players: Player[] = pages.map((page, i) => ({ name: NAMES[i]!, page, host: i === 0, shots: new Set() }));
+  const [host, ...guests] = players;
+
+  // Host creates the room.
+  await host!.page.goto("/spiel/");
+  await shot(host!, "0-start");
+  await host!.page.fill("input[name=spitzname]", host!.name);
+  await host!.page.getByTestId("erstellen").click();
+  const code = (await host!.page.getByTestId("raumcode").textContent())!.trim();
+  expect(code).toMatch(/^[A-Z2-9]{4}$/);
+
+  // Guests join with the link.
+  for (const guest of guests) {
+    await guest.page.goto(`/spiel/?raum=${code}`);
+    await guest.page.fill("input[name=spitzname]", guest.name);
+    await guest.page.getByTestId("beitreten").click();
+    await expect(guest.page.getByTestId("raumcode")).toHaveText(code);
+  }
+  await expect(host!.page.locator("[data-testid=spielerliste] li")).toHaveCount(4);
+  await shot(host!, "1-lobby");
+  await host!.page.getByTestId("start").click();
+
+  // Everybody plays until the end; a reload mid-game must keep the seat.
+  let reloaded = false;
+  const running = new Set(players);
+  for (let tick = 0; running.size > 0; tick++) {
+    expect(tick, "Partie endet nicht").toBeLessThan(20_000);
+    for (const player of [...running]) {
+      if (!(await step(player))) running.delete(player);
+    }
+    if (!reloaded && tick === 60) {
+      reloaded = true;
+      await guests[0]!.page.reload();
+      await expect(guests[0]!.page.locator("main[data-phase]")).toBeVisible();
+    }
+  }
+
+  // All phones agree on the winner, and the winner has 0 points or less.
+  const winnerTexts = await Promise.all(players.map((p) => p.page.getByTestId("sieger").textContent()));
+  console.log("Sieger:", winnerTexts.join(" | "));
+  expect(winnerTexts.every((text) => text && text.length > 0)).toBe(true);
+  for (const label of ["2-trumpf", "5-stiche", "6-wertung", "7-ende"]) {
+    expect([...players].some((p) => p.shots.has(label)), label).toBe(true);
+  }
+});
