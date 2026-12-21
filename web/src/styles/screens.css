@@ -310,3 +310,62 @@
 .fuss.breit {
   width: 100%;
 }
+
+/* ---------- Tisch (Tablet quer, E-32, E-33) ---------- */
+html[data-rolle="tisch"] #app {
+  max-width: none;
+}
+html[data-rolle="tisch"] .einstellungen-knopf {
+  right: var(--space-3);
+}
+.tisch-lobby {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: var(--space-6);
+  align-items: center;
+  min-height: 100dvh;
+  padding: var(--space-4) var(--space-6);
+}
+.tisch-lobby .beitritt {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  text-align: center;
+}
+.tisch-lobby .wortmarke {
+  font-size: min(7vh, 56px);
+  flex-direction: row;
+  gap: 0.3em;
+}
+.tisch-lobby .sf-qr {
+  width: min(48vh, 38vw);
+  height: auto;
+  border: var(--kontur) solid var(--line);
+  border-radius: var(--radius-md);
+}
+.tisch-lobby .scan {
+  margin: 0;
+  font: 700 22px/1.2 var(--font-display);
+}
+.tisch-lobby .raumcode {
+  font-size: min(10vh, 88px);
+}
+.tisch-lobby .link {
+  margin: 0;
+  word-break: break-all;
+}
+.tisch-lobby .runde {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  align-self: stretch;
+  justify-content: center;
+}
+.tisch-lobby .runde h3 {
+  font-size: 26px;
+}
+.tisch-lobby .sf-players li {
+  font-size: 20px;
+  min-height: 56px;
+}

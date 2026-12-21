@@ -9,7 +9,7 @@ import {
   type View,
   type Welcome,
 } from "./protocol";
-import type { Session, SessionStore } from "./session";
+import type { Session, SessionStore, Role } from "./session";
 
 export type Status = "verbinde" | "verbunden" | "getrennt" | "beendet";
 
@@ -44,7 +44,7 @@ const OPEN = 1;
 
 export interface JoinRequest {
   room: string;
-  role: "spieler" | "tisch";
+  role: Role;
   nickname?: string; // only for the very first join
 }
 
@@ -157,6 +157,7 @@ export class GameConnection {
       token: welcome.token ?? current?.token ?? null,
       hostToken: current?.hostToken ?? null,
       nickname: current?.nickname ?? this.join.nickname ?? null,
+      role: this.join.role,
     });
   }
 

@@ -57,6 +57,23 @@ export const t = {
     failed: "Das hat nicht geklappt. Versuch es noch mal.",
   },
 
+  table: {
+    open: "Als Tisch öffnen (Tablet)",
+    intro: "Das Tablet zeigt das gemeinsame Spielfeld. Gespielt wird auf den Handys.",
+    create: "Neuen Raum anlegen",
+    join: "Als Tisch dazukommen",
+    back: "Zurück",
+    scan: "Mit dem Handy scannen und mitspielen",
+    orOpen: "oder öffnen:",
+    players: (n: number) => `${n} von 5 Spielern`,
+    waitHost: "Der Gastgeber startet das Spiel.",
+    lateJoin: "Beitreten",
+    round: (n: number) => `Runde ${n}`,
+    trickEmpty: "Stich …",
+    out: "setzt aus",
+    offline: "nicht verbunden",
+  },
+
   lobby: {
     title: "Raum",
     share: "Link teilen",

@@ -2,14 +2,14 @@ import { useState } from "preact/hooks";
 import { Button } from "../components/Button";
 import { ApiError, checkRoom, createRoom } from "../net/api";
 import type { Session } from "../net/session";
-import { sessions } from "../state/useGame";
+import { sessions, type JoinOptions } from "../state/useGame";
 import { t } from "../texts/de";
 
 interface StartProps {
   initialCode: string;
   error: string | null;
   resume: Session | null;
-  onJoin(room: string, nickname?: string): void;
+  onJoin(room: string, options?: JoinOptions): void;
 }
 
 const CODE_PATTERN = /^[A-HJ-NP-Z2-9]{4}$/;
@@ -30,6 +30,9 @@ export function Start({ initialCode, error, resume, onJoin }: StartProps) {
   const [busy, setBusy] = useState(false);
   const name = nickname.trim();
   const joining = initialCode !== "";
+  const [tableMode, setTableMode] = useState(false);
+
+  if (tableMode) return <TableStart onJoin={onJoin} onBack={() => setTableMode(false)} />;
 
   async function create() {
     if (!name) return;
@@ -37,9 +40,15 @@ export function Start({ initialCode, error, resume, onJoin }: StartProps) {
     setMessage(null);
     try {
       const created = await createRoom(name);
-      sessions.save({ room: created.raum, token: created.token, hostToken: created.gastgeber_token, nickname: name });
+      sessions.save({
+        room: created.raum,
+        token: created.token,
+        hostToken: created.gastgeber_token,
+        nickname: name,
+        role: "spieler",
+      });
       history.replaceState(null, "", `?raum=${created.raum}`);
-      onJoin(created.raum);
+      onJoin(created.raum, { role: "spieler" });
     } catch (err) {
       setMessage(err instanceof ApiError && err.message ? err.message : t.start.failed);
     } finally {
@@ -58,7 +67,7 @@ export function Start({ initialCode, error, resume, onJoin }: StartProps) {
       else if (!info.beitritt_moeglich) setMessage(info.phase === "lobby" ? t.start.roomFull : t.start.roomRunning);
       else {
         history.replaceState(null, "", `?raum=${room}`);
-        onJoin(room, name);
+        onJoin(room, { nickname: name, role: "spieler" });
       }
     } catch {
       setMessage(t.start.failed);
@@ -138,6 +147,98 @@ export function Start({ initialCode, error, resume, onJoin }: StartProps) {
           {message}
         </p>
       )}
+
+      {!joining && (
+        <Button kind="leise" onClick={() => setTableMode(true)} testId="als-tisch">
+          {t.table.open}
+        </Button>
+      )}
+    </main>
+  );
+}
+
+/** E-33: the tablet creates a room (and is host) or joins one by code (display only). */
+function TableStart({ onJoin, onBack }: { onJoin: StartProps["onJoin"]; onBack(): void }) {
+  const [code, setCode] = useState("");
+  const [message, setMessage] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function create() {
+    setBusy(true);
+    setMessage(null);
+    try {
+      const created = await createRoom(null);
+      sessions.save({ room: created.raum, token: null, hostToken: created.gastgeber_token, nickname: null, role: "tisch" });
+      history.replaceState(null, "", `?tisch=${created.raum}`);
+      onJoin(created.raum, { role: "tisch" });
+    } catch (err) {
+      setMessage(err instanceof ApiError && err.message ? err.message : t.start.failed);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function join() {
+    const room = code.trim().toUpperCase();
+    if (!CODE_PATTERN.test(room)) return;
+    setBusy(true);
+    setMessage(null);
+    try {
+      if (!(await checkRoom(room))) setMessage(t.start.unknownRoom);
+      else {
+        history.replaceState(null, "", `?tisch=${room}`);
+        onJoin(room, { role: "tisch" });
+      }
+    } catch {
+      setMessage(t.start.failed);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <main class="screen start">
+      <header>
+        <Wordmark />
+        <p class="tagline">{t.table.intro}</p>
+      </header>
+      <div class="karte-form">
+        <Button kind="primaer" onClick={create} disabled={busy} testId="tisch-erstellen">
+          {t.table.create}
+        </Button>
+        <form
+          class="beitreten"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void join();
+          }}
+        >
+          <label>
+            <span>{t.start.code}</span>
+            <input
+              name="tisch-raum"
+              value={code}
+              maxLength={4}
+              autoCapitalize="characters"
+              autoComplete="off"
+              spellcheck={false}
+              class="code"
+              onInput={(e) => setCode(e.currentTarget.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))}
+            />
+          </label>
+          <Button onClick={join} disabled={!CODE_PATTERN.test(code) || busy} testId="tisch-beitreten">
+            {t.table.join}
+          </Button>
+        </form>
+      </div>
+      {message && (
+        <p class="meldung" role="alert">
+          {message}
+        </p>
+      )}
+      <Button kind="leise" onClick={onBack}>
+        {t.table.back}
+      </Button>
     </main>
   );
 }

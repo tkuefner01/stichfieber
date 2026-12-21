@@ -8,6 +8,7 @@ import { GearButton, SettingsSheet } from "./settings/SettingsSheet";
 import { End } from "./screens/End";
 import { GameScreen } from "./screens/Game";
 import { Lobby } from "./screens/Lobby";
+import { TableLobby } from "./screens/TableLobby";
 import { Scoring } from "./screens/Scoring";
 import { Start, Wordmark } from "./screens/Start";
 import { sessions, useGame } from "./state/useGame";
@@ -23,10 +24,14 @@ function useHash(): string {
   return hash;
 }
 
-function roomFromUrl(): string {
-  const code = new URLSearchParams(location.search).get("raum") ?? "";
+function codeFrom(param: string): string {
+  const code = new URLSearchParams(location.search).get(param) ?? "";
   return code.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4);
 }
+
+const roomFromUrl = () => codeFrom("raum");
+/** `?tisch=CODE`: open this room as table (E-33). */
+const tableFromUrl = () => codeFrom("tisch");
 
 export function App() {
   const hash = useHash();
@@ -37,8 +42,16 @@ export function App() {
 
   // Coming back with a known seat (reload, link opened again): reconnect right away.
   useEffect(() => {
-    if (urlRoom && sessions.load(urlRoom)?.token) game.join(urlRoom);
+    const table = tableFromUrl();
+    if (table) game.join(table, { role: "tisch" });
+    else if (urlRoom && sessions.load(urlRoom)?.token) game.join(urlRoom);
   }, []);
+
+  // The table uses the whole tablet width (E-32); phones keep the narrow column.
+  const table = game.room !== null && game.role === "tisch";
+  useEffect(() => {
+    document.documentElement.dataset.rolle = table ? "tisch" : "spieler";
+  }, [table]);
 
   if (hash === "#galerie") return <Gallery />;
 
@@ -61,7 +74,7 @@ export function App() {
       </main>
     );
   } else if (game.view.phase === "lobby") {
-    screen = <Lobby view={game.view} game={game} />;
+    screen = game.role === "tisch" ? <TableLobby view={game.view} game={game} /> : <Lobby view={game.view} game={game} />;
   } else if (holding) {
     screen = <GameScreen view={game.view} game={game} />;
   } else if (game.view.phase === "wertung") {

@@ -7,7 +7,7 @@ import { playSound, soundFor } from "../lib/sound";
 import { websocketUrl } from "../net/api";
 import { browserDeps, GameConnection, type Status } from "../net/connection";
 import type { ActionKind, ErrorMessage, View } from "../net/protocol";
-import { SessionStore } from "../net/session";
+import { SessionStore, type Role } from "../net/session";
 import { t } from "../texts/de";
 
 export const sessions = new SessionStore(window.localStorage);
@@ -22,13 +22,21 @@ export interface Game {
   receivedAt: number;
   fatal: ErrorMessage | null;
   toasts: ToastItem[];
-  join(room: string, nickname?: string): void;
+  /** Role of this device in the room: player (phone) or table (tablet, E-33). */
+  role: Role;
+  join(room: string, options?: JoinOptions): void;
   act(art: ActionKind, daten?: Record<string, unknown>): void;
   leave(): void;
   notify(text: string, kind?: ToastItem["kind"]): void;
 }
 
+export interface JoinOptions {
+  nickname?: string; // first join of a player
+  role?: Role; // default: the role remembered for this room, else "spieler"
+}
+
 export function useGame(): Game {
+  const [role, setRole] = useState<Role>("spieler");
   const [room, setRoom] = useState<string | null>(null);
   const [status, setStatus] = useState<Status | null>(null);
   const [view, setView] = useState<View | null>(null);
@@ -46,16 +54,18 @@ export function useGame(): Game {
   }, []);
 
   const join = useCallback(
-    (code: string, nickname?: string) => {
+    (code: string, options: JoinOptions = {}) => {
       connection.current?.close();
       const roomCode = code.toUpperCase();
+      const joinRole = options.role ?? sessions.load(roomCode)?.role ?? "spieler";
+      setRole(joinRole);
       setRoom(roomCode);
       setFatal(null);
       setView(null);
       viewRef.current = null;
       const conn = new GameConnection(
         websocketUrl(location),
-        { room: roomCode, role: "spieler", nickname },
+        { room: roomCode, role: joinRole, nickname: options.nickname },
         sessions,
         {
           onView: (v) => {
@@ -102,9 +112,10 @@ export function useGame(): Game {
 
   useEffect(() => () => connection.current?.close(), []);
 
-  useWakeLock(view !== null && view.phase !== "lobby");
+  // The table shows the QR code in the lobby too, so it stays awake there as well.
+  useWakeLock(view !== null && (view.phase !== "lobby" || role === "tisch"));
 
-  return { room, status, view, receivedAt, fatal, toasts, join, act, leave, notify };
+  return { room, status, view, receivedAt, fatal, toasts, role, join, act, leave, notify };
 }
 
 /** Keep the screen on during a game where supported (needs HTTPS, E-25). */

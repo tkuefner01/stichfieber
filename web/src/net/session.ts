@@ -5,7 +5,10 @@ export interface Session {
   token: string | null; // seat token (players)
   hostToken: string | null;
   nickname: string | null;
+  role?: Role; // missing in older sessions: "spieler" (E-33)
 }
+
+export type Role = "spieler" | "tisch";
 
 export interface KeyValueStore {
   getItem(key: string): string | null;

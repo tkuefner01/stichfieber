@@ -42,19 +42,9 @@ async function copy(text: string): Promise<boolean> {
 }
 
 export function Lobby({ view, game }: { view: View; game: Game }) {
-  const meId = view.ich?.spieler_id ?? null;
   const isHost = view.gastgeber_aktionen !== undefined;
-  const [removing, setRemoving] = useState<PlayerInfo | null>(null);
   const count = view.spieler.length;
   const host = view.spieler.find((p) => p.id === view.gastgeber_id)?.spitzname ?? t.lobby.host;
-
-  function move(index: number, delta: -1 | 1) {
-    const order = view.spieler.map((p) => p.id);
-    const target = index + delta;
-    if (target < 0 || target >= order.length) return;
-    [order[index], order[target]] = [order[target]!, order[index]!];
-    game.act("reihenfolge", { spieler: order });
-  }
 
   return (
     <main class="screen lobby">
@@ -69,35 +59,7 @@ export function Lobby({ view, game }: { view: View; game: Game }) {
         <p class="klein link">{joinLink(view.raum)}</p>
       </header>
 
-      <section class="stack">
-        <h3>{t.lobby.players(count)}</h3>
-        <PlayerList
-          players={view.spieler}
-          hostId={view.gastgeber_id}
-          meId={meId}
-          canEdit={isHost}
-          onMove={move}
-          onRemove={setRemoving}
-        />
-        {isHost && count > 1 && <p class="klein">{t.lobby.order}</p>}
-        {removing && (
-          <div class="nachfrage" role="alertdialog">
-            <p>{t.lobby.removeConfirm(removing.spitzname)}</p>
-            <div class="reihe">
-              <Button onClick={() => setRemoving(null)}>✕</Button>
-              <Button
-                kind="primaer"
-                onClick={() => {
-                  game.act("entfernen", { spieler: removing.id });
-                  setRemoving(null);
-                }}
-              >
-                {t.lobby.remove}
-              </Button>
-            </div>
-          </div>
-        )}
-      </section>
+      <LobbyPlayers view={view} game={game} />
 
       <footer class="fuss">
         {count < 3 && <p class="klein">{t.lobby.needMore(3 - count)}</p>}
@@ -110,5 +72,53 @@ export function Lobby({ view, game }: { view: View; game: Game }) {
         )}
       </footer>
     </main>
+  );
+}
+
+/** Players of the room; the host (phone or table) can reorder and remove them. */
+export function LobbyPlayers({ view, game }: { view: View; game: Game }) {
+  const meId = view.ich?.spieler_id ?? null;
+  const isHost = view.gastgeber_aktionen !== undefined;
+  const [removing, setRemoving] = useState<PlayerInfo | null>(null);
+  const count = view.spieler.length;
+
+  function move(index: number, delta: -1 | 1) {
+    const order = view.spieler.map((p) => p.id);
+    const target = index + delta;
+    if (target < 0 || target >= order.length) return;
+    [order[index], order[target]] = [order[target]!, order[index]!];
+    game.act("reihenfolge", { spieler: order });
+  }
+
+  return (
+    <section class="stack">
+      <h3>{t.lobby.players(count)}</h3>
+      <PlayerList
+        players={view.spieler}
+        hostId={view.gastgeber_id}
+        meId={meId}
+        canEdit={isHost}
+        onMove={move}
+        onRemove={setRemoving}
+      />
+      {isHost && count > 1 && <p class="klein">{t.lobby.order}</p>}
+      {removing && (
+        <div class="nachfrage" role="alertdialog">
+          <p>{t.lobby.removeConfirm(removing.spitzname)}</p>
+          <div class="reihe">
+            <Button onClick={() => setRemoving(null)}>✕</Button>
+            <Button
+              kind="primaer"
+              onClick={() => {
+                game.act("entfernen", { spieler: removing.id });
+                setRemoving(null);
+              }}
+            >
+              {t.lobby.remove}
+            </Button>
+          </div>
+        </div>
+      )}
+    </section>
   );
 }
