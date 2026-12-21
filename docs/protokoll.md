@@ -1,0 +1,82 @@
+# Stichfieber Online – Protokoll
+
+Stand: 21.12.2026 · ergänzt Abschnitt 7 des technischen Konzepts (E-22)
+
+Alle Nachrichten sind JSON-Objekte mit dem Feld `typ`, übertragen über eine WebSocket-Verbindung je Gerät unter `/ws`. Eine Nachricht ist höchstens 4 KB groß; je Verbindung sind höchstens 10 Nachrichten pro Sekunde erlaubt. Karten werden als Code übertragen (E-17): `H-A`, `K-10`, `X-B`; Farben `X` Kreuz, `P` Pik, `H` Herz, `K` Karo.
+
+## REST
+
+| Methode | Pfad | Inhalt |
+| --- | --- | --- |
+| `POST` | `/api/raeume` | Raum anlegen. Body `{"rolle": "tisch"}` oder `{"rolle": "spieler", "spitzname": "Anna"}`. Antwort `{"raum": "KTZW", "gastgeber_token": "…", "token": "…" \| null, "spieler_id": "…" \| null}` |
+| `GET` | `/api/raeume/{code}` | Raum prüfen: `{"raum", "phase", "spieler": Anzahl, "beitritt_moeglich": bool}`, 404 wenn unbekannt |
+| `GET` | `/healthz` | `{"status": "ok", "raeume": Anzahl}` |
+
+Raumcodes bestehen aus 4 Zeichen aus `ABCDEFGHJKLMNPQRSTUVWXYZ23456789` (ohne O, 0, I, 1). Tokens sind lang und zufällig; der Server speichert nur ihren SHA-256-Hash.
+
+## Gerät → Server
+
+| `typ` | Felder | Bedeutung |
+| --- | --- | --- |
+| `hallo` | `raum`, `rolle` (`spieler` \| `tisch`), `token`?, `gastgeber_token`?, `spitzname`? | Erste Nachricht jeder Verbindung. Spieler mit `token`: Wiederverbinden auf seinen Platz. Spieler mit `spitzname` (1–20 Zeichen) ohne Token: Beitritt, nur in der Lobby und bei höchstens 5 Spielern. Tisch: öffentliche Sicht; mit `gastgeber_token` darf er Gastgeber-Aktionen senden. |
+| `aktion` | `id` (1–64 Zeichen, eindeutig), `art`, `daten`, `version` | Ein Spielzug oder eine Lobby-Aktion. `version` ist die zuletzt bekannte Version der Sicht. |
+| `ping` | – | Lebenszeichen, etwa alle 20 Sekunden; Antwort `pong`. |
+
+### Aktionsarten
+
+| `art` | `daten` | Wer | Phase |
+| --- | --- | --- | --- |
+| `reihenfolge` | `{"spieler": [spieler_id, …]}` (alle Spieler, neue Sitzreihenfolge) | Gastgeber | Lobby |
+| `entfernen` | `{"spieler": spieler_id}` | Gastgeber | Lobby |
+| `start` | `{}` | Gastgeber | Lobby, 3–5 Spieler |
+| `trumpf` | `{"farbe": "X" \| "P" \| "H" \| "K"}` | erster Spieler | TRUMPF |
+| `tauschen` | `{"karten": [code, …]}` (0–3 Karten) | Spieler am Zug | TAUSCHEN |
+| `entscheiden` | `{"mitspielen": true \| false}` | Spieler am Zug | ENTSCHEIDEN |
+| `karte` | `{"karte": code}` | Spieler am Zug | STICHE |
+| `weiter` | `{}` | Gastgeber (E-19) | WERTUNG |
+| `neues_spiel` | `{}` | Gastgeber | ENDE → Lobby mit denselben Spielern |
+| `schliessen` | `{}` | Gastgeber | jederzeit; Raum wird gelöscht |
+
+Jede Aktion wird höchstens einmal ausgeführt: Kommt dieselbe `id` erneut an, antwortet der Server nur mit der aktuellen Sicht. Ist `version` veraltet, antwortet er mit `fehler` (`veraltet`) und der aktuellen Sicht.
+
+## Server → Gerät
+
+| `typ` | Felder | Bedeutung |
+| --- | --- | --- |
+| `willkommen` | `raum`, `rolle`, `spieler_id`?, `token`? (nur beim ersten Beitritt), `gastgeber` (bool) | Antwort auf `hallo`. Das Handy speichert `token` lokal. |
+| `sicht` | vollständige gefilterte Sicht, siehe unten | nach `hallo` und nach jeder Änderung |
+| `ereignis` | `version`, `art`, `daten`, `standardzug` (bool) | für Animationen, z. B. `karte_gespielt`, `stich_gewonnen`, `runde_gewertet`; `standardzug` markiert Züge nach Zeitablauf (R-15) |
+| `fehler` | `code`, `regel` (z. B. `R-02`) \| null, `text`, `aktion_id` \| null | Aktion abgelehnt; `text` ist deutsch und für die Anzeige gedacht |
+| `pong` | – | Antwort auf `ping` |
+
+### Sicht
+
+| Feld | Inhalt |
+| --- | --- |
+| `raum`, `version`, `phase` | `phase`: `lobby`, `trumpf`, `tauschen`, `entscheiden`, `stiche`, `wertung`, `ende` |
+| `gastgeber_id` | Spieler-ID des Gastgebers oder null (Tablet) |
+| `spieler` | je Spieler: `id`, `spitzname`, `sitz`, `verbunden`, `punkte`, `aussetzen_in_folge`, `karten` (Anzahl), `verdeckt` (Anzahl), `aktiv` (null/true/false), `stiche`, `geber`, `erster` |
+| `runde`, `trumpf`, `am_zug`, `frist` | `am_zug` ist ein Sitz; `frist` die Restzeit in Sekunden |
+| `stich`, `letzter_stich` | `[{"sitz", "karte"}]`; `letzter_stich` zusätzlich mit `gewinner` |
+| `stock`, `ablage` | nur die Anzahl |
+| `wertung`, `sieger` | Ergebnis der letzten Runde je Sitz (`aktiv`, `stiche`, `punkte`), Sieger-Sitze (R-14) |
+| `ich` | nur für Spieler: `spieler_id`, `sitz`, `hand` (Codes), `erlaubt` |
+
+`erlaubt` beschreibt, was der Spieler jetzt tun darf: `trumpf` (bool), `tauschen_max` (Zahl oder null), `entscheiden` (`{"aussetzen": bool, "regel": "R-10" \| null}` oder null), `karten` (erlaubte Codes oder null), `weiter`, `start` (bool).
+
+Fremde Hände, die verdeckten Karten des Ansagers (auch für ihn selbst bis zur Trumpfansage), Stock und Ablage verlassen den Server nie.
+
+## Fehlercodes
+
+| Code | Regel | Bedeutung |
+| --- | --- | --- |
+| `ungueltig` | – | Nachricht entspricht nicht dem Protokoll |
+| `veraltet` | – | Aktion beruht auf einer alten Version |
+| `zu_viele_nachrichten` | – | Rate-Limit überschritten |
+| `raum_unbekannt`, `token_ungueltig`, `raum_voll`, `spiel_laeuft` | – | Beitritt nicht möglich |
+| `nur_gastgeber`, `spieleranzahl`, `spieler_unbekannt` | – | Lobby-Aktion nicht möglich |
+| `nicht_am_zug`, `falsche_phase`, `karte_nicht_auf_hand` | – | Aktion zur falschen Zeit oder mit fremder Karte |
+| `muss_bedienen` | R-02 | Farbe muss bedient werden |
+| `zu_viele_karten`, `doppelte_karte` | R-05 | Tausch höchstens 3 verschiedene Karten von der Hand |
+| `stock_leer` | R-06 | Stock reicht nicht |
+| `aussetzen_verboten` | R-08 bis R-11 | Aussetzen nicht erlaubt |

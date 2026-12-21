@@ -107,7 +107,7 @@ Der Timer läuft auch, wenn das Gerät des Spielers getrennt ist. Ein Standardzu
 
 ## 6. Datenmodell
 
-**Spielstand (nur auf dem Server):** Raum-ID, Version (zählt bei jeder Änderung hoch), Phase, Spielerliste in Sitzreihenfolge, Geber, erster Spieler, Trumpf, Hände, Stock, Ablage, aktueller Stich, Stiche je Spieler in dieser Runde, Punktestände, Aussetz-Zähler, Zufalls-Startwert, Verlauf der Aktionen.
+**Spielstand (nur auf dem Server):** Raum-ID, Version (zählt bei jeder Änderung hoch), Phase, Spielerliste in Sitzreihenfolge, Geber, erster Spieler, Trumpf, Hände, Stock, Ablage, aktueller Stich, Stiche je Spieler in dieser Runde, Punktestände, Aussetz-Zähler, Fristen für den Zeitlimit-Timer, Verlauf der Aktionen. Ein Zufalls-Startwert wird nicht gespeichert: Gemischt wird mit `secrets.SystemRandom`, gesichert wird nach jedem Zug der vollständige Spielstand (E-20).
 
 **Spieler:** Sitzplatz-ID, Spitzname, Rolle (Gastgeber oder Spieler), verbunden ja/nein, Punktestand, Aussetzen in Folge.
 
@@ -121,7 +121,7 @@ Der Timer läuft auch, wenn das Gerät des Spielers getrennt ist. Ein Standardzu
 
 ## 7. Nachrichten zwischen Gerät und Server
 
-Alle Nachrichten sind JSON über eine WebSocket-Verbindung je Gerät. Nach jeder Änderung schickt der Server jedem Gerät seine vollständige gefilterte Sicht mit Versionsnummer. Das ist einfacher und robuster als einzelne Änderungen, weil ein Gerät nach einem Verbindungsabbruch sofort wieder den richtigen Stand hat. Zusätzlich gibt es Ereignisse für Animationen.
+Alle Nachrichten sind JSON über eine WebSocket-Verbindung je Gerät. Nach jeder Änderung schickt der Server jedem Gerät seine vollständige gefilterte Sicht mit Versionsnummer. Das ist einfacher und robuster als einzelne Änderungen, weil ein Gerät nach einem Verbindungsabbruch sofort wieder den richtigen Stand hat. Zusätzlich gibt es Ereignisse für Animationen. Felder, Aktionsarten und Fehlercodes im Einzelnen: [`docs/protokoll.md`](protokoll.md).
 
 | Richtung | Nachricht | Inhalt |
 | --- | --- | --- |
