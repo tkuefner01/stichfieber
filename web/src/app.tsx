@@ -1,7 +1,10 @@
 import { useEffect, useState } from "preact/hooks";
 import { Toasts } from "./components/Toast";
 import { Gallery } from "./gallery";
+import { End } from "./screens/End";
+import { GameScreen } from "./screens/Game";
 import { Lobby } from "./screens/Lobby";
+import { Scoring } from "./screens/Scoring";
 import { Start, Wordmark } from "./screens/Start";
 import { sessions, useGame } from "./state/useGame";
 import { t } from "./texts/de";
@@ -53,12 +56,12 @@ export function App() {
     );
   } else if (game.view.phase === "lobby") {
     screen = <Lobby view={game.view} game={game} />;
+  } else if (game.view.phase === "wertung") {
+    screen = <Scoring view={game.view} game={game} />;
+  } else if (game.view.phase === "ende") {
+    screen = <End view={game.view} game={game} />;
   } else {
-    screen = (
-      <main class="screen zentriert">
-        <p>{game.view.phase}</p>
-      </main>
-    );
+    screen = <GameScreen view={game.view} game={game} />;
   }
 
   return (

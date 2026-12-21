@@ -1,0 +1,182 @@
+import { useEffect, useRef, useState } from "preact/hooks";
+import { Button } from "../components/Button";
+import { CompactBoard, nameOfSeat } from "../components/CompactBoard";
+import { Countdown } from "../components/Countdown";
+import { Hand } from "../components/Hand";
+import { Thermometer } from "../components/Thermometer";
+import { TrumpIndicator } from "../components/TrumpIndicator";
+import { sortHand } from "../lib/cards";
+import type { CardCode, SuitCode, View } from "../net/protocol";
+import type { Game } from "../state/useGame";
+import { t } from "../texts/de";
+
+const SUIT_CHOICE: SuitCode[] = ["H", "X", "P", "K"];
+
+export function deadlineOf(view: View, receivedAt: number): number | null {
+  return view.frist === null ? null : receivedAt + view.frist * 1000;
+}
+
+function statusText(view: View, meSeat: number | null): string {
+  if (view.am_zug === null) return "";
+  if (view.am_zug === meSeat) return t.game.yourTurn;
+  const name = nameOfSeat(view, view.am_zug, meSeat);
+  switch (view.phase) {
+    case "trumpf":
+      return t.game.trumpWait(name);
+    case "tauschen":
+      return t.game.exchangeWait(name);
+    case "entscheiden":
+      return t.game.decideWait(name);
+    case "stiche":
+      return t.game.playWait(name);
+    default:
+      return t.game.waiting(name);
+  }
+}
+
+/** Board visibility: on by default without a table device (Konzept Abschnitt 3); the player's choice wins. */
+function useBoardToggle(tableConnected: boolean): [boolean, () => void] {
+  const [choice, setChoice] = useState<boolean | null>(null);
+  const shown = choice ?? !tableConnected;
+  return [shown, () => setChoice(!shown)];
+}
+
+/** Short vibration when it becomes my turn, where supported. */
+function useTurnBuzz(myTurn: boolean) {
+  const before = useRef(false);
+  useEffect(() => {
+    if (myTurn && !before.current) navigator.vibrate?.(120);
+    before.current = myTurn;
+  }, [myTurn]);
+}
+
+export function GameScreen({ view, game }: { view: View; game: Game }) {
+  const me = view.ich;
+  const meSeat = me?.sitz ?? null;
+  const myPlayer = view.spieler.find((p) => p.sitz === meSeat);
+  const allowed = me?.erlaubt ?? null;
+  const myTurn = meSeat !== null && view.am_zug === meSeat;
+  const [boardShown, toggleBoard] = useBoardToggle(view.tisch_verbunden);
+  const [selected, setSelected] = useState<CardCode[]>([]);
+  const deadline = deadlineOf(view, game.receivedAt);
+
+  useTurnBuzz(myTurn);
+  // A new view (move made, timeout, reconnect) invalidates a half-made selection.
+  useEffect(() => setSelected([]), [view.version]);
+
+  const hand = sortHand(me?.hand ?? [], view.trumpf);
+  const playable = new Set(allowed?.karten ?? []);
+  const exchangeMax = allowed?.tauschen_max ?? null;
+
+  function onCard(code: CardCode) {
+    if (view.phase === "stiche" && allowed?.karten) {
+      if (!playable.has(code)) return;
+      if (selected[0] === code) {
+        game.act("karte", { karte: code });
+        setSelected([]);
+      } else setSelected([code]);
+    } else if (view.phase === "tauschen" && exchangeMax !== null) {
+      if (selected.includes(code)) setSelected(selected.filter((c) => c !== code));
+      else if (selected.length < exchangeMax) setSelected([...selected, code]);
+    }
+  }
+
+  function stateOf(code: CardCode) {
+    if (view.phase === "stiche" && allowed?.karten) {
+      if (!playable.has(code)) return "gesperrt" as const;
+      return selected[0] === code ? ("gewaehlt" as const) : null;
+    }
+    if (view.phase === "tauschen" && exchangeMax !== null) return selected.includes(code) ? ("markiert" as const) : null;
+    return null;
+  }
+
+  const interactive = (view.phase === "stiche" && !!allowed?.karten) || (view.phase === "tauschen" && exchangeMax !== null);
+
+  return (
+    <main class="screen spiel" data-phase={view.phase} data-am-zug={myTurn ? "ja" : "nein"} data-version={view.version}>
+      <div class="leiste-schalter">
+        <button type="button" class="sf-btn leise" onClick={toggleBoard} aria-expanded={boardShown} data-testid="spielfeld-schalter">
+          {boardShown ? t.game.hideBoard : t.game.showBoard}
+        </button>
+      </div>
+      {boardShown ? (
+        <CompactBoard view={view} meSeat={meSeat} />
+      ) : (
+        view.trumpf && (
+          <div class="trumpf-zeile">
+            <TrumpIndicator suit={view.trumpf} small />
+          </div>
+        )
+      )}
+
+      <section class="mein-stand">
+        <Thermometer points={myPlayer?.punkte ?? 20} compact />
+        <div class={myTurn ? "status dran" : "status"} data-testid="status" aria-live="polite">
+          <span>{statusText(view, meSeat)}</span>
+          {deadline !== null && <Countdown key={deadline} deadline={deadline} />}
+        </div>
+      </section>
+
+      <section class="aktion" data-testid="aktion">
+        {view.phase === "trumpf" && allowed?.trumpf && (
+          <>
+            <h3>{t.trump.choose}</h3>
+            <p class="klein">{t.game.hiddenCards}</p>
+            <div class="trumpf-wahl">
+              {SUIT_CHOICE.map((suit) => (
+                <TrumpIndicator key={suit} suit={suit} onClick={() => game.act("trumpf", { farbe: suit })} />
+              ))}
+            </div>
+          </>
+        )}
+
+        {view.phase === "tauschen" && exchangeMax !== null && (
+          <>
+            <h3>{t.game.exchangeTitle(exchangeMax)}</h3>
+            {view.trumpf && <TrumpIndicator suit={view.trumpf} rule={view.punkte_regel} />}
+            {exchangeMax > 0 && <p class="klein">{t.game.exchangeHint}</p>}
+            <Button kind="primaer" onClick={() => game.act("tauschen", { karten: selected })} testId="tauschen">
+              {t.game.exchange(selected.length)}
+            </Button>
+          </>
+        )}
+
+        {view.phase === "entscheiden" && allowed?.entscheiden && (
+          <>
+            <h3>{t.game.decideTitle}</h3>
+            {view.trumpf && <TrumpIndicator suit={view.trumpf} rule={view.punkte_regel} />}
+            <div class="reihe">
+              <Button
+                onClick={() => game.act("entscheiden", { mitspielen: false })}
+                disabled={!allowed.entscheiden.aussetzen}
+                testId="aussetzen"
+              >
+                {t.game.sitOut}
+              </Button>
+              <Button kind="primaer" onClick={() => game.act("entscheiden", { mitspielen: true })} testId="mitspielen">
+                {t.game.play}
+              </Button>
+            </div>
+            {allowed.entscheiden.regel && (
+              <p class="klein" data-regel={allowed.entscheiden.regel}>
+                {t.game.blocked[allowed.entscheiden.regel] ?? ""} ({allowed.entscheiden.regel})
+              </p>
+            )}
+          </>
+        )}
+
+        {view.phase === "stiche" && myPlayer?.aktiv === false && <p class="hinweis">{t.game.sitsOut}</p>}
+        {view.phase === "stiche" && allowed?.karten && <p class="klein">{t.game.playHint}</p>}
+      </section>
+
+      <section class="unten">
+        <Hand
+          cards={hand}
+          hidden={myPlayer?.verdeckt ?? 0}
+          stateOf={interactive ? stateOf : undefined}
+          onCard={interactive ? onCard : undefined}
+        />
+      </section>
+    </main>
+  );
+}

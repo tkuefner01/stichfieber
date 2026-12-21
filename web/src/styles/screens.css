@@ -135,3 +135,174 @@
   gap: var(--space-4);
   text-align: center;
 }
+
+/* ---------- Spiel ---------- */
+.spiel {
+  gap: var(--space-2);
+  padding-top: var(--space-1);
+  padding-bottom: 0;
+}
+.leiste-schalter {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: calc(-1 * var(--space-1));
+}
+.leiste-schalter .sf-btn {
+  width: auto;
+  min-height: 32px;
+  padding: 0;
+  font-size: 14px;
+}
+.trumpf-zeile {
+  display: flex;
+}
+.mein-stand {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: 36px;
+  font: 700 20px/26px var(--font-display);
+  color: var(--tinte-muted);
+}
+.status.dran {
+  color: var(--rot-tief);
+  font-size: 24px;
+}
+.aktion {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.aktion:empty {
+  display: none;
+}
+.trumpf-wahl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+}
+.trumpf-wahl .sf-trumpf {
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-md);
+  min-height: 64px;
+}
+.trumpf-wahl .sf-trumpf .sym {
+  font-size: 32px;
+  width: 34px;
+}
+.trumpf-wahl .sf-trumpf .titel {
+  font-size: 17px;
+  line-height: 22px;
+}
+.trumpf-wahl .sf-trumpf .regel {
+  font-size: 12px;
+  line-height: 16px;
+}
+.hinweis {
+  margin: 0;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--karte);
+  border: 2px dashed var(--tinte-muted);
+  font-weight: 700;
+  text-align: center;
+}
+.unten {
+  margin-top: auto;
+  padding: 0 0 calc(var(--space-4) + env(safe-area-inset-bottom));
+}
+
+/* ---------- Wertung ---------- */
+.sf-tabelle {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 4px;
+}
+.sf-tabelle th {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--tinte-muted);
+  text-align: left;
+  padding: 0 var(--space-1);
+}
+.sf-tabelle td {
+  background: var(--karte);
+  padding: var(--space-2) var(--space-1);
+  border-top: 2px solid var(--tinte);
+  border-bottom: 2px solid var(--tinte);
+  font-weight: 700;
+}
+.sf-tabelle td:first-child {
+  border-left: 2px solid var(--tinte);
+  border-radius: var(--radius-md) 0 0 var(--radius-md);
+  padding-left: var(--space-2);
+}
+.sf-tabelle td:last-child {
+  border-right: 2px solid var(--tinte);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  padding-right: var(--space-2);
+}
+.sf-tabelle td.name {
+  max-width: 6.5em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sf-tabelle tr.ich td {
+  background: var(--creme);
+}
+.sf-tabelle .minus {
+  color: var(--kuehl-blau);
+}
+.sf-tabelle .plus {
+  color: var(--rot-tief);
+}
+.sf-tabelle td.stand {
+  width: 44%;
+}
+.wertung .sf-btn .sf-countdown {
+  font-size: 13px;
+  border-color: var(--on-rot-tief);
+  background: transparent;
+  color: var(--on-rot-tief);
+  animation: none;
+}
+
+/* ---------- Ende ---------- */
+.schneeflocke {
+  font-size: 88px;
+  line-height: 1;
+  color: var(--kuehl-blau);
+}
+.sieger {
+  margin: 0;
+  font: 700 22px/28px var(--font-display);
+}
+.rangliste {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.rangliste li {
+  display: flex;
+  justify-content: space-between;
+  padding: var(--space-2) var(--space-4);
+  background: var(--karte);
+  border: 2px solid var(--tinte);
+  border-radius: var(--radius-md);
+  font-weight: 700;
+}
+.fuss.breit {
+  width: 100%;
+}

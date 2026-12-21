@@ -35,3 +35,13 @@ describe("texts", () => {
     expect(t.trump.points(-1, 3)).toBe("\u22121 pro Stich, +3 ohne Stich.");
   });
 });
+
+import { points } from "../../src/texts/de";
+
+describe("points", () => {
+  it("formats negative scores with a real minus sign", () => {
+    expect(points(-1)).toBe("\u22121");
+    expect(points(0)).toBe("0");
+    expect(points(17)).toBe("17");
+  });
+});

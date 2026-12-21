@@ -11,7 +11,7 @@ import { t } from "../texts/de";
 
 export const sessions = new SessionStore(window.localStorage);
 
-const TOAST_MS = 3500;
+const TOAST_MS = 2500;
 
 export interface Game {
   room: string | null;
@@ -40,7 +40,7 @@ export function useGame(): Game {
 
   const notify = useCallback((text: string, kind: ToastItem["kind"] = "info") => {
     const id = nextId.current++;
-    setToasts((items) => [...items.slice(-2), { id, text, kind }]);
+    setToasts((items) => [...items.slice(-1), { id, text, kind }]);
     window.setTimeout(() => setToasts((items) => items.filter((i) => i.id !== id)), TOAST_MS);
   }, []);
 

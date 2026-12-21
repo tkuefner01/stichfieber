@@ -9,6 +9,11 @@ export function signed(n: number): string {
   return n > 0 ? `+${n}` : "0";
 }
 
+/** Points with a real minus sign: "−1", "0", "17". */
+export function points(n: number): string {
+  return n < 0 ? `\u2212${-n}` : String(n);
+}
+
 export const t = {
   appName: "Stichfieber",
 
@@ -27,6 +32,7 @@ export const t = {
     points: (perTrick: number, noTrick: number) =>
       `${signed(perTrick)} pro Stich, ${signed(noTrick)} ohne Stich.`,
     badge: "×2",
+    double: "alles zählt doppelt.",
     choose: "Welche Farbe wird Trumpf?",
   },
 
@@ -120,7 +126,7 @@ export const t = {
     sat: "ausgesetzt",
     allOut: "Alle anderen haben ausgesetzt.",
     next: "Weiter",
-    auto: (s: number) => `Geht in ${s} s automatisch weiter.`,
+    auto: "Geht gleich automatisch weiter.",
   },
 
   end: {

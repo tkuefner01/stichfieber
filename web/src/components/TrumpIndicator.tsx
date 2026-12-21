@@ -19,7 +19,7 @@ export function TrumpIndicator({ suit, rule, small = false, onClick }: TrumpProp
   const fever = suit === "H";
   const cls = `sf-trumpf${fever ? " fieber" : ""}${small ? " klein" : ""}`;
   const name = t.suits[suit];
-  const title = small ? name : t.trump.title(name);
+  const title = small || onClick ? name : t.trump.title(name);
   const body = (
     <>
       <div class={`sym ${suitClass(suit)}`} aria-hidden="true">
@@ -48,11 +48,13 @@ export function TrumpIndicator({ suit, rule, small = false, onClick }: TrumpProp
   );
 }
 
-/** Rule text; the points come from the server (punkte_regel) or the default for 3-4 players. */
+/**
+ * Rule text. The points come only from the server (punkte_regel, R-12/E-18); before trump
+ * is declared there are none, so the choice shows just the kind of round.
+ */
 export function ruleText(suit: SuitCode, rule: ScoreRule | null): string {
-  const r = rule ?? (suit === "H" ? { stich: -2, ohne_stich: 10 } : { stich: -1, ohne_stich: 5 });
-  const points = t.trump.points(r.stich, r.ohne_stich);
-  if (suit === "H") return `${t.trump.fever}: ${points}`;
-  if (suit === "X") return `${t.trump.duty} ${points}`;
-  return `${t.trump.normal} ${points}`;
+  const points = rule ? ` ${t.trump.points(rule.stich, rule.ohne_stich)}` : "";
+  if (suit === "H") return rule ? `${t.trump.fever}:${points}` : `${t.trump.fever}: ${t.trump.double}`;
+  if (suit === "X") return `${t.trump.duty}${points}`;
+  return `${t.trump.normal}${points}`;
 }

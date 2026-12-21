@@ -89,7 +89,6 @@ button.sf-card {
   padding: 0;
   cursor: pointer;
   text-align: left;
-  color: inherit;
 }
 .sf-card.gesperrt {
   opacity: 0.4;
@@ -170,6 +169,15 @@ button.sf-card {
 .sf-thermo .seg.aktuell {
   outline: 3px solid var(--tinte);
   outline-offset: 1px;
+}
+/* Segment numbers only where a segment is wide enough to hold two digits. */
+.sf-thermo .seg .zahl {
+  display: none;
+}
+@media (min-width: 480px) {
+  .sf-thermo .seg .zahl {
+    display: inline;
+  }
 }
 .sf-thermo.mini {
   gap: 1px;
@@ -510,7 +518,7 @@ button.sf-trumpf:active {
 .sf-toasts {
   position: fixed;
   left: 50%;
-  bottom: calc(env(safe-area-inset-bottom) + var(--space-4));
+  top: calc(env(safe-area-inset-top) + var(--space-2));
   transform: translateX(-50%);
   width: min(480px, calc(100% - 2 * var(--space-4)));
   display: flex;
@@ -520,7 +528,9 @@ button.sf-trumpf:active {
   z-index: 20;
 }
 .sf-toast {
-  padding: var(--space-2) var(--space-4);
+  padding: var(--space-1) var(--space-4);
+  font-size: 15px;
+  line-height: 22px;
   border-radius: var(--radius-md);
   background: var(--tinte);
   color: var(--creme);
@@ -535,7 +545,7 @@ button.sf-trumpf:active {
 @keyframes sf-ein {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(-8px);
   }
 }
 .sf-banner {

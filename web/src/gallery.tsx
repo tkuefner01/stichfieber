@@ -82,7 +82,7 @@ export function Gallery() {
       </Section>
       <Section title="Trumpfanzeiger">
         <TrumpIndicator suit="H" rule={{ stich: -2, ohne_stich: 10 }} />
-        <TrumpIndicator suit="X" />
+        <TrumpIndicator suit="X" rule={{ stich: -1, ohne_stich: 5 }} />
         <TrumpIndicator suit="P" />
         <TrumpIndicator suit="K" rule={{ stich: -1, ohne_stich: 3 }} />
         <div style={{ display: "flex", gap: "8px" }}>
