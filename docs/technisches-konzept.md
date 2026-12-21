@@ -48,7 +48,7 @@ Der Server ist die einzige Instanz, die den Spielstand kennt und ändert. Die Ge
 | **Handy am Tisch** | Smartphone (hoch) | eigene Karten groß, eigener Punktestand, wer am Zug ist | Trumpf wählen, tauschen, mitspielen oder aussetzen, Karte spielen |
 | **Handy unterwegs** | Smartphone (hoch) | wie „Handy am Tisch“, zusätzlich oben ein kompaktes Spielfeld (Stich, Trumpf, Punkte aller) | wie oben |
 
-Jeder Spieler kann die kompakte Spielfeld-Leiste ein- und ausblenden. Ohne Tablet ist sie für alle eingeschaltet, mit Tablet am Tisch standardmäßig aus. Gemischte Runden funktionieren so ohne Sonderfälle: Der Server schickt allen dieselben öffentlichen Daten, nur die Darstellung unterscheidet sich.
+Der laufende Stich mit Trumpf ist auf jedem Handy immer zu sehen (E-39). Die Liste der Mitspieler mit ihren Punkten kann jeder ein- und ausblenden; ohne Tablet ist sie eingeschaltet, mit Tablet am Tisch standardmäßig aus. Gemischte Runden funktionieren so ohne Sonderfälle: Der Server schickt allen dieselben öffentlichen Daten, nur die Darstellung unterscheidet sich.
 
 Sprache und Video gehören nicht zum Spiel. Wer von zu Hause spielt, telefoniert nebenbei (Telefon, Teams, WhatsApp).
 
