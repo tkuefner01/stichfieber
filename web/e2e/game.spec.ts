@@ -15,11 +15,18 @@ interface Player {
 
 const pageErrors: string[] = [];
 
-async function phone(browser: Browser, width?: number): Promise<Page> {
+async function phone(browser: Browser, width?: number, motion?: "an" | "aus"): Promise<Page> {
   const context = await browser.newContext({
     ...test.info().project.use,
     ...(width ? { viewport: { width, height: 740 } } : {}),
   });
+  // E-29: device settings live in localStorage; this phone starts with them preset.
+  if (motion) {
+    await context.addInitScript(
+      (m) => localStorage.setItem("stichfieber:einstellungen", JSON.stringify({ sound: true, motion: m, theme: "system" })),
+      motion,
+    );
+  }
   const page = await context.newPage();
   page.on("pageerror", (err) => {
     pageErrors.push(err.message);
@@ -148,7 +155,8 @@ async function step(player: Player): Promise<boolean> {
 }
 
 test("4 Handys spielen eine ganze Partie", async ({ browser }) => {
-  const pages = [await phone(browser), await phone(browser), await phone(browser, 360), await phone(browser)];
+  // Clara (narrow phone) plays without animations, the others with them.
+  const pages = [await phone(browser), await phone(browser), await phone(browser, 360, "aus"), await phone(browser)];
   const players: Player[] = pages.map((page, i) => ({ name: NAMES[i]!, page, host: i === 0, shots: new Set() }));
   const [host, ...guests] = players;
 
@@ -166,6 +174,21 @@ test("4 Handys spielen eine ganze Partie", async ({ browser }) => {
     await guest.page.fill("input[name=spitzname]", guest.name);
     await guest.page.getByTestId("beitreten").click();
     await expect(guest.page.getByTestId("raumcode")).toHaveText(code);
+  }
+  const clara = guests[1]!.page;
+  await expect(clara.locator("html")).toHaveAttribute("data-motion", "aus");
+
+  // E-30: two guests pick a theme in the settings sheet; the choice survives the game.
+  for (const [guest, theme] of [
+    [guests[0]!, "filztisch"],
+    [guests[2]!, "nacht"],
+  ] as const) {
+    await guest.page.getByTestId("einstellungen").click();
+    await guest.page.locator(`[data-theme-wahl=${theme}]`).click();
+    await expect(guest.page.locator("html")).toHaveAttribute("data-theme", theme);
+    if (theme === "nacht") await shot(guest, "8-einstellungen");
+    await guest.page.keyboard.press("Escape");
+    await expect(guest.page.getByTestId("einstellungen-blatt")).toHaveCount(0);
   }
   await expect(host!.page.locator("[data-testid=spielerliste] li")).toHaveCount(4);
   await shot(host!, "1-lobby");
@@ -187,6 +210,7 @@ test("4 Handys spielen eine ganze Partie", async ({ browser }) => {
   }
 
   expect(pageErrors, "Seitenfehler").toEqual([]);
+  await expect(guests[2]!.page.locator("html")).toHaveAttribute("data-theme", "nacht");
 
   // All phones agree on the winner, and the winner has 0 points or less.
   const winnerTexts = await Promise.all(players.map((p) => p.page.getByTestId("sieger").textContent()));

@@ -90,10 +90,17 @@ button.sf-card {
   cursor: pointer;
   text-align: left;
 }
+/* Opaque in every theme (E-30): a grey wash instead of letting the page shine through. */
 .sf-card.gesperrt {
-  opacity: 0.4;
-  filter: saturate(0.3);
+  filter: saturate(0.25);
   cursor: default;
+}
+.sf-card.gesperrt::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: rgb(120 132 142 / 55%);
 }
 .sf-card.gewaehlt {
   transform: translateY(calc(-34px * var(--k)));
