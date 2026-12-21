@@ -20,8 +20,7 @@ export function PlayerList({ players, hostId, meId, canEdit, onMove, onRemove }:
           <span class="wer">
             {p.spitzname}{" "}
             <small>
-              {p.id === meId ? `(${t.lobby.you})` : ""}
-              {p.id === hostId ? ` · ${t.lobby.host}` : ""}
+              {[p.id === meId ? t.lobby.you : "", p.id === hostId ? t.lobby.host : ""].filter(Boolean).join(", ")}
             </small>
           </span>
           {canEdit && (

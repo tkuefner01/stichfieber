@@ -65,13 +65,32 @@
   --turn-ink: #c42a2c;
   --hot-ink: #c42a2c;
   --cool-ink: #2b7593;
-  --thermo-strip: transparent;
+  --felt: #1f5744;
+  --felt-light: #2e7a5f;
+  --felt-ink: #fbf5e4;
+  --felt-muted: #cbe3d6;
+  --shadow: #1a364e;
+
+  /* E-36: no ink outlines. Surfaces are glass, separated by tinted shadows. */
+  --glass: color-mix(in srgb, var(--surface) 72%, transparent);
+  --glass-strong: color-mix(in srgb, var(--surface) 90%, transparent);
+  --tint: color-mix(in srgb, var(--ink) 7%, transparent);
+  --hairline: color-mix(in srgb, var(--ink) 11%, transparent);
+  --shadow-1: 0 1px 2px color-mix(in srgb, var(--shadow) 14%, transparent),
+    0 3px 10px color-mix(in srgb, var(--shadow) 10%, transparent);
+  --shadow-2: 0 2px 4px color-mix(in srgb, var(--shadow) 12%, transparent),
+    0 12px 30px color-mix(in srgb, var(--shadow) 18%, transparent);
+  --shadow-3: 0 4px 10px color-mix(in srgb, var(--shadow) 14%, transparent),
+    0 28px 64px color-mix(in srgb, var(--shadow) 28%, transparent);
+  --card-shadow: 0 0 0 1px rgb(26 54 78 / 10%), 0 1px 2px rgb(26 54 78 / 16%), 0 6px 14px rgb(26 54 78 / 16%);
+  --glow-turn: 0 0 0 2px color-mix(in srgb, var(--fieber-orange) 70%, transparent),
+    0 10px 34px color-mix(in srgb, var(--fieber-orange) 45%, transparent);
 
   /* Schrift */
   --font-display: "Baloo 2", "Nunito", system-ui, sans-serif;
   --font-text: "Nunito", system-ui, sans-serif;
 
-  /* Abstände, Radien, Kontur */
+  /* Abstände, Radien */
   --space-1: 4px;
   --space-2: 8px;
   --space-4: 16px;
@@ -81,5 +100,5 @@
   --radius-md: 12px;
   --radius-lg: 24px;
   --radius-pill: 999px;
-  --kontur: 3px;
+  --radius-card: 9px;
 }

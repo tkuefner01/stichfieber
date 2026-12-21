@@ -1,4 +1,4 @@
-// Themes (E-30): only page, surfaces, text and lines change. Cards, fever scale and the
+// Themes (E-30): only page, surfaces, felt, text and shadows change. Cards, fever scale and the
 // trump indicator keep the design-system colours in every theme.
 
 export type ThemeId = "creme" | "dunkel" | "filztisch" | "nacht";
@@ -23,7 +23,11 @@ export interface Theme {
     "turn-ink": string; // "Du bist dran!" on the page
     "hot-ink": string; // plus points on surfaces
     "cool-ink": string; // minus points (fewer points = cooler)
-    "thermo-strip": string; // light strip behind the thermometer on dark surfaces
+    felt: string; // the card table (E-37)
+    "felt-light": string; // centre of the light cone on the felt
+    "felt-ink": string; // text on the felt
+    "felt-muted": string;
+    shadow: string; // tint of all shadows (E-36)
   };
 }
 
@@ -49,7 +53,11 @@ export const THEMES: Record<ThemeId, Theme> = {
       "turn-ink": "#C42A2C",
       "hot-ink": "#C42A2C",
       "cool-ink": "#2B7593",
-      "thermo-strip": "transparent",
+      felt: "#1F5744",
+      "felt-light": "#2E7A5F",
+      "felt-ink": "#FBF5E4",
+      "felt-muted": "#CBE3D6",
+      shadow: "#1A364E",
     },
   },
   dunkel: {
@@ -71,7 +79,11 @@ export const THEMES: Record<ThemeId, Theme> = {
       "turn-ink": "#F9AD3D",
       "hot-ink": "#FF9B8A",
       "cool-ink": "#8CCBE3",
-      "thermo-strip": "#FBF5E4",
+      felt: "#173449",
+      "felt-light": "#24506E",
+      "felt-ink": "#FBF5E4",
+      "felt-muted": "#C2D3E0",
+      shadow: "#000000",
     },
   },
   filztisch: {
@@ -93,7 +105,11 @@ export const THEMES: Record<ThemeId, Theme> = {
       "turn-ink": "#F9AD3D",
       "hot-ink": "#C42A2C",
       "cool-ink": "#2B7593",
-      "thermo-strip": "transparent",
+      felt: "#0C2A20",
+      "felt-light": "#1A4D3B",
+      "felt-ink": "#FBF5E4",
+      "felt-muted": "#CBE3D6",
+      shadow: "#04110C",
     },
   },
   nacht: {
@@ -115,7 +131,11 @@ export const THEMES: Record<ThemeId, Theme> = {
       "turn-ink": "#F9AD3D",
       "hot-ink": "#FF9B8A",
       "cool-ink": "#9FD3EA",
-      "thermo-strip": "#FBF5E4",
+      felt: "#2B2552",
+      "felt-light": "#41397A",
+      "felt-ink": "#F4EFFF",
+      "felt-muted": "#D2CAEE",
+      shadow: "#07051A",
     },
   },
 };
@@ -130,6 +150,9 @@ export const TEXT_PAIRS: [keyof Theme["tokens"], keyof Theme["tokens"]][] = [
   ["surface-muted", "surface-2"],
   ["toast-ink", "toast-bg"],
   ["banner-ink", "banner"],
+  ["felt-ink", "felt"],
+  ["felt-ink", "felt-light"],
+  ["felt-muted", "felt"],
 ];
 
 /** Accent text (large or bold): "Du bist dran!" on the page, points in tables. */

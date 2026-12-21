@@ -1,4 +1,4 @@
-/* Screens: phone portrait first. */
+/* Screens: phone portrait first. E-36: no outlines; glass, light and shadow. */
 
 .screen {
   flex: 1;
@@ -21,7 +21,7 @@
   color: var(--ink);
 }
 .start header {
-  padding: var(--space-6) 0 var(--space-2);
+  padding: var(--space-10) 0 var(--space-2);
 }
 .tagline {
   margin: var(--space-2) 0 0;
@@ -37,22 +37,28 @@
 .karte-form label {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: 6px;
   font-weight: 700;
 }
 .karte-form input {
   font: 700 20px/1 var(--font-text);
   color: var(--surface-ink);
-  min-height: 52px;
-  padding: 0 var(--space-4);
-  border: var(--kontur) solid var(--line);
-  border-radius: var(--radius-md);
-  background: var(--surface);
+  min-height: 54px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 18px;
+  background: var(--glass-strong);
+  box-shadow:
+    inset 0 1px 2px color-mix(in srgb, var(--shadow) 12%, transparent),
+    var(--shadow-1);
   width: 100%;
+  transition: box-shadow 0.15s ease;
 }
 .karte-form input:focus-visible {
-  outline: 4px solid var(--kuehl-blau);
-  outline-offset: 1px;
+  outline: none;
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--kuehl-blau) 70%, transparent),
+    0 0 22px color-mix(in srgb, var(--kuehl-blau) 30%, transparent);
 }
 .karte-form input.code {
   font: 800 28px/1 var(--font-display);
@@ -64,29 +70,31 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  padding-top: var(--space-4);
-  border-top: 2px dashed var(--ink-muted);
+  margin-top: var(--space-4);
 }
 .meldung {
   margin: 0;
-  padding: var(--space-2) var(--space-4);
-  border-radius: var(--radius-md);
+  padding: 10px var(--space-4);
+  border-radius: 16px;
   background: var(--rot-tief);
   color: var(--on-rot-tief);
   font-weight: 700;
+  box-shadow: 0 8px 22px color-mix(in srgb, var(--rot-tief) 30%, transparent);
 }
 
 .raumkopf {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-1);
   text-align: center;
+  padding-top: var(--space-6);
 }
 .raumcode {
-  font: 800 64px/1 var(--font-display);
+  font: 800 72px/1 var(--font-display);
   letter-spacing: 0.12em;
   color: var(--wordmark-stich);
+  text-shadow: 0 6px 24px color-mix(in srgb, var(--wordmark-stich) 30%, transparent);
 }
 .raumkopf .link {
   margin: 0;
@@ -111,9 +119,11 @@
 .nachfrage {
   color: var(--surface-ink);
   padding: var(--space-4);
-  border: var(--kontur) solid var(--rot-tief);
-  border-radius: var(--radius-md);
-  background: var(--surface);
+  border-radius: 20px;
+  background:
+    linear-gradient(color-mix(in srgb, var(--rot-tief) 8%, transparent), color-mix(in srgb, var(--rot-tief) 8%, transparent)),
+    var(--glass-strong);
+  box-shadow: var(--shadow-2);
 }
 .nachfrage p {
   margin: 0 0 var(--space-2);
@@ -137,22 +147,67 @@
   text-align: center;
 }
 
-/* ---------- Spiel ---------- */
+/* ---------- Spiel (Handy) ---------- */
 .spiel {
-  gap: var(--space-2);
-  padding-top: var(--space-1);
+  gap: 8px;
+  padding-top: 6px;
   padding-bottom: 0;
 }
-.leiste-schalter {
+/* E-38: my name, large; the gear button sits at the right of this line. */
+.ich-kopf {
+  --z: var(--fieber-rot);
   display: flex;
-  justify-content: flex-start;
-  margin-bottom: calc(-1 * var(--space-1));
+  flex-direction: column;
+  gap: 2px;
 }
-.leiste-schalter .sf-btn {
-  width: auto;
-  min-height: 32px;
-  padding: 0;
-  font-size: 14px;
+.ich-kopf[data-stufe="orange"] {
+  --z: var(--fieber-orange);
+}
+.ich-kopf[data-stufe="gelb"] {
+  --z: var(--fieber-gelb);
+}
+.ich-kopf[data-stufe="blau"],
+.ich-kopf[data-stufe="ziel"] {
+  --z: var(--kuehl-blau);
+}
+.ich-name {
+  font: 800 34px/1.05 var(--font-display);
+  letter-spacing: -0.01em;
+  padding-right: 52px;
+  min-height: 36px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.unterzeile {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--ink-muted);
+  margin-bottom: 4px;
+}
+.umschalter {
+  flex: none;
+  border: 0;
+  padding: 2px 0;
+  background: none;
+  color: var(--ink-muted);
+  font: 700 13px/18px var(--font-text);
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+  text-underline-offset: 3px;
+}
+.umschalter:focus-visible {
+  outline: 3px solid var(--kuehl-blau);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.ich-kopf .stand {
+  text-shadow: 0 0 18px color-mix(in srgb, var(--z) 70%, transparent);
 }
 .trumpf-zeile {
   display: flex;
@@ -173,12 +228,12 @@
 }
 .status.dran {
   color: var(--turn-ink);
-  font-size: 24px;
+  font-size: 26px;
 }
 .aktion {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: 10px;
 }
 .aktion:empty {
   display: none;
@@ -186,13 +241,13 @@
 .trumpf-wahl {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: var(--space-2);
+  gap: 10px;
 }
 .trumpf-wahl .sf-trumpf {
   gap: var(--space-2);
-  padding: var(--space-1) var(--space-2);
-  border-radius: var(--radius-md);
-  min-height: 64px;
+  padding: 6px 10px;
+  border-radius: 18px;
+  min-height: 66px;
 }
 .trumpf-wahl .sf-trumpf .sym {
   font-size: 32px;
@@ -209,10 +264,10 @@
 .hinweis {
   color: var(--surface-ink);
   margin: 0;
-  padding: var(--space-2) var(--space-4);
-  border-radius: var(--radius-md);
-  background: var(--surface);
-  border: 2px dashed var(--surface-muted);
+  padding: 10px var(--space-4);
+  border-radius: 18px;
+  background: var(--glass);
+  box-shadow: var(--shadow-1);
   font-weight: 700;
   text-align: center;
 }
@@ -220,46 +275,86 @@
   margin-top: auto;
   padding: 0 0 calc(var(--space-4) + env(safe-area-inset-bottom));
 }
+/* On the phone, the newest note takes the place of the line under my name for a moment. */
+.spiel ~ .sf-toasts {
+  top: calc(env(safe-area-inset-top) + 41px);
+  left: max(var(--space-4), calc((100vw - 520px) / 2 + var(--space-4)));
+  transform: none;
+  width: auto;
+  max-width: calc(min(100vw, 520px) - 2 * var(--space-4) - 150px);
+  align-items: flex-start;
+}
+.spiel ~ .sf-toasts .sf-toast:not(.fehler) {
+  background: var(--toast-bg);
+}
+.spiel ~ .sf-toasts .sf-toast {
+  max-width: 100%;
+  padding: 4px 12px;
+  font-size: 14px;
+  line-height: 18px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 
-/* ---------- Wertung ---------- */
+/* ---------- Wertung: Zeilen ohne Kästen ---------- */
+/* Room above the heading for the note and the gear button. */
+.wertung,
+.ende {
+  padding-top: 64px;
+}
+.wertung .sf-trumpf {
+  width: auto;
+  align-self: flex-start;
+}
 .sf-tabelle {
   width: 100%;
   border-collapse: separate;
-  border-spacing: 0 4px;
+  border-spacing: 0;
 }
 .sf-tabelle th {
   font-size: 13px;
   font-weight: 700;
   color: var(--ink-muted);
   text-align: left;
-  padding: 0 var(--space-1);
+  padding: 0 6px 6px;
 }
 .sf-tabelle td {
-  color: var(--surface-ink);
-  background: var(--surface);
-  padding: var(--space-2) var(--space-1);
-  border-top: 2px solid var(--line);
-  border-bottom: 2px solid var(--line);
+  color: var(--ink);
+  padding: 10px 6px;
   font-weight: 700;
+  box-shadow: inset 0 1px 0 var(--hairline);
 }
 .sf-tabelle td:first-child {
-  border-left: 2px solid var(--line);
-  border-radius: var(--radius-md) 0 0 var(--radius-md);
-  padding-left: var(--space-2);
+  padding-left: 12px;
 }
 .sf-tabelle td:last-child {
-  border-right: 2px solid var(--line);
-  border-radius: 0 var(--radius-md) var(--radius-md) 0;
-  padding-right: var(--space-2);
+  padding-right: 12px;
+}
+.sf-tabelle tr.ich td:first-child {
+  border-radius: 16px 0 0 16px;
+}
+.sf-tabelle tr.ich td:last-child {
+  border-radius: 0 16px 16px 0;
+}
+.sf-tabelle tbody tr:first-child td {
+  box-shadow: none;
 }
 .sf-tabelle td.name {
   max-width: 6.5em;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  font-family: var(--font-display);
+  font-size: 17px;
 }
 .sf-tabelle tr.ich td {
-  background: var(--surface-2);
+  color: var(--surface-ink);
+  background: var(--glass-strong);
+  box-shadow: none;
+}
+.sf-tabelle tr.ich + tr td {
+  box-shadow: none;
 }
 .sf-tabelle .minus {
   color: var(--cool-ink);
@@ -267,14 +362,20 @@
 .sf-tabelle .plus {
   color: var(--hot-ink);
 }
+.sf-tabelle tr:not(.ich) .minus {
+  color: color-mix(in srgb, var(--cool-ink) 55%, var(--ink));
+}
+.sf-tabelle tr:not(.ich) .plus {
+  color: color-mix(in srgb, var(--hot-ink) 70%, var(--ink));
+}
 .sf-tabelle td.stand {
   width: 44%;
 }
 .wertung .sf-btn .sf-countdown {
   font-size: 13px;
-  border-color: var(--on-rot-tief);
-  background: transparent;
+  background: rgb(255 255 255 / 18%);
   color: var(--on-rot-tief);
+  box-shadow: none;
   animation: none;
 }
 
@@ -283,6 +384,7 @@
   font-size: 88px;
   line-height: 1;
   color: var(--kuehl-blau);
+  text-shadow: 0 0 40px color-mix(in srgb, var(--kuehl-blau) 60%, transparent);
 }
 .sieger {
   margin: 0;
@@ -291,46 +393,58 @@
 .rangliste {
   list-style: none;
   margin: 0;
-  padding: 0;
+  padding: 4px;
   width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  background: var(--glass);
+  border-radius: 22px;
+  box-shadow: var(--shadow-1);
 }
 .rangliste li {
   color: var(--surface-ink);
   display: flex;
   justify-content: space-between;
-  padding: var(--space-2) var(--space-4);
-  background: var(--surface);
-  border: 2px solid var(--line);
-  border-radius: var(--radius-md);
-  font-weight: 700;
+  padding: 12px var(--space-4);
+  font: 700 19px/1.2 var(--font-display);
+}
+.rangliste li + li {
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--surface-ink) 9%, transparent);
+}
+.rangliste li:first-child {
+  font-size: 22px;
 }
 .fuss.breit {
   width: 100%;
 }
 
-/* ---------- Tisch (Tablet quer, E-32, E-33) ---------- */
+/* ---------- Tisch (Tablet quer): „Spieltisch im Licht“ (E-32, E-37) ---------- */
 html[data-rolle="tisch"] #app {
   max-width: none;
 }
 html[data-rolle="tisch"] .einstellungen-knopf {
-  right: 12px;
+  right: 14px;
+  top: 14px;
+}
+html[data-rolle="tisch"] body {
+  background:
+    radial-gradient(90% 80% at 50% 45%, transparent 40%, color-mix(in srgb, var(--shadow) 16%, transparent) 100%),
+    var(--bg);
+  background-attachment: fixed;
 }
 .tisch-lobby {
   display: grid;
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-  gap: var(--space-6);
+  gap: var(--space-10);
   align-items: center;
   min-height: 100dvh;
-  padding: var(--space-4) var(--space-6);
+  padding: var(--space-6) var(--space-10);
 }
 .tisch-lobby .beitritt {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-2);
+  gap: 12px;
   text-align: center;
 }
 .tisch-lobby .wortmarke {
@@ -338,11 +452,15 @@ html[data-rolle="tisch"] .einstellungen-knopf {
   flex-direction: row;
   gap: 0.3em;
 }
+.sf-qr {
+  background: var(--card-face);
+}
 .tisch-lobby .sf-qr {
-  width: min(48vh, 38vw);
+  width: min(44vh, 34vw);
   height: auto;
-  border: var(--kontur) solid var(--line);
-  border-radius: var(--radius-md);
+  padding: 10px;
+  border-radius: 22px;
+  box-shadow: var(--shadow-3);
 }
 .tisch-lobby .scan {
   margin: 0;
@@ -367,46 +485,91 @@ html[data-rolle="tisch"] .einstellungen-knopf {
 }
 .tisch-lobby .sf-players li {
   font-size: 20px;
-  min-height: 56px;
+  min-height: 58px;
 }
 
 .tisch {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
   height: 100dvh;
-  padding: 12px var(--space-4);
-  gap: var(--space-2);
+  padding: 14px 20px 18px;
+  gap: 6px;
 }
 .tisch-kopf {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
+  align-items: center;
+  gap: var(--space-4);
   padding-right: 56px; /* room for the gear button */
+  min-height: 64px;
 }
 .tisch-kopf .links {
   display: flex;
   align-items: center;
-  gap: var(--space-4);
+  gap: 18px;
 }
 .tisch-kopf h2 {
   font-size: 30px;
+  white-space: nowrap;
 }
 .tisch-kopf .sf-trumpf {
-  max-width: 420px;
+  width: auto;
+  max-width: min(400px, 34vw);
+  padding-block: 6px;
+}
+.tisch-kopf .sf-trumpf .sym {
+  font-size: 36px;
+  width: 40px;
+}
+.tisch-kopf .mitte {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.tisch-kopf .status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 100%;
+  font: 800 26px/1.1 var(--font-display);
+  color: var(--ink);
+  white-space: nowrap;
+}
+.tisch-kopf .status > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tisch-kopf .status .sf-countdown {
+  flex: none;
+}
+.tisch-kopf .letzter {
+  margin: 0;
+  font: 700 17px/1.2 var(--font-display);
+  color: var(--ink-muted);
+}
+.tisch-kopf .letzter-stich {
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  color: var(--ink-muted);
 }
 .nachzuegler {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: 12px;
 }
 .nachzuegler .sf-qr {
-  width: 84px;
-  height: 84px;
-  border: 2px solid var(--line);
-  border-radius: var(--radius-sm);
+  width: 76px;
+  height: 76px;
+  padding: 4px;
+  border-radius: 12px;
+  box-shadow: var(--shadow-2);
 }
 .nachzuegler .code {
-  font: 800 30px/1 var(--font-display);
+  font: 800 28px/1 var(--font-display);
   letter-spacing: 0.1em;
   color: var(--wordmark-stich);
 }
@@ -414,18 +577,33 @@ html[data-rolle="tisch"] .einstellungen-knopf {
   position: relative;
   min-height: 0;
 }
+/* The table: a padded rail, felt in a pool of light, floating on a deep soft shadow. */
 .tischflaeche .oval {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 54%;
-  height: 56%;
+  width: 52%;
+  height: 64%;
   transform: translate(-50%, -50%);
   border-radius: 50%;
-  background: var(--surface);
-  border: var(--kontur) solid var(--line);
-  box-shadow: inset 0 0 0 10px var(--surface-2);
-  color: var(--surface-ink);
+  background: linear-gradient(180deg, #5b463a 0%, #3a2c25 55%, #2a201b 100%);
+  box-shadow:
+    inset 0 2px 0 rgb(255 255 255 / 16%),
+    inset 0 -3px 6px rgb(0 0 0 / 35%),
+    0 30px 70px color-mix(in srgb, var(--shadow) 38%, transparent),
+    0 8px 20px color-mix(in srgb, var(--shadow) 22%, transparent);
+}
+.tischflaeche .oval::before {
+  content: "";
+  position: absolute;
+  inset: 16px;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(60% 60% at 50% 42%, var(--felt-light) 0%, var(--felt) 70%, color-mix(in srgb, var(--felt) 72%, #000) 100%);
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 30%),
+    inset 0 3px 8px rgb(0 0 0 / 35%),
+    inset 0 -40px 80px rgb(0 0 0 / 24%);
 }
 .oval .stichkarte .sf-card {
   --k: 0.62;
@@ -433,7 +611,7 @@ html[data-rolle="tisch"] .einstellungen-knopf {
 /* Lower tablets (1024×768): smaller cards so five fit without overlapping. */
 @media (max-height: 820px) {
   .oval .stichkarte .sf-card {
-    --k: 0.5;
+    --k: 0.52;
   }
 }
 .oval .stichkarte {
@@ -443,8 +621,10 @@ html[data-rolle="tisch"] .einstellungen-knopf {
   z-index: 1;
 }
 .oval .stichkarte.gewinner .sf-card {
-  border-color: var(--rot-tief);
-  box-shadow: 0 0 0 4px var(--fieber-gelb);
+  box-shadow:
+    0 0 0 2px var(--fieber-gelb),
+    0 0 30px 4px color-mix(in srgb, var(--fieber-gelb) 55%, transparent),
+    0 10px 24px rgb(0 0 0 / 30%);
 }
 .oval .leer {
   position: absolute;
@@ -452,59 +632,35 @@ html[data-rolle="tisch"] .einstellungen-knopf {
   top: 50%;
   transform: translate(-50%, -50%);
   font: 700 22px/1.2 var(--font-display);
-  color: var(--surface-muted);
+  color: var(--felt-muted);
+  opacity: 0.8;
   white-space: nowrap;
 }
-.tisch-kopf .mitte {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-1);
-  min-width: 0;
-  padding-inline: var(--space-4);
-}
-.tisch-kopf .status {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  font: 800 26px/1.1 var(--font-display);
-  white-space: nowrap;
-}
-.tisch-kopf .letzter {
-  margin: 0;
-  font: 700 18px/1.2 var(--font-display);
-  color: var(--ink-muted);
-}
-.tisch-kopf .letzter-stich {
-  flex-wrap: nowrap;
-  white-space: nowrap;
-}
-.tisch-kopf h2 {
-  white-space: nowrap;
-}
+/* Seats: floating glass name plates. */
 .platz {
   position: absolute;
   transform: translate(-50%, -50%);
-  width: min(23vw, 270px);
-  padding: var(--space-2) 12px;
-  background: var(--surface);
+  width: min(23vw, 260px);
+  padding: 10px 14px 12px;
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
   color: var(--surface-ink);
-  border: 2px solid var(--line);
-  border-radius: var(--radius-md);
+  border-radius: 22px;
+  box-shadow: var(--shadow-2);
   display: flex;
   flex-direction: column;
   gap: 2px;
   z-index: 2;
   transition:
-    box-shadow 0.2s ease,
-    opacity 0.2s ease;
+    box-shadow 0.25s ease,
+    opacity 0.25s ease;
 }
 .platz .name {
   display: flex;
   align-items: baseline;
   gap: var(--space-2);
-  font: 800 24px/1.1 var(--font-display);
+  font: 800 25px/1.1 var(--font-display);
 }
 .platz .name b {
   overflow: hidden;
@@ -517,16 +673,28 @@ html[data-rolle="tisch"] .einstellungen-knopf {
 .platz small {
   font-size: 15px;
   color: var(--surface-muted);
-  min-height: 1.2em;
+  min-height: 1.3em;
+  margin-bottom: 4px;
 }
 .platz.dran {
-  border-color: var(--fieber-orange);
   box-shadow:
-    0 0 0 4px var(--fieber-orange),
-    0 8px 24px rgb(242 100 54 / 35%);
+    var(--glow-turn),
+    var(--shadow-2);
 }
 .platz.raus {
   opacity: 0.5;
+}
+.platz .sf-fieber {
+  width: 100%;
+}
+.platz .sf-thermo {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+}
+.platz .sf-fieber .stand {
+  font-size: 24px;
+  min-width: 1.6em;
 }
 
 /* Wertung, Ende und Hinweise in Tischgröße */
@@ -542,37 +710,30 @@ html[data-rolle="tisch"] .sf-tabelle th {
   font-size: 22px;
   padding-block: 12px;
 }
+html[data-rolle="tisch"] .wertung .sf-trumpf {
+  align-self: flex-start;
+  width: auto;
+}
 /* Bottom left is free with 3–5 seats; the header stays readable. */
 .tisch ~ .sf-toasts {
   top: auto;
-  bottom: var(--space-4);
-  left: var(--space-4);
+  bottom: var(--space-6);
+  left: var(--space-6);
   transform: none;
   width: min(360px, 32vw);
-}
-html[data-rolle="tisch"] .wertung .sf-trumpf {
-  align-self: flex-start;
-}
-.platz .sf-fieber {
-  width: 100%;
-}
-.platz .sf-thermo {
-  flex: 1;
-  width: auto;
-  min-width: 0;
-}
-.platz .sf-fieber .stand {
-  font-size: 22px;
-  min-width: 1.6em;
+  align-items: flex-start;
 }
 html[data-rolle="tisch"] .sf-toast {
-  font-size: 22px;
+  font-size: 20px;
+  line-height: 26px;
+  padding: 10px 20px;
 }
 /* Galerie: Tisch in einem Tablet-Rahmen */
 .galerie-tisch {
   width: 1024px;
   max-width: none;
-  border: 2px dashed var(--ink-muted);
+  border-radius: 24px;
+  box-shadow: var(--shadow-2);
   overflow: hidden;
 }
 .galerie-tisch .tisch {

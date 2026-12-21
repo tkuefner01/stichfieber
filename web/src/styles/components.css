@@ -1,6 +1,6 @@
 /* Components after the design system bundle.css, made scalable for phones (--k). */
 
-/* ---------- Spielkarte ---------- */
+/* ---------- Spielkarte (E-36: wie eine echte Karte, ohne Tintenrand) ---------- */
 .sf-card {
   --k: 1;
   position: relative;
@@ -8,20 +8,22 @@
   width: calc(118px * var(--k));
   height: calc(182px * var(--k));
   background: var(--card-face);
-  border: calc(var(--kontur) * max(var(--k), 0.67)) solid var(--card-ink);
-  border-radius: calc(var(--radius-md) * var(--k));
+  border: 0;
+  border-radius: calc(var(--radius-card) * max(var(--k), 0.6));
+  box-shadow: var(--card-shadow);
   font-family: var(--font-display);
   user-select: none;
   -webkit-user-select: none;
   transition:
-    transform 0.15s ease,
+    transform 0.18s cubic-bezier(0.2, 0.7, 0.3, 1),
     opacity 0.15s ease,
-    box-shadow 0.15s ease;
+    box-shadow 0.18s ease,
+    filter 0.15s ease;
 }
 .sf-card .idx {
   position: absolute;
-  top: calc(6px * var(--k));
-  left: calc(8px * var(--k));
+  top: calc(7px * var(--k));
+  left: calc(9px * var(--k));
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -37,8 +39,8 @@
 .sf-card .idx.unten {
   top: auto;
   left: auto;
-  bottom: calc(6px * var(--k));
-  right: calc(8px * var(--k));
+  bottom: calc(7px * var(--k));
+  right: calc(9px * var(--k));
   transform: rotate(180deg);
 }
 .sf-card .mitte {
@@ -76,9 +78,9 @@
   content: "";
   position: absolute;
   inset: calc(7px * var(--k));
-  border: 2px solid var(--paper);
+  border: 1.5px solid var(--paper);
   border-radius: calc(var(--radius-sm) * var(--k));
-  opacity: 0.6;
+  opacity: 0.55;
 }
 .sf-card.ruecken svg {
   width: calc(52px * var(--k));
@@ -92,7 +94,7 @@ button.sf-card {
 }
 /* Opaque in every theme (E-30): a grey wash instead of letting the page shine through. */
 .sf-card.gesperrt {
-  filter: saturate(0.25);
+  filter: saturate(0.2) brightness(0.92);
   cursor: default;
 }
 .sf-card.gesperrt::after {
@@ -100,12 +102,15 @@ button.sf-card {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: rgb(120 132 142 / 55%);
+  background: rgb(120 132 142 / 42%);
 }
+/* Chosen card: lifted into warm light instead of a red frame. */
 .sf-card.gewaehlt {
   transform: translateY(calc(-34px * var(--k)));
-  box-shadow: 0 8px 0 var(--card-ink);
-  border-color: var(--rot-tief);
+  box-shadow:
+    0 0 0 2px var(--fieber-orange),
+    0 0 26px 2px color-mix(in srgb, var(--fieber-orange) 55%, transparent),
+    0 18px 30px rgb(26 54 78 / 30%);
 }
 /* E-28: playable cards can be pulled upwards; the page must not scroll meanwhile. */
 .sf-card.wischbar {
@@ -114,16 +119,20 @@ button.sf-card {
 .sf-card.zieht {
   transition: none;
   z-index: 2;
-  box-shadow: 0 10px 0 var(--card-ink);
+  box-shadow:
+    0 0 0 2px var(--fieber-orange),
+    0 22px 36px rgb(26 54 78 / 34%);
 }
 .sf-card.markiert {
   transform: translateY(calc(-22px * var(--k)));
-  outline: 4px solid var(--fieber-orange);
-  outline-offset: 2px;
+  box-shadow:
+    0 0 0 2px var(--fieber-gelb),
+    0 0 22px 2px color-mix(in srgb, var(--fieber-gelb) 60%, transparent),
+    0 14px 24px rgb(26 54 78 / 26%);
 }
 .sf-card:focus-visible {
-  outline: 4px solid var(--kuehl-blau);
-  outline-offset: 2px;
+  outline: 3px solid var(--kuehl-blau);
+  outline-offset: 3px;
 }
 
 /* ---------- Hand: overlapping cards that adapt to the width ---------- */
@@ -135,83 +144,95 @@ button.sf-card {
 }
 .sf-hand > .sf-card {
   --k: inherit;
+  box-shadow:
+    0 0 0 1px rgb(26 54 78 / 10%),
+    -4px 3px 10px rgb(26 54 78 / 18%),
+    0 12px 24px color-mix(in srgb, var(--shadow) 16%, transparent);
 }
 
-/* ---------- Fieberthermometer ---------- */
+/* ---------- Fieberthermometer: Glasröhre (E-36) ---------- */
 .sf-thermo {
   --k: 1;
   display: flex;
   align-items: flex-end;
   gap: calc(3px * var(--k));
   width: 100%;
-  padding: 2px;
-  border-radius: calc(var(--radius-sm) * var(--k) + 2px);
-  background: var(--thermo-strip);
+  padding: calc(4px * var(--k));
+  border-radius: calc(10px * var(--k) + 4px);
+  background: color-mix(in srgb, currentColor 6%, transparent);
+  box-shadow: inset 0 1px 3px color-mix(in srgb, var(--shadow) 14%, transparent);
 }
 .sf-thermo .seg {
+  --z: var(--fieber-rot);
   flex: 1 1 0;
   min-width: 0;
-  max-width: 22px;
-  border-radius: calc(var(--radius-sm) * var(--k));
-  border: 2px solid var(--card-ink);
-  background: var(--card-face);
+  border-radius: calc(7px * var(--k));
+  background: color-mix(in srgb, currentColor 11%, transparent);
   display: flex;
   align-items: flex-end;
   justify-content: center;
   font: 700 10px/14px var(--font-text);
-  color: var(--card-ink);
+  color: inherit;
   overflow: hidden;
+  transition:
+    background-color 0.3s ease,
+    box-shadow 0.3s ease;
 }
-.sf-thermo .seg.an.z-rot {
-  background: var(--fieber-rot);
+.sf-thermo .seg.z-orange {
+  --z: var(--fieber-orange);
 }
-.sf-thermo .seg.an.z-orange {
-  background: var(--fieber-orange);
+.sf-thermo .seg.z-gelb {
+  --z: var(--fieber-gelb);
 }
-.sf-thermo .seg.an.z-gelb {
-  background: var(--fieber-gelb);
+.sf-thermo .seg.z-blau,
+.sf-thermo .seg.ziel {
+  --z: var(--kuehl-blau);
 }
-.sf-thermo .seg.an.z-blau {
-  background: var(--kuehl-blau);
+.sf-thermo .seg.an {
+  background: var(--z);
+  color: var(--card-ink);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 35%);
 }
 .sf-thermo .seg.ziel {
   flex: 1.5 1 0;
-  max-width: 34px;
   border-radius: var(--radius-pill);
-  background: var(--paper);
   align-items: center;
   font-size: 14px;
 }
 .sf-thermo .seg.ziel.an {
-  background: var(--kuehl-blau);
   color: var(--card-face);
 }
+/* The current level glows in its fever colour. */
 .sf-thermo .seg.aktuell {
-  outline: 3px solid var(--card-ink);
-  outline-offset: 1px;
+  overflow: visible;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 45%),
+    0 0 0 calc(2px * var(--k) + 0.5px) var(--card-face),
+    0 0 calc(14px * var(--k) + 4px) calc(2px * var(--k)) var(--z);
+  position: relative;
+  z-index: 1;
 }
-/* Segment numbers only where a segment is wide enough to hold two digits. */
+/* E-36: no numbers in the segments; the number beside the tube says it all. */
 .sf-thermo .seg .zahl {
   display: none;
 }
-@media (min-width: 480px) {
-  .sf-thermo .seg .zahl {
-    display: inline;
-  }
-}
 .sf-thermo.mini {
-  gap: 1px;
+  gap: 1.5px;
+  padding: 2px;
+  border-radius: 6px;
+  box-shadow: none;
 }
 .sf-thermo.mini .seg {
-  border-width: 1px;
-  border-radius: 3px;
+  border-radius: 2px;
   font-size: 0;
 }
 .sf-thermo.mini .seg.ziel {
   font-size: 8px;
 }
 .sf-thermo.mini .seg.aktuell {
-  outline-width: 2px;
+  box-shadow:
+    0 0 0 1px var(--card-face),
+    0 0 8px 1px var(--z);
 }
 .sf-fieber {
   display: flex;
@@ -223,6 +244,7 @@ button.sf-card {
   min-width: 2.2em;
   text-align: right;
   font: 800 28px/1 var(--font-display);
+  font-variant-numeric: tabular-nums;
 }
 .sf-fieber.mini .stand {
   font-size: 16px;
@@ -236,18 +258,20 @@ button.sf-card {
   color: var(--on-rot-tief);
   font: 800 12px/20px var(--font-display);
   white-space: nowrap;
+  box-shadow: 0 2px 10px color-mix(in srgb, var(--rot-tief) 40%, transparent);
 }
 
-/* ---------- Trumpfanzeiger ---------- */
+/* ---------- Trumpfanzeiger: Glas mit großem Symbol, Fieberrunde mit rotem Schein ---------- */
 .sf-trumpf {
   color: var(--card-ink);
   display: flex;
   align-items: center;
   gap: var(--space-4);
-  padding: var(--space-2) var(--space-4);
-  background: var(--card-face);
-  border: var(--kontur) solid var(--card-ink);
-  border-radius: var(--radius-lg);
+  padding: 10px var(--space-4);
+  background: color-mix(in srgb, var(--card-face) 92%, transparent);
+  border: 0;
+  border-radius: 20px;
+  box-shadow: var(--shadow-1);
   width: 100%;
   text-align: left;
 }
@@ -267,15 +291,26 @@ button.sf-card {
   color: var(--card-ink-muted);
 }
 .sf-trumpf.fieber {
-  border-color: var(--fieber-rot);
-  border-width: 5px;
+  background:
+    radial-gradient(120% 140% at 0% 50%, color-mix(in srgb, var(--fieber-rot) 16%, transparent), transparent 60%),
+    color-mix(in srgb, var(--card-face) 94%, transparent);
+  box-shadow:
+    0 0 0 1.5px color-mix(in srgb, var(--fieber-rot) 55%, transparent),
+    0 8px 28px color-mix(in srgb, var(--fieber-rot) 30%, transparent);
 }
 button.sf-trumpf {
   cursor: pointer;
-  color: inherit;
+  font: inherit;
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease;
 }
 button.sf-trumpf:active {
   transform: scale(0.98);
+}
+button.sf-trumpf:focus-visible {
+  outline: 3px solid var(--kuehl-blau);
+  outline-offset: 3px;
 }
 .sf-badge {
   display: inline-block;
@@ -288,14 +323,10 @@ button.sf-trumpf:active {
   vertical-align: 3px;
 }
 .sf-trumpf.klein {
-  gap: var(--space-2);
-  padding: 2px var(--space-2);
-  border-width: 2px;
+  gap: 6px;
+  padding: 2px 12px 2px 8px;
   border-radius: var(--radius-pill);
   width: auto;
-}
-.sf-trumpf.klein.fieber {
-  border-width: 3px;
 }
 .sf-trumpf.klein .sym {
   font-size: 22px;
@@ -303,7 +334,7 @@ button.sf-trumpf:active {
 }
 .sf-trumpf.klein .titel {
   font-size: 15px;
-  line-height: 20px;
+  line-height: 24px;
 }
 .sf-trumpf.klein .sf-badge {
   font-size: 12px;
@@ -317,186 +348,274 @@ button.sf-trumpf:active {
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
-  min-height: 52px;
+  min-height: 54px;
   padding: 0 var(--space-6);
   border-radius: var(--radius-pill);
-  border: var(--kontur) solid var(--line);
-  background: var(--surface);
+  border: 0;
+  background: var(--glass-strong);
   color: var(--surface-ink);
+  box-shadow: var(--shadow-1);
   font: 800 20px/1 var(--font-display);
   cursor: pointer;
   width: 100%;
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease,
+    opacity 0.15s ease;
 }
 .sf-btn.primaer {
-  background: var(--rot-tief);
-  border-color: var(--rot-tief);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--rot-tief) 88%, #fff), var(--rot-tief));
   color: var(--on-rot-tief);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 22%),
+    0 2px 4px color-mix(in srgb, var(--rot-tief) 30%, transparent),
+    0 10px 26px color-mix(in srgb, var(--rot-tief) 32%, transparent);
 }
 .sf-btn.leise {
-  border-color: transparent;
   background: transparent;
+  box-shadow: none;
   color: var(--ink);
   font-size: 16px;
   min-height: 40px;
   text-decoration: underline;
-  text-underline-offset: 3px;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
 }
 .sf-btn:disabled {
   opacity: 0.45;
   cursor: default;
 }
+.sf-btn.primaer:disabled {
+  opacity: 1;
+  background: var(--tint);
+  color: var(--ink-muted);
+  box-shadow: none;
+}
 .sf-btn:not(:disabled):active {
-  transform: translateY(1px);
+  transform: translateY(1px) scale(0.99);
 }
 .sf-btn:focus-visible {
-  outline: 4px solid var(--kuehl-blau);
-  outline-offset: 2px;
+  outline: 3px solid var(--kuehl-blau);
+  outline-offset: 3px;
 }
 
-/* ---------- Spielfeld-Leiste ---------- */
+/* ---------- Filz (E-37): shared by the phone band and the table ---------- */
+.sf-filz {
+  position: relative;
+  isolation: isolate;
+  color: var(--felt-ink);
+  background: radial-gradient(110% 120% at 50% 35%, var(--felt-light) 0%, var(--felt) 62%, color-mix(in srgb, var(--felt) 80%, #000) 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 8%),
+    inset 0 -24px 48px rgb(0 0 0 / 22%),
+    var(--shadow-2);
+}
+/* Fine felt grain, drawn in place (no image file). */
+.sf-filz::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  opacity: 0.16;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.sf-filz .sf-card {
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 25%),
+    0 8px 18px rgb(0 0 0 / 28%);
+}
+
+/* ---------- Spielfeld auf dem Handy: Filzband plus Zeilen der anderen ---------- */
 .sf-board {
-  color: var(--surface-ink);
-  background: var(--surface);
-  border: 2px solid var(--line);
-  border-radius: var(--radius-md);
-  padding: var(--space-1) var(--space-2) var(--space-2);
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: var(--space-2);
+}
+.sf-board .filz {
+  border-radius: 22px;
+  padding: 10px 12px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 .sf-board .kopf {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
+  min-height: 28px;
+  font: 700 15px/1 var(--font-display);
+  color: var(--felt-muted);
+}
+.sf-board .kopf .letzter-stich {
+  flex: 1;
+  min-width: 0;
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+  font: 400 12px/18px var(--font-text);
+  gap: 4px;
+}
+.sf-board .kopf .letzter-stich .wer {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sf-board .kopf .mini-karte {
+  flex: none;
 }
 .sf-board .stich {
   display: flex;
-  gap: var(--space-1);
+  gap: 6px;
   min-height: calc(182px * 0.36 + 18px);
   align-items: flex-end;
   flex-wrap: nowrap;
   overflow-x: auto;
+  padding-top: 4px;
 }
 .sf-board .stich figure {
   margin: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
+  gap: 3px;
 }
 .sf-board .stich figcaption {
   font-size: 11px;
   line-height: 14px;
-  max-width: 48px;
+  max-width: 52px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: var(--surface-muted);
+  color: var(--felt-muted);
 }
 .sf-board .stich .sf-card {
   --k: 0.36;
 }
+.sf-board .stich .gewinner .sf-card {
+  box-shadow:
+    0 0 0 2px var(--fieber-gelb),
+    0 0 18px 2px color-mix(in srgb, var(--fieber-gelb) 60%, transparent);
+}
 .sf-board .stich .gewinner figcaption {
-  color: var(--surface-ink);
+  color: var(--felt-ink);
   font-weight: 700;
 }
 .sf-board .leer {
-  font-size: 13px;
-  color: var(--surface-muted);
+  font-size: 14px;
+  color: var(--felt-muted);
   align-self: center;
+  padding-inline: 4px;
 }
 .sf-board ul {
   list-style: none;
   margin: 0;
-  padding: 0;
+  padding: 0 2px;
   display: flex;
   flex-direction: column;
-  gap: 2px;
 }
 .sf-board li {
   display: grid;
-  grid-template-columns: minmax(0, 7.5em) 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
   align-items: center;
-  gap: var(--space-2);
-  padding: 1px var(--space-1);
-  border-radius: var(--radius-sm);
-  font-size: 13px;
+  gap: 12px;
+  padding: 3px 10px;
+  border-radius: 14px;
+  font-size: 15px;
   line-height: 18px;
+  transition:
+    background-color 0.25s ease,
+    box-shadow 0.25s ease;
 }
 .sf-board li.dran {
-  background: var(--surface-2);
-  box-shadow: inset 4px 0 0 var(--fieber-orange);
+  background: color-mix(in srgb, var(--fieber-orange) 13%, transparent);
+  box-shadow: 0 0 22px color-mix(in srgb, var(--fieber-orange) 18%, transparent);
 }
 .sf-board li.raus {
-  opacity: 0.55;
+  opacity: 0.5;
 }
 .sf-board .name {
   display: flex;
-  flex-direction: column;
+  align-items: baseline;
+  gap: 6px;
   min-width: 0;
 }
 .sf-board .name b {
+  font-family: var(--font-display);
+  font-size: 17px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .sf-board .name small {
-  color: var(--surface-muted);
-  font-size: 11px;
-  line-height: 14px;
+  min-width: 0;
+  color: var(--ink-muted);
+  font-size: 12px;
+  line-height: 15px;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .letzter-stich {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
   font-size: 13px;
   line-height: 20px;
 }
 .letzter-stich .wer {
-  color: var(--surface-muted);
+  opacity: 0.8;
   margin-right: 2px;
 }
 .mini-karte {
-  padding: 0 4px;
-  border: 1.5px solid var(--card-ink);
-  border-radius: 4px;
+  padding: 0 5px;
+  border-radius: 5px;
   background: var(--card-face);
-  font: 800 13px/18px var(--font-display);
+  box-shadow:
+    0 0 0 1px rgb(26 54 78 / 10%),
+    0 1px 3px rgb(0 0 0 / 22%);
+  font: 800 13px/19px var(--font-display);
 }
 .mini-karte.sieg {
-  border-width: 2px;
-  border-color: var(--rot-tief);
-  box-shadow: 0 0 0 1px var(--rot-tief);
+  box-shadow:
+    0 0 0 2px var(--fieber-gelb),
+    0 0 10px color-mix(in srgb, var(--fieber-gelb) 70%, transparent);
 }
 
-/* ---------- Spielerliste (Lobby) ---------- */
+/* ---------- Spielerliste (Lobby): eine Glasfläche mit Zeilen ---------- */
 .sf-players {
   list-style: none;
   margin: 0;
-  padding: 0;
+  padding: 4px;
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border-radius: 22px;
+  box-shadow: var(--shadow-1);
 }
 .sf-players li {
   color: var(--surface-ink);
   display: flex;
   align-items: center;
-  gap: var(--space-2);
-  min-height: 52px;
-  padding: var(--space-2) var(--space-4);
-  background: var(--surface);
-  border: 2px solid var(--line);
-  border-radius: var(--radius-md);
+  gap: 12px;
+  min-height: 54px;
+  padding: var(--space-2) 12px;
+}
+.sf-players li + li {
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--surface-ink) 9%, transparent);
 }
 .sf-players .nr {
-  font: 800 20px/1 var(--font-display);
+  font: 800 18px/1 var(--font-display);
   width: 1.2em;
   color: var(--surface-muted);
+  opacity: 0.7;
 }
 .sf-players .wer {
   flex: 1;
@@ -504,32 +623,33 @@ button.sf-trumpf:active {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-weight: 700;
+  font: 700 19px/1.2 var(--font-display);
 }
 .sf-players .wer small {
-  font-weight: 400;
+  font: 400 14px/1 var(--font-text);
   color: var(--surface-muted);
 }
 .sf-dot {
   flex: none;
-  width: 10px;
-  height: 10px;
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
   background: var(--kuehl-blau);
+  box-shadow: 0 0 8px var(--kuehl-blau);
 }
 .sf-dot.aus {
-  background: transparent;
-  border: 2px solid var(--surface-muted);
+  background: color-mix(in srgb, var(--surface-muted) 40%, transparent);
+  box-shadow: none;
 }
 .sf-icon-btn {
   color: var(--surface-ink);
   flex: none;
-  width: 40px;
-  height: 40px;
+  width: 38px;
+  height: 38px;
   border-radius: 50%;
-  border: 2px solid var(--line);
-  background: var(--surface-2);
-  font: 800 18px/1 var(--font-display);
+  border: 0;
+  background: color-mix(in srgb, var(--surface-ink) 7%, transparent);
+  font: 800 17px/1 var(--font-display);
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -539,24 +659,27 @@ button.sf-trumpf:active {
   opacity: 0.3;
   cursor: default;
 }
+.sf-icon-btn:focus-visible {
+  outline: 3px solid var(--kuehl-blau);
+  outline-offset: 2px;
+}
 
 /* ---------- Countdown ---------- */
 .sf-countdown {
-  color: var(--surface-ink);
+  color: inherit;
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 0 var(--space-2);
+  padding: 0 10px;
   border-radius: var(--radius-pill);
-  border: 2px solid var(--line);
-  font: 800 15px/22px var(--font-display);
+  font: 800 15px/26px var(--font-display);
   font-variant-numeric: tabular-nums;
-  background: var(--surface);
+  background: var(--tint);
 }
 .sf-countdown.knapp {
   background: var(--rot-tief);
-  border-color: var(--rot-tief);
   color: var(--on-rot-tief);
+  box-shadow: 0 0 16px color-mix(in srgb, var(--rot-tief) 50%, transparent);
   animation: sf-puls 1s ease-in-out infinite;
 }
 @keyframes sf-puls {
@@ -565,29 +688,35 @@ button.sf-trumpf:active {
   }
 }
 
-/* ---------- Hinweise ---------- */
+/* ---------- Hinweise: immer nur der neueste, als Glas-Pille ---------- */
 .sf-toasts {
   position: fixed;
   left: 50%;
   top: calc(env(safe-area-inset-top) + var(--space-2));
   transform: translateX(-50%);
-  width: min(480px, calc(100% - 2 * var(--space-4)));
+  width: min(440px, calc(100% - 2 * var(--space-4) - 48px));
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  align-items: center;
   pointer-events: none;
   z-index: 20;
 }
 .sf-toast {
-  padding: var(--space-1) var(--space-4);
+  max-width: 100%;
+  padding: 8px 18px;
   font-size: 15px;
-  line-height: 22px;
-  border-radius: var(--radius-md);
-  background: var(--toast-bg);
+  line-height: 20px;
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--toast-bg) 88%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
   color: var(--toast-ink);
   font-weight: 700;
-  box-shadow: 0 4px 12px rgb(26 54 78 / 25%);
-  animation: sf-ein 0.2s ease-out;
+  box-shadow: var(--shadow-2);
+  animation: sf-ein 0.22s ease-out;
+}
+.sf-toast:not(:last-child) {
+  display: none;
 }
 .sf-toast.fehler {
   background: var(--rot-tief);
@@ -596,7 +725,7 @@ button.sf-trumpf:active {
 @keyframes sf-ein {
   from {
     opacity: 0;
-    transform: translateY(-8px);
+    transform: translateY(-6px) scale(0.98);
   }
 }
 .sf-banner {
@@ -609,6 +738,7 @@ button.sf-trumpf:active {
   color: var(--banner-ink);
   font-weight: 700;
   text-align: center;
+  box-shadow: var(--shadow-1);
 }
 
 /* E-29: the motion setting decides ("System" follows "Bewegung reduzieren" of the phone). */
@@ -628,42 +758,67 @@ html[data-motion="aus"] *::after {
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  border: 2px solid var(--line);
-  background: var(--surface);
+  border: 0;
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: var(--shadow-1);
   color: var(--surface-ink);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
 }
+.einstellungen-knopf:focus-visible {
+  outline: 3px solid var(--kuehl-blau);
+  outline-offset: 2px;
+}
 .blatt-hintergrund {
   position: fixed;
   inset: 0;
   z-index: 30;
-  background: rgb(10 20 30 / 45%);
+  background: color-mix(in srgb, var(--shadow) 38%, transparent);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
   display: flex;
   align-items: flex-end;
   justify-content: center;
   animation: sf-blende 0.2s ease-out;
 }
 .blatt {
+  position: relative;
   width: min(520px, 100%);
   max-height: 92dvh;
   overflow-y: auto;
-  padding: var(--space-4) var(--space-4) calc(var(--space-6) + env(safe-area-inset-bottom));
+  padding: var(--space-6) var(--space-4) calc(var(--space-6) + env(safe-area-inset-bottom));
   background: var(--surface);
   color: var(--surface-ink);
-  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-  border-top: var(--kontur) solid var(--line);
+  border-radius: 28px 28px 0 0;
+  box-shadow: var(--shadow-3);
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
   animation: sf-hoch 0.25s ease-out;
 }
+.blatt::before {
+  content: "";
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  width: 40px;
+  height: 5px;
+  margin-left: -20px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--surface-ink) 18%, transparent);
+}
 .blatt header {
   display: flex;
   align-items: center;
   justify-content: space-between;
+}
+.blatt .sf-btn:not(.leise):not(.primaer) {
+  background: color-mix(in srgb, var(--surface-ink) 8%, transparent);
+  box-shadow: none;
 }
 .blatt header .sf-btn {
   width: auto;
@@ -677,26 +832,32 @@ html[data-motion="aus"] *::after {
 }
 .wahl {
   display: flex;
-  background: var(--surface);
-  border: 2px solid var(--line);
+  gap: 2px;
+  padding: 3px;
+  background: color-mix(in srgb, var(--surface-ink) 7%, transparent);
   border-radius: var(--radius-pill);
-  overflow: hidden;
 }
 .wahl button {
   flex: 1;
-  min-height: 44px;
+  min-height: 40px;
   border: 0;
+  border-radius: var(--radius-pill);
   background: transparent;
   color: var(--surface-ink);
   font: 700 15px/1 var(--font-text);
   cursor: pointer;
-}
-.wahl button + button {
-  border-left: 2px solid var(--line);
+  transition:
+    background-color 0.15s ease,
+    box-shadow 0.15s ease;
 }
 .wahl button.an {
   background: var(--rot-tief);
   color: var(--on-rot-tief);
+  box-shadow: 0 3px 10px color-mix(in srgb, var(--rot-tief) 35%, transparent);
+}
+.wahl button:focus-visible {
+  outline: 3px solid var(--kuehl-blau);
+  outline-offset: 1px;
 }
 .reihe-mit {
   display: flex;
@@ -722,28 +883,30 @@ html[data-motion="aus"] *::after {
   align-items: center;
   gap: var(--space-2);
   min-height: 56px;
-  padding: var(--space-2);
-  border: 2px solid var(--line);
-  border-radius: var(--radius-md);
+  padding: var(--space-2) 12px;
+  border: 0;
+  border-radius: 16px;
+  box-shadow: var(--shadow-1);
   font: 700 15px/1 var(--font-text);
   cursor: pointer;
 }
 .theme .vorschau {
   display: inline-flex;
   padding: 4px;
-  border: 2px solid;
+  border: 0;
   border-radius: var(--radius-sm);
 }
 .theme.an,
 .theme-system.an {
-  outline: 4px solid var(--rot-tief);
-  outline-offset: 1px;
+  box-shadow:
+    0 0 0 3px var(--rot-tief),
+    var(--shadow-1);
 }
 .theme-system {
   min-height: 44px;
-  border: 2px solid var(--line);
-  border-radius: var(--radius-md);
-  background: var(--surface-2);
+  border: 0;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--surface-ink) 7%, transparent);
   color: var(--surface-ink);
   font: 700 15px/1 var(--font-text);
   cursor: pointer;
@@ -777,13 +940,12 @@ html[data-motion="aus"] *::after {
 }
 .sf-card .rueckseite {
   position: absolute;
-  inset: calc(-1 * var(--kontur) * max(var(--k), 0.67));
+  inset: 0;
   display: flex;
   align-items: center;
   justify-content: center;
   background: var(--fieber-rot);
-  border: calc(var(--kontur) * max(var(--k), 0.67)) solid var(--card-ink);
-  border-radius: calc(var(--radius-md) * var(--k));
+  border-radius: inherit;
   animation: sf-rueck 450ms var(--delay, 0ms) both;
 }
 .sf-card .rueckseite svg {

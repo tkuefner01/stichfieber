@@ -29,12 +29,13 @@ export function playerNote(p: PlayerInfo, view: View): string {
   else if (view.phase === "stiche" || view.phase === "wertung") parts.push(t.game.tricks(p.stiche ?? 0));
   if (p.erster) parts.push(t.game.first);
   if (p.geber) parts.push(t.game.dealer);
-  return parts.join(" · ");
+  return parts.join(", ");
 }
 
 /** A small card-sized box in a player's row of the board, where their cards come from and go to. */
 function rowBox(board: HTMLElement | null, seat: number): Box | undefined {
-  const row = board?.querySelector(`li[data-sitz="${seat}"]`);
+  // My own row is not in the list; my cards come from and go to my name in the header.
+  const row = board?.querySelector(`li[data-sitz="${seat}"]`) ?? document.querySelector(".ich-kopf .ich-name");
   if (!row) return undefined;
   const r = boxOf(row);
   const height = Math.min(r.height, 46);
@@ -62,30 +63,37 @@ export function CompactBoard({ view, meSeat }: BoardProps) {
   );
   const showLast = view.stich.length === 0 && last !== null && away !== lastKey;
   const plays = showLast ? last.karten : view.stich;
+  const trickShown = view.phase === "stiche" || view.stich.length > 0;
   return (
     <section class="sf-board" aria-label={t.game.board} data-testid="spielfeld" ref={board}>
-      <div class="kopf">
-        <h3>{view.runde ? t.game.round(view.runde) : t.appName}</h3>
-        {view.trumpf && <TrumpIndicator suit={view.trumpf} small />}
-      </div>
-      {(view.phase === "stiche" || view.stich.length > 0) && (
-        <div class="stich" aria-label={t.game.trick}>
-          {plays.length === 0 && <span class="leer">{t.game.trick} …</span>}
-          <TrickCards
-            plays={plays}
-            winner={showLast ? last.gewinner : null}
-            view={view}
-            meSeat={meSeat}
-            flyIn={ready.current}
-            board={board}
-          />
-          {showLast && <span class="leer">{lastTrickText(view, last.gewinner, meSeat)}</span>}
+      {(view.trumpf || trickShown) && (
+        <div class="filz sf-filz">
+          <div class="kopf">
+            {view.trumpf && <TrumpIndicator suit={view.trumpf} small />}
+            {/* While the next trick is running, the last one stays visible in this line. */}
+            {last && !showLast ? (
+              <LastTrickLine plays={last.karten} winner={last.gewinner} view={view} meSeat={meSeat} />
+            ) : (
+              trickShown && plays.length === 0 && <span>{t.game.trick} …</span>
+            )}
+          </div>
+          {trickShown && plays.length > 0 && (
+            <div class="stich" aria-label={t.game.trick}>
+              <TrickCards
+                plays={plays}
+                winner={showLast ? last.gewinner : null}
+                view={view}
+                meSeat={meSeat}
+                flyIn={ready.current}
+                board={board}
+              />
+              {showLast && <span class="leer">{lastTrickText(view, last.gewinner, meSeat)}</span>}
+            </div>
+          )}
         </div>
       )}
-      {/* While the next trick is running, the last one stays visible in one line. */}
-      {last && !showLast && <LastTrickLine plays={last.karten} winner={last.gewinner} view={view} meSeat={meSeat} />}
       <ul>
-        {view.spieler.map((p) => (
+        {view.spieler.filter((p) => p.sitz !== meSeat).map((p) => (
           <li
             key={p.id}
             data-sitz={p.sitz}
@@ -94,7 +102,7 @@ export function CompactBoard({ view, meSeat }: BoardProps) {
           >
             <span class="name">
               <b>
-                {p.sitz === meSeat ? `${p.spitzname} (${t.lobby.you})` : p.spitzname}
+                {p.spitzname}
                 {!p.verbunden && " ⚡"}
               </b>
               <small>{playerNote(p, view)}</small>

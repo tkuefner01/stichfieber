@@ -7,9 +7,10 @@ import { Hand } from "../components/Hand";
 import { Thermometer } from "../components/Thermometer";
 import { TrumpIndicator } from "../components/TrumpIndicator";
 import { sortHand } from "../lib/cards";
+import { feverLevel } from "../lib/fever";
 import { rememberBox } from "../lib/motion";
 import { playSound } from "../lib/sound";
-import type { CardCode, SuitCode, View } from "../net/protocol";
+import type { CardCode, PlayerInfo, SuitCode, View } from "../net/protocol";
 import type { Game } from "../state/useGame";
 import { t } from "../texts/de";
 
@@ -74,6 +75,29 @@ function useCountdownTicks(deadline: number | null, active: boolean) {
   }, [deadline, active]);
 }
 
+/** E-38: my nickname, large, with round, role and my own fever. */
+function MeHeader({ view, player, boardShown, toggleBoard }: { view: View; player: PlayerInfo | undefined; boardShown: boolean; toggleBoard: () => void }) {
+  const points = player?.punkte ?? 20;
+  const parts: string[] = [];
+  if (view.runde) parts.push(t.game.round(view.runde));
+  if (player?.aktiv === false) parts.push(t.game.meOut);
+  else if (view.phase === "stiche") parts.push(t.game.tricks(player?.stiche ?? 0));
+  if (player?.erster) parts.push(t.game.meFirst);
+  if (player?.geber) parts.push(t.game.meDealer);
+  return (
+    <header class="ich-kopf" data-stufe={feverLevel(points)}>
+      <h1 class="ich-name">{player?.spitzname ?? ""}</h1>
+      <div class="unterzeile">
+        <span>{parts.join(", ")}</span>
+        <button type="button" class="umschalter" onClick={toggleBoard} aria-expanded={boardShown} data-testid="spielfeld-schalter">
+          {boardShown ? t.game.hideBoard : t.game.showBoard}
+        </button>
+      </div>
+      <Thermometer points={points} compact />
+    </header>
+  );
+}
+
 export function GameScreen({ view, game }: { view: View; game: Game }) {
   const me = view.ich;
   const meSeat = me?.sitz ?? null;
@@ -126,11 +150,7 @@ export function GameScreen({ view, game }: { view: View; game: Game }) {
 
   return (
     <main class="screen spiel" data-phase={view.phase} data-am-zug={myTurn ? "ja" : "nein"} data-version={view.version}>
-      <div class="leiste-schalter">
-        <button type="button" class="sf-btn leise" onClick={toggleBoard} aria-expanded={boardShown} data-testid="spielfeld-schalter">
-          {boardShown ? t.game.hideBoard : t.game.showBoard}
-        </button>
-      </div>
+      <MeHeader view={view} player={myPlayer} boardShown={boardShown} toggleBoard={toggleBoard} />
       {boardShown ? (
         <CompactBoard view={view} meSeat={meSeat} />
       ) : (
@@ -142,8 +162,6 @@ export function GameScreen({ view, game }: { view: View; game: Game }) {
       )}
 
       <section class="mein-stand">
-        {/* With the board shown, the own row there carries the thermometer. */}
-        {!boardShown && <Thermometer points={myPlayer?.punkte ?? 20} compact />}
         <div class={myTurn ? "status dran" : "status"} data-testid="status" aria-live="polite">
           <span>{statusText(view, meSeat)}</span>
           {deadline !== null && view.phase !== "wertung" && <Countdown key={deadline} deadline={deadline} />}

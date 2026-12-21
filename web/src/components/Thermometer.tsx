@@ -12,7 +12,7 @@ const LABELS = new Set([20, 15, 9, 3, 1]);
 
 /** Fieberthermometer: 20 .. 1 plus the goal 0; E-23 for more than 20 points. */
 export function Thermometer({ points, mini = false, compact = false, showNumber = true }: ThermometerProps) {
-  const scale = mini ? 0.45 : compact ? 0.7 : 1;
+  const scale = mini ? 0.45 : compact ? 0.6 : 1;
   const hot = isOverheated(points);
   return (
     <div class={mini ? "sf-fieber mini" : "sf-fieber"}>
