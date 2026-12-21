@@ -3,7 +3,12 @@ name = "stichfieber"
 version = "0.1.0"
 description = "Stichfieber Online – Stichkartenspiel für 3–5 Spieler"
 requires-python = ">=3.12,<3.13"
-dependencies = []
+dependencies = [
+    "fastapi>=0.168.3",
+    "google-cloud-firestore>=2.34.3",
+    "pydantic>=2.14.4",
+    "uvicorn[standard]>=0.58.0",
+]
 
 [dependency-groups]
 dev = [
@@ -11,6 +16,8 @@ dev = [
     "hypothesis>=6",
     "ruff>=0.8",
     "mypy>=1.13",
+    "httpx>=0.29.0",
+    "websockets>=17.4",
 ]
 
 [tool.uv]
@@ -26,7 +33,7 @@ select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
 [tool.mypy]
 python_version = "3.12"
 strict = true
-files = ["engine"]
+files = ["engine", "server"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -34,4 +41,5 @@ addopts = "-m 'not slow' --strict-markers"
 markers = [
     "slow: lange Läufe (10.000 Zufallspartien je Spielerzahl)",
     "rule(rule_id): Test prüft die genannte Regel-Kennung",
+    "firestore: braucht den Firestore-Emulator (FIRESTORE_EMULATOR_HOST)",
 ]
