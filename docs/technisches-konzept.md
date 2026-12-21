@@ -24,7 +24,7 @@ Der Server ist die einzige Instanz, die den Spielstand kennt und ändert. Die Ge
 
 | Baustein | Aufgabe | Technik |
 | --- | --- | --- |
-| Spiel-Engine | Regeln, Zustandsmaschine, Wertung; ohne Netzwerk und Datenbank | reines Python, Pydantic-Modelle |
+| Spiel-Engine | Regeln, Zustandsmaschine, Wertung; ohne Netzwerk und Datenbank | reines Python, nur Standardbibliothek (eingefrorene Dataclasses); Pydantic erst im Server an der Protokollgrenze |
 | Raumverwaltung | Räume anlegen, Codes vergeben, Sitzplätze, Wiederverbinden | Python, im Speicher + Firestore |
 | WebSocket-Gateway | Verbindungen, Nachrichten, Sichtfilter je Gerät | FastAPI |
 | REST-API | Raum anlegen, Raum prüfen, Gesundheitscheck | FastAPI |

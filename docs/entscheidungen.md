@@ -15,3 +15,8 @@ Jede Entscheidung bekommt eine Nummer, ein Datum und eine kurze Begründung. Neu
 | E-09 | 2026-12-20 | Betrieb auf Cloud Run in einem **privaten** Google-Cloud-Projekt, europe-west1, `max-instances=1`, Firestore | bekannte Werkzeuge, im Freikontingent kostenlos, keine Reinhardt-Infrastruktur |
 | E-10 | 2026-12-20 | Landingpage läuft im selben Cloud-Run-Dienst; kein Webhosting bei Hostinger | ein Repository, ein Deployment |
 | E-11 | 2026-12-20 | Bots erst in einer späteren Ausbaustufe | Fokus auf das Spiel mit echten Spielern |
+| E-12 | 2026-12-21 | 5-Spieler-Variante (R-07): Wird der Ablagestapel neu gemischt, bleiben die eigenen Karten des laufenden Tauschs draußen. Erst ablegen, dann ziehen; die eigene Ablage kommt erst danach auf den Stapel. | Regelklärung bei Planung der Engine |
+| E-13 | 2026-12-21 | Aussetz-Zähler (R-10): Jede Runde, in der ein Spieler mitspielt, setzt seinen Zähler auf 0, auch wenn er mitspielen musste. | Regelklärung bei Planung der Engine |
+| E-14 | 2026-12-21 | Engine ohne externe Abhängigkeiten, Modelle als eingefrorene Dataclasses; Pydantic nur im Server. | Widerspruch Konzept Abschnitt 2/12 aufgelöst; schnell für Simulation, mypy --strict |
+| E-15 | 2026-12-21 | Standardzug bei Zeitablauf (R-15), Gleichstand: Beim Trumpf gilt die Skat-Reihenfolge Kreuz > Pik > Herz > Karo. Bei der niedrigsten erlaubten Karte zählt erst der Rang, dann Nicht-Trumpf vor Trumpf, dann Karo < Herz < Pik < Kreuz. | Regelklärung bei Planung der Engine |
+| E-16 | 2026-12-21 | Die Engine wartet in der Phase WERTUNG auf die Aktion `weiter`. Wer sie auslöst, legt der Server in Schritt 3 fest. | Engine bleibt frei von Zeit und Ablaufsteuerung; Server steuert die Pause nach der Wertung |
