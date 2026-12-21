@@ -470,11 +470,12 @@ button.sf-trumpf:focus-visible {
 .sf-board .stich {
   display: flex;
   gap: 6px;
-  min-height: calc(182px * 0.36 + 18px);
+  min-height: calc(182px * 0.5 + 22px);
   align-items: flex-end;
   flex-wrap: nowrap;
   overflow-x: auto;
-  padding-top: 4px;
+  overflow-y: visible;
+  padding-top: 8px;
 }
 .sf-board .stich figure {
   margin: 0;
@@ -493,12 +494,67 @@ button.sf-trumpf:focus-visible {
   color: var(--felt-muted);
 }
 .sf-board .stich .sf-card {
-  --k: 0.36;
+  --k: 0.5;
+}
+/* With the players' list shown, a little smaller so the hand still fits. */
+.sf-board:has(ul) .stich {
+  min-height: calc(182px * 0.43 + 22px);
+}
+.sf-board:has(ul) .stich .sf-card {
+  --k: 0.43;
 }
 .sf-board .stich .gewinner .sf-card {
   box-shadow:
     0 0 0 2px var(--fieber-gelb),
     0 0 18px 2px color-mix(in srgb, var(--fieber-gelb) 60%, transparent);
+  animation: sf-siegkarte 0.7s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+/* E-40: the winning card lifts into golden light, the winner's name appears large. */
+@keyframes sf-siegkarte {
+  0% {
+    transform: none;
+    box-shadow: 0 0 0 0 var(--fieber-gelb);
+  }
+  45% {
+    transform: translateY(-6px) scale(1.14);
+  }
+  100% {
+    transform: translateY(-3px) scale(1.08);
+  }
+}
+.sf-board .stich {
+  position: relative;
+}
+.stich-sieger {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  translate: -50% 0;
+  z-index: 3;
+  padding: 2px 18px;
+  border-radius: var(--radius-pill);
+  background: rgb(0 0 0 / 42%);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 30%);
+  font: 800 24px/1.2 var(--font-display);
+  color: var(--felt-ink);
+  white-space: nowrap;
+  text-shadow: 0 0 18px color-mix(in srgb, var(--fieber-gelb) 70%, transparent);
+  animation: sf-sieger-ein 0.6s cubic-bezier(0.2, 0.8, 0.3, 1.2) 0.15s both;
+}
+@keyframes sf-sieger-ein {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+  100% {
+    transform: none;
+  }
 }
 .sf-board .stich .gewinner figcaption {
   color: var(--felt-ink);

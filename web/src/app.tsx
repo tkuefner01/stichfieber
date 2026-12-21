@@ -101,7 +101,7 @@ export function App() {
   );
 }
 
-export const TRICK_END_PAUSE_MS = { motion: 1500, still: 1000 };
+export const TRICK_END_PAUSE_MS = { motion: 2100, still: 1500 };
 
 /**
  * After the last trick of a round the game screen stays for a moment, so the last card

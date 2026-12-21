@@ -582,8 +582,8 @@ html[data-rolle="tisch"] body {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 52%;
-  height: 64%;
+  width: 54%;
+  height: 66%;
   transform: translate(-50%, -50%);
   border-radius: 50%;
   background: linear-gradient(180deg, #5b463a 0%, #3a2c25 55%, #2a201b 100%);
@@ -606,12 +606,12 @@ html[data-rolle="tisch"] body {
     inset 0 -40px 80px rgb(0 0 0 / 24%);
 }
 .oval .stichkarte .sf-card {
-  --k: 0.62;
+  --k: 0.95;
 }
-/* Lower tablets (1024×768): smaller cards so five fit without overlapping. */
+/* Lower tablets (1024×768): a bit smaller so five fit without overlapping. */
 @media (max-height: 820px) {
   .oval .stichkarte .sf-card {
-    --k: 0.52;
+    --k: 0.78;
   }
 }
 .oval .stichkarte {
@@ -620,11 +620,22 @@ html[data-rolle="tisch"] body {
   transform: translate(-50%, -50%);
   z-index: 1;
 }
+.oval .stichkarte.gewinner {
+  z-index: 2;
+}
 .oval .stichkarte.gewinner .sf-card {
   box-shadow:
-    0 0 0 2px var(--fieber-gelb),
-    0 0 30px 4px color-mix(in srgb, var(--fieber-gelb) 55%, transparent),
-    0 10px 24px rgb(0 0 0 / 30%);
+    0 0 0 3px var(--fieber-gelb),
+    0 0 40px 6px color-mix(in srgb, var(--fieber-gelb) 60%, transparent),
+    0 14px 30px rgb(0 0 0 / 35%);
+  animation: sf-siegkarte 0.7s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+.oval .stich-sieger {
+  top: 50%;
+  bottom: auto;
+  translate: -50% -50%;
+  padding: 8px 28px;
+  font-size: 44px;
 }
 .oval .leer {
   position: absolute;

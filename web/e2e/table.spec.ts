@@ -98,13 +98,15 @@ test("Tablet als Tisch mit drei Handys, eines von außerhalb", async ({ browser,
   await shot(tablet, "1-lobby");
   await tablet.getByTestId("start").click();
 
-  // With a table, phones start without the board (tisch_verbunden); the player from
-  // outside switches it on.
+  // With a table, phones start without the list of the other players (tisch_verbunden);
+  // the player from outside switches it on.
   const [anna, , dieter] = phones;
   await expect(anna!.locator("main[data-phase]")).toBeVisible();
-  await expect(anna!.getByTestId("spielfeld")).toHaveCount(0);
+  // E-39: the trick is always shown on the phone; with a table the other players are hidden.
+  await expect(anna!.getByTestId("spielfeld")).toHaveCount(1);
+  await expect(anna!.getByTestId("spieler")).toHaveCount(0);
   await dieter!.getByTestId("spielfeld-schalter").click();
-  await expect(dieter!.getByTestId("spielfeld")).toBeVisible();
+  await expect(dieter!.getByTestId("spieler")).toHaveCount(2);
   await expect(tablet.locator("[data-testid=platz]")).toHaveCount(3);
 
   let second: Page | null = null;

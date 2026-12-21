@@ -18,10 +18,44 @@ import { THEMES, type ThemeId } from "./settings/themes";
 import { t } from "./texts/de";
 
 const players: PlayerInfo[] = [
-  { id: "a", spitzname: "Anna", verbunden: true, sitz: 0, punkte: 13, aktiv: true, stiche: 1, erster: true },
-  { id: "b", spitzname: "Bernd", verbunden: true, sitz: 1, punkte: 2, aktiv: true, stiche: 0 },
-  { id: "c", spitzname: "Clara-Sophie", verbunden: false, sitz: 2, punkte: 24, aktiv: false, stiche: 0 },
-  { id: "d", spitzname: "Dieter", verbunden: true, sitz: 3, punkte: 7, aktiv: true, stiche: 1, geber: true },
+  {
+    id: "a",
+    spitzname: "Anna",
+    verbunden: true,
+    sitz: 0,
+    punkte: 13,
+    aktiv: true,
+    stiche: 1,
+    erster: true,
+  },
+  {
+    id: "b",
+    spitzname: "Bernd",
+    verbunden: true,
+    sitz: 1,
+    punkte: 2,
+    aktiv: true,
+    stiche: 0,
+  },
+  {
+    id: "c",
+    spitzname: "Clara-Sophie",
+    verbunden: false,
+    sitz: 2,
+    punkte: 24,
+    aktiv: false,
+    stiche: 0,
+  },
+  {
+    id: "d",
+    spitzname: "Dieter",
+    verbunden: true,
+    sitz: 3,
+    punkte: 7,
+    aktiv: true,
+    stiche: 1,
+    geber: true,
+  },
 ];
 
 export const sampleView: View = {
@@ -48,40 +82,94 @@ export const sampleView: View = {
   punkte_regel: { stich: -2, ohne_stich: 10 },
 };
 
-function Section({ title, children }: { title: string; children: preact.ComponentChildren }) {
+function Section({
+  title,
+  children,
+}: {
+  title: string;
+  children: preact.ComponentChildren;
+}) {
   return (
-    <section style={{ display: "flex", flexDirection: "column", gap: "12px", padding: "16px 0", borderBottom: "1px dashed #4D6274" }}>
+    <section
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        gap: "12px",
+        padding: "16px 0",
+        borderBottom: "1px dashed #4D6274",
+      }}
+    >
       <h2>{title}</h2>
       {children}
     </section>
   );
 }
 
-const EXTRA: PlayerInfo = { id: "e", spitzname: "Emil", verbunden: true, sitz: 4, punkte: 18, aktiv: true, stiche: 0 };
+const EXTRA: PlayerInfo = {
+  id: "e",
+  spitzname: "Emil",
+  verbunden: true,
+  sitz: 4,
+  punkte: 18,
+  aktiv: true,
+  stiche: 0,
+};
 
 /** The round table with 3, 4 or 5 seats (E-32), in a tablet-sized frame. */
+/** E-40: a finished trick, the King of Spades (seat 1) wins. */
+function finishedTrick(view: View, karten: View["stich"]): View {
+  return {
+    ...view,
+    stich: [],
+    am_zug: 1,
+    letzter_stich: { gewinner: 1, karten },
+  };
+}
+
 function TablePreview() {
   const [count, setCount] = useState(4);
+  const [done, setDone] = useState(false);
   const seats = [...players, EXTRA].slice(0, count);
-  const view: View = {
-    ...sampleView,
-    spieler: seats,
-    am_zug: count - 1,
-    stich: [
-      { sitz: 0, karte: "P-10" },
-      { sitz: 1, karte: "P-K" },
-      { sitz: 2, karte: "H-7" },
-    ].slice(0, count - 1),
-  };
+  const all = [
+    { sitz: 0, karte: "P-10" },
+    { sitz: 1, karte: "P-K" },
+    { sitz: 2, karte: "H-7" },
+    { sitz: 3, karte: "P-8" },
+    { sitz: 4, karte: "K-9" },
+  ];
+  const view = done
+    ? finishedTrick({ ...sampleView, spieler: seats }, all.slice(0, count))
+    : {
+        ...sampleView,
+        spieler: seats,
+        am_zug: count - 1,
+        stich: all.slice(0, count - 1),
+      };
   const game = { receivedAt: Date.now() } as Game;
   return (
     <>
       <div class="wahl" role="radiogroup">
         {[3, 4, 5].map((n) => (
-          <button key={n} type="button" role="radio" aria-checked={count === n} class={count === n ? "an" : ""} onClick={() => setCount(n)}>
+          <button
+            key={n}
+            type="button"
+            role="radio"
+            aria-checked={count === n}
+            class={count === n ? "an" : ""}
+            onClick={() => setCount(n)}
+          >
             {n}
           </button>
         ))}
+        <button
+          type="button"
+          role="radio"
+          aria-checked={done}
+          class={done ? "an" : ""}
+          onClick={() => setDone(!done)}
+        >
+          {t.game.trickMine}
+        </button>
       </div>
       <div class="galerie-tisch">
         <TableGame view={view} game={game} />
@@ -97,8 +185,16 @@ function FlipPreview() {
   const after = ["X-D", "X-A", "H-10", "K-8", "P-7"];
   return (
     <>
-      <Hand cards={revealed ? after : before} hidden={revealed ? 0 : 2} round={1} />
-      <Button kind="leise" onClick={() => setRevealed(!revealed)} testId="umdrehen-vorschau">
+      <Hand
+        cards={revealed ? after : before}
+        hidden={revealed ? 0 : 2}
+        round={1}
+      />
+      <Button
+        kind="leise"
+        onClick={() => setRevealed(!revealed)}
+        testId="umdrehen-vorschau"
+      >
         {revealed ? "Zurück" : "Umdrehen"}
       </Button>
     </>
@@ -112,7 +208,14 @@ function ThemeSwitch() {
     <Section title={t.settings.theme}>
       <div class="wahl" role="radiogroup">
         {(Object.keys(THEMES) as ThemeId[]).map((id) => (
-          <button key={id} type="button" role="radio" aria-checked={settings.theme === id} class={settings.theme === id ? "an" : ""} onClick={() => updateSettings({ theme: id })}>
+          <button
+            key={id}
+            type="button"
+            role="radio"
+            aria-checked={settings.theme === id}
+            class={settings.theme === id ? "an" : ""}
+            onClick={() => updateSettings({ theme: id })}
+          >
             {t.settings.themes[id]}
           </button>
         ))}
@@ -137,7 +240,13 @@ export function Gallery() {
         </div>
       </Section>
       <Section title="Hand (Stiche, P-A gewählt)">
-        <Hand cards={hand} stateOf={(c) => (c === "P-A" ? "gewaehlt" : c.startsWith("P") ? null : "gesperrt")} onCard={() => {}} />
+        <Hand
+          cards={hand}
+          stateOf={(c) =>
+            c === "P-A" ? "gewaehlt" : c.startsWith("P") ? null : "gesperrt"
+          }
+          onCard={() => {}}
+        />
       </Section>
       <Section title="Hand (Trumpf ansagen)">
         <Hand cards={["X-D", "H-10", "K-8"]} hidden={2} />
@@ -146,7 +255,11 @@ export function Gallery() {
         <FlipPreview />
       </Section>
       <Section title="Hand (Tauschen, 2 markiert)">
-        <Hand cards={hand} stateOf={(c) => (c === "X-9" || c === "K-10" ? "markiert" : null)} onCard={() => {}} />
+        <Hand
+          cards={hand}
+          stateOf={(c) => (c === "X-9" || c === "K-10" ? "markiert" : null)}
+          onCard={() => {}}
+        />
       </Section>
       <Section title="Fieberthermometer">
         {[20, 13, 5, 2, 0, 47].map((p) => (
@@ -166,6 +279,14 @@ export function Gallery() {
       </Section>
       <Section title="Spielfeld-Leiste">
         <CompactBoard view={sampleView} meSeat={1} />
+        <CompactBoard
+          view={finishedTrick(sampleView, [
+            ...sampleView.stich,
+            { sitz: 3, karte: "P-8" },
+          ])}
+          meSeat={2}
+          showPlayers={false}
+        />
       </Section>
       <Section title="Tisch (Tablet quer)">
         <TablePreview />

@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef } from "preact/hooks";
 import { Card } from "../components/Card";
-import { lastTrickText, LastTrickLine, playerNote } from "../components/CompactBoard";
+import { LastTrickLine, playerNote, trickWinnerText } from "../components/CompactBoard";
 import { Countdown } from "../components/Countdown";
 import { QrCode } from "../components/QrCode";
 import { Thermometer } from "../components/Thermometer";
@@ -63,7 +63,6 @@ export function TableGame({ view, game }: { view: View; game: Game }) {
             <span>{status}</span>
             {deadline !== null && view.am_zug !== null && <Countdown key={deadline} deadline={deadline} />}
           </div>
-          {showLast && <p class="letzter">{lastTrickText(view, last.gewinner, null)}</p>}
           {last && !showLast && <LastTrickLine plays={last.karten} winner={last.gewinner} view={view} meSeat={null} />}
         </div>
         <div class="nachzuegler">
@@ -75,6 +74,11 @@ export function TableGame({ view, game }: { view: View; game: Game }) {
       <section class="tischflaeche" data-testid="tisch" ref={area}>
         <div class="oval">
           {plays.length === 0 && view.phase === "stiche" && <span class="leer">{t.table.trickEmpty}</span>}
+          {showLast && (
+            <span class="stich-sieger" data-testid="stich-sieger">
+              {trickWinnerText(view, last.gewinner, null)}
+            </span>
+          )}
           {plays.map((play) => (
             <TrickCard
               key={play.karte}

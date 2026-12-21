@@ -6,7 +6,7 @@ export const FLIP_MS = 450;
 export const FLIP_STAGGER_MS = 150;
 export const SLIDE_MS = 300;
 export const FLY_MS = 350;
-export const TRICK_HOLD_MS = 700;
+export const TRICK_HOLD_MS = 1400; // E-40: the winner is shown before the trick glides away
 export const TRICK_AWAY_MS = 400;
 
 export interface Box {

@@ -38,7 +38,7 @@ export function statusText(view: View, meSeat: number | null): string {
   }
 }
 
-/** Board visibility: on by default without a table device (Konzept Abschnitt 3); the player's choice wins. */
+/** The list of the other players: on by default without a table device (E-39); the player's choice wins. */
 function useBoardToggle(tableConnected: boolean): [boolean, () => void] {
   const [choice, setChoice] = useState<boolean | null>(null);
   const shown = choice ?? !tableConnected;
@@ -85,7 +85,7 @@ function MeHeader({ view, player, boardShown, toggleBoard }: { view: View; playe
   if (player?.erster) parts.push(t.game.meFirst);
   if (player?.geber) parts.push(t.game.meDealer);
   return (
-    <header class="ich-kopf" data-stufe={feverLevel(points)}>
+    <header class="ich-kopf" data-stufe={feverLevel(points)} data-sitz={player?.sitz}>
       <h1 class="ich-name">{player?.spitzname ?? ""}</h1>
       <div class="unterzeile">
         <span>{parts.join(", ")}</span>
@@ -151,15 +151,8 @@ export function GameScreen({ view, game }: { view: View; game: Game }) {
   return (
     <main class="screen spiel" data-phase={view.phase} data-am-zug={myTurn ? "ja" : "nein"} data-version={view.version}>
       <MeHeader view={view} player={myPlayer} boardShown={boardShown} toggleBoard={toggleBoard} />
-      {boardShown ? (
-        <CompactBoard view={view} meSeat={meSeat} />
-      ) : (
-        view.trumpf && (
-          <div class="trumpf-zeile">
-            <TrumpIndicator suit={view.trumpf} small />
-          </div>
-        )
-      )}
+      {/* E-39: the trick is always visible; the toggle only shows or hides the other players. */}
+      <CompactBoard view={view} meSeat={meSeat} showPlayers={boardShown} />
 
       <section class="mein-stand">
         <div class={myTurn ? "status dran" : "status"} data-testid="status" aria-live="polite">
