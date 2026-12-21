@@ -1,6 +1,7 @@
 import { useEffect, useState } from "preact/hooks";
 import { Toasts } from "./components/Toast";
 import { Gallery } from "./gallery";
+import { playSound } from "./lib/sound";
 import { GearButton, SettingsSheet } from "./settings/SettingsSheet";
 import { End } from "./screens/End";
 import { GameScreen } from "./screens/Game";
@@ -75,7 +76,7 @@ export function App() {
       )}
       {screen}
       <GearButton onClick={() => setSettingsOpen(true)} />
-      {settingsOpen && <SettingsSheet onClose={() => setSettingsOpen(false)} />}
+      {settingsOpen && <SettingsSheet onClose={() => setSettingsOpen(false)} onSoundTest={() => playSound("dran")} />}
       <Toasts items={game.toasts} />
     </>
   );

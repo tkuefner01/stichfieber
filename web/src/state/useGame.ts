@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 import type { ToastItem } from "../components/Toast";
 import { eventText } from "../lib/events";
+import { playSound, soundFor } from "../lib/sound";
 import { websocketUrl } from "../net/api";
 import { browserDeps, GameConnection, type Status } from "../net/connection";
 import type { ActionKind, ErrorMessage, View } from "../net/protocol";
@@ -67,6 +68,8 @@ export function useGame(): Game {
             const me = viewRef.current?.ich?.sitz ?? null;
             const text = eventText(event, viewRef.current, me);
             if (text) notify(text);
+            const sound = soundFor(event, me);
+            if (sound) playSound(sound);
           },
           onError: (error) => {
             if (conn.status === "beendet") setFatal(error);

@@ -7,6 +7,7 @@ import { Hand } from "../components/Hand";
 import { Thermometer } from "../components/Thermometer";
 import { TrumpIndicator } from "../components/TrumpIndicator";
 import { sortHand } from "../lib/cards";
+import { playSound } from "../lib/sound";
 import type { CardCode, SuitCode, View } from "../net/protocol";
 import type { Game } from "../state/useGame";
 import { t } from "../texts/de";
@@ -42,13 +43,34 @@ function useBoardToggle(tableConnected: boolean): [boolean, () => void] {
   return [shown, () => setChoice(!shown)];
 }
 
-/** Short vibration when it becomes my turn, where supported. */
+/** Vibration and chime when it becomes my turn, where supported. */
 function useTurnBuzz(myTurn: boolean) {
   const before = useRef(false);
   useEffect(() => {
-    if (myTurn && !before.current) navigator.vibrate?.(120);
+    if (myTurn && !before.current) {
+      navigator.vibrate?.(120);
+      playSound("dran");
+    }
     before.current = myTurn;
   }, [myTurn]);
+}
+
+export const TICK_SECONDS = 5;
+
+/** Quiet tick every second in the last seconds of my own turn (R-15). */
+function useCountdownTicks(deadline: number | null, active: boolean) {
+  useEffect(() => {
+    if (!active || deadline === null) return;
+    let last = -1;
+    const id = window.setInterval(() => {
+      const left = Math.ceil((deadline - Date.now()) / 1000);
+      if (left >= 1 && left <= TICK_SECONDS && left !== last) {
+        last = left;
+        playSound("tick");
+      }
+    }, 200);
+    return () => window.clearInterval(id);
+  }, [deadline, active]);
 }
 
 export function GameScreen({ view, game }: { view: View; game: Game }) {
@@ -62,6 +84,7 @@ export function GameScreen({ view, game }: { view: View; game: Game }) {
   const deadline = deadlineOf(view, game.receivedAt);
 
   useTurnBuzz(myTurn);
+  useCountdownTicks(deadline, myTurn);
   // A new view (move made, timeout, reconnect) invalidates a half-made selection.
   useEffect(() => setSelected([]), [view.version]);
 
