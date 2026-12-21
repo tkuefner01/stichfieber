@@ -1,0 +1,158 @@
+// All user-facing texts in one place (CLAUDE.md: Oberflächentexte zentral, spätere Übersetzung).
+// Tone per design system: locker, ein bisschen frech, kein Feuer.
+
+import type { SuitCode } from "../net/protocol";
+
+/** Signed number with a real minus sign: "−2", "+5", "0". */
+export function signed(n: number): string {
+  if (n < 0) return `\u2212${-n}`;
+  return n > 0 ? `+${n}` : "0";
+}
+
+export const t = {
+  appName: "Stichfieber",
+
+  suits: {
+    X: "Kreuz",
+    P: "Pik",
+    H: "Herz",
+    K: "Karo",
+  } satisfies Record<SuitCode, string>,
+
+  trump: {
+    title: (suit: string) => `${suit} ist Trumpf`,
+    fever: "Fieberrunde",
+    duty: "Pflichtrunde: Alle müssen mitspielen.",
+    normal: "Normale Runde.",
+    points: (perTrick: number, noTrick: number) =>
+      `${signed(perTrick)} pro Stich, ${signed(noTrick)} ohne Stich.`,
+    badge: "×2",
+    choose: "Welche Farbe wird Trumpf?",
+  },
+
+  thermo: {
+    label: (points: number) => `Punktestand ${points}`,
+    overheated: "überhitzt",
+    goal: "Ziel",
+    win: "fieberfrei",
+  },
+
+  start: {
+    tagline: "Stiche holen, Fieber senken.",
+    create: "Raum erstellen",
+    join: "Beitreten",
+    code: "Raumcode",
+    nickname: "Dein Spitzname",
+    nicknameHint: "So sehen dich die anderen.",
+    resume: (code: string) => `Zurück in Raum ${code}`,
+    unknownRoom: "Diesen Raum gibt es nicht (mehr).",
+    roomRunning: "In diesem Raum läuft schon ein Spiel.",
+    roomFull: "Der Raum ist voll.",
+    failed: "Das hat nicht geklappt. Versuch es noch mal.",
+  },
+
+  lobby: {
+    title: "Raum",
+    share: "Link teilen",
+    copy: "Link kopieren",
+    copied: "Link kopiert!",
+    shareText: (code: string) => `Komm zu Stichfieber, Raum ${code}`,
+    players: (n: number) => `${n} von 5 Spielern`,
+    needMore: (n: number) => `Noch ${n} ${n === 1 ? "Spieler fehlt" : "Spieler fehlen"} (ab 3).`,
+    start: "Spiel starten",
+    waitHost: (host: string) => `Warte, bis ${host} das Spiel startet …`,
+    host: "Gastgeber",
+    you: "du",
+    up: "nach oben",
+    down: "nach unten",
+    remove: "entfernen",
+    removeConfirm: (name: string) => `${name} wirklich entfernen?`,
+    order: "Die Reihenfolge ist die Sitzordnung am Tisch.",
+  },
+
+  game: {
+    round: (n: number) => `Runde ${n}`,
+    yourTurn: "Du bist dran!",
+    waiting: (name: string) => `${name} ist dran …`,
+    dealer: "Geber",
+    first: "Erster",
+    out: "setzt aus",
+    tricks: (n: number) => `${n} ${n === 1 ? "Stich" : "Stiche"}`,
+    board: "Spielfeld",
+    showBoard: "Spielfeld zeigen",
+    hideBoard: "Spielfeld ausblenden",
+    trick: "Stich",
+    lastTrick: (name: string) => `Letzter Stich an ${name}`,
+    stock: (n: number) => `Stock: ${n}`,
+    you: "Du",
+    sitsOut: "Du setzt diese Runde aus.",
+    hiddenCards: "Die zwei verdeckten Karten bekommst du nach der Ansage.",
+
+    exchangeTitle: (max: number) =>
+      max === 0 ? "Der Stock ist leer." : `Bis zu ${max} ${max === 1 ? "Karte" : "Karten"} tauschen`,
+    exchange: (n: number) => (n === 0 ? "Behalten" : `${n} ${n === 1 ? "Karte" : "Karten"} tauschen`),
+    exchangeHint: "Tippe die Karten an, die weg sollen.",
+    exchangeWait: (name: string) => `${name} tauscht …`,
+
+    decideTitle: "Gehst du mit?",
+    play: "Mitspielen",
+    sitOut: "Aussetzen",
+    decideWait: (name: string) => `${name} überlegt …`,
+    blocked: {
+      "R-08": "Als Erster spielst du immer mit.",
+      "R-09": "Kreuz ist Trumpf: alle spielen mit.",
+      "R-10": "Du hast schon zweimal hintereinander ausgesetzt.",
+      "R-11": "Unter 3 Punkten darfst du nicht aussetzen.",
+    } as Record<string, string>,
+
+    trumpWait: (name: string) => `${name} sagt Trumpf an …`,
+    playHint: "Tippe eine Karte an, noch mal tippen spielt sie.",
+    playWait: (name: string) => `${name} spielt …`,
+    countdown: (s: number) => `${s} s`,
+  },
+
+  scoring: {
+    title: (n: number) => `Wertung Runde ${n}`,
+    player: "Spieler",
+    tricks: "Stiche",
+    delta: "Punkte",
+    total: "Stand",
+    sat: "ausgesetzt",
+    allOut: "Alle anderen haben ausgesetzt.",
+    next: "Weiter",
+    auto: (s: number) => `Geht in ${s} s automatisch weiter.`,
+  },
+
+  end: {
+    title: "Fieberfrei!",
+    winner: (names: string) => `${names} ${names.includes(" und ") ? "haben" : "hat"} gewonnen.`,
+    you: "Du hast gewonnen!",
+    newGame: "Neues Spiel",
+    waitHost: (host: string) => `${host} kann ein neues Spiel starten.`,
+    leave: "Raum verlassen",
+  },
+
+  events: {
+    timeout: "Zeit abgelaufen",
+    trumpDeclared: (name: string, suit: string) => `${name} sagt ${suit} an.`,
+    exchanged: (name: string, n: number) =>
+      n === 0 ? `${name} behält alle Karten.` : `${name} tauscht ${n}.`,
+    reshuffled: "Ablage wird neu gemischt.",
+    decided: (name: string, plays: boolean) => (plays ? `${name} spielt mit.` : `${name} setzt aus.`),
+    trickWon: (name: string) => `Stich an ${name}.`,
+    trickWonYou: "Dein Stich!",
+  },
+
+  connection: {
+    connecting: "Verbinde …",
+    lost: "Verbindung weg – ich versuche es weiter …",
+    ended: "Verbindung beendet.",
+    back: "Zur Startseite",
+  },
+
+  errors: {
+    generic: "Da ist etwas schiefgegangen.",
+  },
+};
+
+export type Texts = typeof t;

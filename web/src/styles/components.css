@@ -1,0 +1,560 @@
+/* Components after the design system bundle.css, made scalable for phones (--k). */
+
+/* ---------- Spielkarte ---------- */
+.sf-card {
+  --k: 1;
+  position: relative;
+  flex: none;
+  width: calc(118px * var(--k));
+  height: calc(182px * var(--k));
+  background: var(--karte);
+  border: calc(var(--kontur) * max(var(--k), 0.67)) solid var(--tinte);
+  border-radius: calc(var(--radius-md) * var(--k));
+  font-family: var(--font-display);
+  user-select: none;
+  -webkit-user-select: none;
+  transition:
+    transform 0.15s ease,
+    opacity 0.15s ease,
+    box-shadow 0.15s ease;
+}
+.sf-card .idx {
+  position: absolute;
+  top: calc(6px * var(--k));
+  left: calc(8px * var(--k));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: calc(30px * var(--k));
+  line-height: calc(30px * var(--k));
+  font-weight: 800;
+}
+.sf-card .idx .s {
+  font-size: calc(22px * var(--k));
+  line-height: calc(22px * var(--k));
+  margin-top: calc(4px * var(--k));
+}
+.sf-card .idx.unten {
+  top: auto;
+  left: auto;
+  bottom: calc(6px * var(--k));
+  right: calc(8px * var(--k));
+  transform: rotate(180deg);
+}
+.sf-card .mitte {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: calc(64px * var(--k));
+  line-height: 1;
+}
+.sf-card .mitte.bild {
+  font-size: calc(56px * var(--k));
+  font-weight: 800;
+}
+.sf-herz {
+  color: var(--farbe-herz);
+}
+.sf-karo {
+  color: var(--farbe-karo);
+}
+.sf-kreuz {
+  color: var(--farbe-kreuz);
+}
+.sf-pik {
+  color: var(--farbe-pik);
+}
+.sf-card.ruecken {
+  background: var(--fieber-rot);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.sf-card.ruecken::before {
+  content: "";
+  position: absolute;
+  inset: calc(7px * var(--k));
+  border: 2px solid var(--creme);
+  border-radius: calc(var(--radius-sm) * var(--k));
+  opacity: 0.6;
+}
+.sf-card.ruecken svg {
+  width: calc(52px * var(--k));
+  height: auto;
+  position: relative;
+}
+button.sf-card {
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
+  color: inherit;
+}
+.sf-card.gesperrt {
+  opacity: 0.4;
+  filter: saturate(0.3);
+  cursor: default;
+}
+.sf-card.gewaehlt {
+  transform: translateY(calc(-22px * var(--k)));
+  box-shadow: 0 6px 0 var(--tinte);
+}
+.sf-card.markiert {
+  transform: translateY(calc(-22px * var(--k)));
+  outline: 4px solid var(--fieber-orange);
+  outline-offset: 2px;
+}
+.sf-card:focus-visible {
+  outline: 4px solid var(--kuehl-blau);
+  outline-offset: 2px;
+}
+
+/* ---------- Hand: overlapping cards that adapt to the width ---------- */
+.sf-hand {
+  --k: 0.8;
+  display: grid;
+  justify-content: center;
+  padding-top: calc(26px * var(--k));
+}
+.sf-hand > .sf-card {
+  --k: inherit;
+}
+
+/* ---------- Fieberthermometer ---------- */
+.sf-thermo {
+  --k: 1;
+  display: flex;
+  align-items: flex-end;
+  gap: calc(3px * var(--k));
+  width: 100%;
+}
+.sf-thermo .seg {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 22px;
+  border-radius: calc(var(--radius-sm) * var(--k));
+  border: 2px solid var(--tinte);
+  background: var(--karte);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  font: 700 10px/14px var(--font-text);
+  color: var(--tinte);
+  overflow: hidden;
+}
+.sf-thermo .seg.an.z-rot {
+  background: var(--fieber-rot);
+}
+.sf-thermo .seg.an.z-orange {
+  background: var(--fieber-orange);
+}
+.sf-thermo .seg.an.z-gelb {
+  background: var(--fieber-gelb);
+}
+.sf-thermo .seg.an.z-blau {
+  background: var(--kuehl-blau);
+}
+.sf-thermo .seg.ziel {
+  flex: 1.5 1 0;
+  max-width: 34px;
+  border-radius: var(--radius-pill);
+  background: var(--creme);
+  align-items: center;
+  font-size: 14px;
+}
+.sf-thermo .seg.ziel.an {
+  background: var(--kuehl-blau);
+  color: var(--karte);
+}
+.sf-thermo .seg.aktuell {
+  outline: 3px solid var(--tinte);
+  outline-offset: 1px;
+}
+.sf-thermo.mini {
+  gap: 1px;
+}
+.sf-thermo.mini .seg {
+  border-width: 1px;
+  border-radius: 3px;
+  font-size: 0;
+}
+.sf-thermo.mini .seg.ziel {
+  font-size: 8px;
+}
+.sf-thermo.mini .seg.aktuell {
+  outline-width: 2px;
+}
+.sf-fieber {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.sf-fieber .stand {
+  flex: none;
+  min-width: 2.2em;
+  text-align: right;
+  font: 800 28px/1 var(--font-display);
+}
+.sf-fieber.mini .stand {
+  font-size: 16px;
+  min-width: 1.6em;
+}
+.sf-heiss {
+  display: inline-block;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--rot-tief);
+  color: var(--on-rot-tief);
+  font: 800 12px/20px var(--font-display);
+  white-space: nowrap;
+}
+
+/* ---------- Trumpfanzeiger ---------- */
+.sf-trumpf {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-2) var(--space-4);
+  background: var(--karte);
+  border: var(--kontur) solid var(--tinte);
+  border-radius: var(--radius-lg);
+  width: 100%;
+  text-align: left;
+}
+.sf-trumpf .sym {
+  font-size: 44px;
+  line-height: 1;
+  width: 48px;
+  text-align: center;
+  flex: none;
+}
+.sf-trumpf .titel {
+  font: 800 20px/26px var(--font-display);
+}
+.sf-trumpf .regel {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--tinte-muted);
+}
+.sf-trumpf.fieber {
+  border-color: var(--fieber-rot);
+  border-width: 5px;
+}
+button.sf-trumpf {
+  cursor: pointer;
+  color: inherit;
+}
+button.sf-trumpf:active {
+  transform: scale(0.98);
+}
+.sf-badge {
+  display: inline-block;
+  margin-left: var(--space-2);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--rot-tief);
+  color: var(--on-rot-tief);
+  font: 800 14px/22px var(--font-display);
+  vertical-align: 3px;
+}
+.sf-trumpf.klein {
+  gap: var(--space-2);
+  padding: 2px var(--space-2);
+  border-width: 2px;
+  border-radius: var(--radius-pill);
+  width: auto;
+}
+.sf-trumpf.klein.fieber {
+  border-width: 3px;
+}
+.sf-trumpf.klein .sym {
+  font-size: 22px;
+  width: auto;
+}
+.sf-trumpf.klein .titel {
+  font-size: 15px;
+  line-height: 20px;
+}
+.sf-trumpf.klein .sf-badge {
+  font-size: 12px;
+  line-height: 18px;
+  margin-left: 4px;
+}
+
+/* ---------- Knöpfe ---------- */
+.sf-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 52px;
+  padding: 0 var(--space-6);
+  border-radius: var(--radius-pill);
+  border: var(--kontur) solid var(--tinte);
+  background: var(--karte);
+  color: var(--tinte);
+  font: 800 20px/1 var(--font-display);
+  cursor: pointer;
+  width: 100%;
+}
+.sf-btn.primaer {
+  background: var(--rot-tief);
+  border-color: var(--rot-tief);
+  color: var(--on-rot-tief);
+}
+.sf-btn.leise {
+  border-color: transparent;
+  background: transparent;
+  font-size: 16px;
+  min-height: 40px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.sf-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.sf-btn:not(:disabled):active {
+  transform: translateY(1px);
+}
+.sf-btn:focus-visible {
+  outline: 4px solid var(--kuehl-blau);
+  outline-offset: 2px;
+}
+
+/* ---------- Spielfeld-Leiste ---------- */
+.sf-board {
+  background: var(--karte);
+  border: 2px solid var(--tinte);
+  border-radius: var(--radius-md);
+  padding: var(--space-2);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.sf-board .kopf {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.sf-board .stich {
+  display: flex;
+  gap: var(--space-1);
+  min-height: calc(182px * 0.36 + 18px);
+  align-items: flex-end;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+}
+.sf-board .stich figure {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.sf-board .stich figcaption {
+  font-size: 11px;
+  line-height: 14px;
+  max-width: 48px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--tinte-muted);
+}
+.sf-board .stich .sf-card {
+  --k: 0.36;
+}
+.sf-board .stich .gewinner figcaption {
+  color: var(--tinte);
+  font-weight: 700;
+}
+.sf-board .leer {
+  font-size: 13px;
+  color: var(--tinte-muted);
+  align-self: center;
+}
+.sf-board ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.sf-board li {
+  display: grid;
+  grid-template-columns: minmax(0, 7.5em) 1fr;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 2px var(--space-1);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  line-height: 18px;
+}
+.sf-board li.dran {
+  background: var(--creme);
+  box-shadow: inset 4px 0 0 var(--fieber-orange);
+}
+.sf-board li.raus {
+  opacity: 0.55;
+}
+.sf-board .name {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.sf-board .name b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sf-board .name small {
+  color: var(--tinte-muted);
+  font-size: 11px;
+  line-height: 14px;
+  white-space: nowrap;
+}
+
+/* ---------- Spielerliste (Lobby) ---------- */
+.sf-players {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.sf-players li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 52px;
+  padding: var(--space-2) var(--space-4);
+  background: var(--karte);
+  border: 2px solid var(--tinte);
+  border-radius: var(--radius-md);
+}
+.sf-players .nr {
+  font: 800 20px/1 var(--font-display);
+  width: 1.2em;
+  color: var(--tinte-muted);
+}
+.sf-players .wer {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 700;
+}
+.sf-players .wer small {
+  font-weight: 400;
+  color: var(--tinte-muted);
+}
+.sf-dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--kuehl-blau);
+}
+.sf-dot.aus {
+  background: transparent;
+  border: 2px solid var(--tinte-muted);
+}
+.sf-icon-btn {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 2px solid var(--tinte);
+  background: var(--creme);
+  font: 800 18px/1 var(--font-display);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.sf-icon-btn:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+/* ---------- Countdown ---------- */
+.sf-countdown {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  border: 2px solid var(--tinte);
+  font: 800 15px/22px var(--font-display);
+  font-variant-numeric: tabular-nums;
+  background: var(--karte);
+}
+.sf-countdown.knapp {
+  background: var(--rot-tief);
+  border-color: var(--rot-tief);
+  color: var(--on-rot-tief);
+  animation: sf-puls 1s ease-in-out infinite;
+}
+@keyframes sf-puls {
+  50% {
+    transform: scale(1.08);
+  }
+}
+
+/* ---------- Hinweise ---------- */
+.sf-toasts {
+  position: fixed;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom) + var(--space-4));
+  transform: translateX(-50%);
+  width: min(480px, calc(100% - 2 * var(--space-4)));
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  pointer-events: none;
+  z-index: 20;
+}
+.sf-toast {
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--tinte);
+  color: var(--creme);
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgb(26 54 78 / 25%);
+  animation: sf-ein 0.2s ease-out;
+}
+.sf-toast.fehler {
+  background: var(--rot-tief);
+  color: var(--on-rot-tief);
+}
+@keyframes sf-ein {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.sf-banner {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  margin: 0 calc(-1 * var(--space-4));
+  padding: var(--space-2) var(--space-4);
+  background: var(--fieber-gelb);
+  color: var(--tinte);
+  font-weight: 700;
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

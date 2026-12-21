@@ -1,0 +1,120 @@
+// /spiel/#galerie – all building blocks with sample data, for visual checks.
+
+import { Button } from "./components/Button";
+import { Card, CardBack } from "./components/Card";
+import { CompactBoard } from "./components/CompactBoard";
+import { Countdown } from "./components/Countdown";
+import { Hand } from "./components/Hand";
+import { PlayerList } from "./components/PlayerList";
+import { Thermometer } from "./components/Thermometer";
+import { Toasts } from "./components/Toast";
+import { TrumpIndicator } from "./components/TrumpIndicator";
+import type { PlayerInfo, View } from "./net/protocol";
+
+const players: PlayerInfo[] = [
+  { id: "a", spitzname: "Anna", verbunden: true, sitz: 0, punkte: 13, aktiv: true, stiche: 1, erster: true },
+  { id: "b", spitzname: "Bernd", verbunden: true, sitz: 1, punkte: 2, aktiv: true, stiche: 0 },
+  { id: "c", spitzname: "Clara-Sophie", verbunden: false, sitz: 2, punkte: 24, aktiv: false, stiche: 0 },
+  { id: "d", spitzname: "Dieter", verbunden: true, sitz: 3, punkte: 7, aktiv: true, stiche: 1, geber: true },
+];
+
+export const sampleView: View = {
+  typ: "sicht",
+  raum: "K7QX",
+  version: 42,
+  phase: "stiche",
+  gastgeber_id: "a",
+  spieler: players,
+  runde: 4,
+  trumpf: "H",
+  am_zug: 3,
+  frist: 42,
+  stich: [
+    { sitz: 0, karte: "P-10" },
+    { sitz: 1, karte: "P-K" },
+  ],
+  letzter_stich: null,
+  stock: 9,
+  ablage: 4,
+  wertung: null,
+  sieger: [],
+  tisch_verbunden: false,
+  punkte_regel: { stich: -2, ohne_stich: 10 },
+};
+
+function Section({ title, children }: { title: string; children: preact.ComponentChildren }) {
+  return (
+    <section style={{ display: "flex", flexDirection: "column", gap: "12px", padding: "16px 0", borderBottom: "1px dashed #4D6274" }}>
+      <h2>{title}</h2>
+      {children}
+    </section>
+  );
+}
+
+export function Gallery() {
+  const hand = ["X-9", "P-A", "H-7", "H-D", "K-10"];
+  return (
+    <main>
+      <h1>Galerie</h1>
+      <Section title="Spielkarten">
+        <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+          <Card code="H-A" />
+          <Card code="K-10" />
+          <Card code="X-B" scale={0.8} />
+          <Card code="P-7" scale={0.8} />
+          <CardBack scale={0.8} />
+        </div>
+      </Section>
+      <Section title="Hand (Stiche, P-A gewählt)">
+        <Hand cards={hand} stateOf={(c) => (c === "P-A" ? "gewaehlt" : c.startsWith("P") ? null : "gesperrt")} onCard={() => {}} />
+      </Section>
+      <Section title="Hand (Trumpf ansagen)">
+        <Hand cards={["X-D", "H-10", "K-8"]} hidden={2} />
+      </Section>
+      <Section title="Hand (Tauschen, 2 markiert)">
+        <Hand cards={hand} stateOf={(c) => (c === "X-9" || c === "K-10" ? "markiert" : null)} onCard={() => {}} />
+      </Section>
+      <Section title="Fieberthermometer">
+        {[20, 13, 5, 2, 0, 47].map((p) => (
+          <Thermometer key={p} points={p} />
+        ))}
+        <Thermometer points={13} mini />
+      </Section>
+      <Section title="Trumpfanzeiger">
+        <TrumpIndicator suit="H" rule={{ stich: -2, ohne_stich: 10 }} />
+        <TrumpIndicator suit="X" />
+        <TrumpIndicator suit="P" />
+        <TrumpIndicator suit="K" rule={{ stich: -1, ohne_stich: 3 }} />
+        <div style={{ display: "flex", gap: "8px" }}>
+          <TrumpIndicator suit="H" small />
+          <TrumpIndicator suit="X" small />
+        </div>
+      </Section>
+      <Section title="Spielfeld-Leiste">
+        <CompactBoard view={sampleView} meSeat={1} />
+      </Section>
+      <Section title="Knöpfe und Countdown">
+        <Button kind="primaer">Spiel starten</Button>
+        <Button>Behalten</Button>
+        <Button kind="primaer" disabled>
+          Mitspielen
+        </Button>
+        <Button kind="leise">Raum verlassen</Button>
+        <div style={{ display: "flex", gap: "8px" }}>
+          <Countdown deadline={Date.now() + 42_000} />
+          <Countdown deadline={Date.now() + 8_000} />
+        </div>
+      </Section>
+      <Section title="Spielerliste (Gastgeber)">
+        <PlayerList players={players} hostId="a" meId="a" canEdit />
+      </Section>
+      <div class="sf-banner">Verbindung weg – ich versuche es weiter …</div>
+      <Toasts
+        items={[
+          { id: 1, text: "Zeit abgelaufen – Bernd setzt aus.", kind: "info" },
+          { id: 2, text: "Du musst Pik bedienen.", kind: "fehler" },
+        ]}
+      />
+    </main>
+  );
+}
