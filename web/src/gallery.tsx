@@ -1,3 +1,4 @@
+import { useState } from "preact/hooks";
 // /spiel/#galerie – all building blocks with sample data, for visual checks.
 
 import { Button } from "./components/Button";
@@ -51,6 +52,21 @@ function Section({ title, children }: { title: string; children: preact.Componen
   );
 }
 
+/** Turn the two hidden cards over, as after declaring trump; repeatable. */
+function FlipPreview() {
+  const [revealed, setRevealed] = useState(false);
+  const before = ["X-D", "H-10", "K-8"];
+  const after = ["X-D", "X-A", "H-10", "K-8", "P-7"];
+  return (
+    <>
+      <Hand cards={revealed ? after : before} hidden={revealed ? 0 : 2} round={1} />
+      <Button kind="leise" onClick={() => setRevealed(!revealed)} testId="umdrehen-vorschau">
+        {revealed ? "Zurück" : "Umdrehen"}
+      </Button>
+    </>
+  );
+}
+
 export function Gallery() {
   const hand = ["X-9", "P-A", "H-7", "H-D", "K-10"];
   return (
@@ -70,6 +86,9 @@ export function Gallery() {
       </Section>
       <Section title="Hand (Trumpf ansagen)">
         <Hand cards={["X-D", "H-10", "K-8"]} hidden={2} />
+      </Section>
+      <Section title="Umdrehen (Trumpfbestimmer)">
+        <FlipPreview />
       </Section>
       <Section title="Hand (Tauschen, 2 markiert)">
         <Hand cards={hand} stateOf={(c) => (c === "X-9" || c === "K-10" ? "markiert" : null)} onCard={() => {}} />

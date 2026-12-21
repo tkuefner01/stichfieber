@@ -13,6 +13,8 @@ interface Player {
   shots: Set<string>;
 }
 
+const pageErrors: string[] = [];
+
 async function phone(browser: Browser, width?: number): Promise<Page> {
   const context = await browser.newContext({
     ...test.info().project.use,
@@ -20,7 +22,8 @@ async function phone(browser: Browser, width?: number): Promise<Page> {
   });
   const page = await context.newPage();
   page.on("pageerror", (err) => {
-    throw err;
+    pageErrors.push(err.message);
+    console.log("Seitenfehler:", err.message);
   });
   return page;
 }
@@ -68,6 +71,12 @@ async function step(player: Player): Promise<boolean> {
     }
   }
   if (!myTurn) return true;
+
+  // Like a person, wait until cards turned over or sorted in have come to rest.
+  await page.waitForFunction(() => {
+    const hand = document.querySelector("[data-testid=hand]");
+    return !hand || hand.getAnimations({ subtree: true }).every((a) => a.playState !== "running");
+  });
 
   switch (phase) {
     case "trumpf": {
@@ -124,11 +133,14 @@ async function step(player: Player): Promise<boolean> {
     }
   }
   // Wait for the server's answer: the next version of the view.
-  await page.waitForFunction(
-    (v) => document.querySelector("main[data-phase]")?.getAttribute("data-version") !== v,
-    version,
-    { timeout: 10_000 },
-  );
+  await page
+    .waitForFunction((v) => document.querySelector("main[data-phase]")?.getAttribute("data-version") !== v, version, {
+      timeout: 10_000,
+    })
+    .catch(async (err: Error) => {
+      await page.screenshot({ path: `${SHOTS}/haengt-${player.name}.png` });
+      throw new Error(`${player.name} (Spielweg ${(plays - 1) % 3}) wartet in Phase ${phase} vergeblich auf Version > ${version}: ${err.message}`);
+    });
   return true;
 }
 
@@ -170,6 +182,8 @@ test("4 Handys spielen eine ganze Partie", async ({ browser }) => {
       await expect(guests[0]!.page.locator("main[data-phase]")).toBeVisible();
     }
   }
+
+  expect(pageErrors, "Seitenfehler").toEqual([]);
 
   // All phones agree on the winner, and the winner has 0 points or less.
   const winnerTexts = await Promise.all(players.map((p) => p.page.getByTestId("sieger").textContent()));

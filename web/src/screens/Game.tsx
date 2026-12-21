@@ -208,6 +208,7 @@ export function GameScreen({ view, game }: { view: View; game: Game }) {
         <Hand
           cards={hand}
           hidden={myPlayer?.verdeckt ?? 0}
+          round={view.runde}
           stateOf={interactive ? stateOf : undefined}
           onCard={interactive ? onCard : undefined}
           onSwipe={view.phase === "stiche" && allowed?.karten ? play : undefined}
