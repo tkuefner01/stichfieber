@@ -188,7 +188,7 @@ Quelle: [Cloud Run – WebSockets](https://docs.cloud.google.com/run/docs/trigge
 
 | Ebene | Werkzeug | Inhalt |
 | --- | --- | --- |
-| Engine | pytest | jede Regel R-01 bis R-14 mit eigenem Test |
+| Engine | pytest | jede Regel R-01 bis R-15 mit eigenem Test |
 | Engine | Hypothesis | Zufallsspiele mit festen Invarianten: immer 32 Karten im Umlauf, je Stich eine Karte pro aktivem Spieler, Wertung stimmt mit Stichen überein |
 | Engine | Simulation | 10.000 Zufallspartien je Spielerzahl ohne Fehler; nebenbei Statistik für das Balancing |
 | Server | pytest + FastAPI-Testclient | Beitritt, Wiederverbinden, doppelte Aktionen, veraltete Versionen, Sichtfilter |
