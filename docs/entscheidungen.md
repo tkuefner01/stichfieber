@@ -31,3 +31,4 @@ Jede Entscheidung bekommt eine Nummer, ein Datum und eine kurze Begründung. Neu
 | E-25 | 2026-12-21 | PWA (Manifest, Icon) erst in Schritt 6 mit Domain und HTTPS | Installation und Wake Lock brauchen ohnehin HTTPS |
 | E-26 | 2026-12-21 | Schriften Baloo 2 und Nunito liegen im Repo (aus dem Design System, SIL OFL); kein Google-Fonts-CDN | keine Datenübertragung an Dritte (Datenschutz), funktioniert auch offline im WLAN |
 | E-27 | 2026-12-21 | Spiel unter `/spiel/`, Beitrittslink `/spiel/?raum=CODE`; `/` leitet vorerst auf `/spiel/` um | Konzept Abschnitt 9 (`stichfieber.de/spiel`); Landingpage folgt später |
+| E-28 | 2026-12-21 | Karte ausspielen: Antippen hebt die Karte an und zeigt den Knopf „… spielen“; erneutes Antippen oder Nach-oben-Wischen spielt sie ebenfalls | Rückmeldung aus dem ersten WLAN-Test: Antippen und erneut Antippen allein war nicht selbsterklärend; Schutz vor Fehlgriffen bleibt |

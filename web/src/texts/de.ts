@@ -112,7 +112,9 @@ export const t = {
     } as Record<string, string>,
 
     trumpWait: (name: string) => `${name} sagt Trumpf an …`,
-    playHint: "Tippe eine Karte an, noch mal tippen spielt sie.",
+    playHint: "Karte antippen oder nach oben wischen.",
+    chooseCard: "Karte wählen",
+    playCard: (card: string) => `${card} spielen`,
     playWait: (name: string) => `${name} spielt …`,
     countdown: (s: number) => `${s} s`,
   },

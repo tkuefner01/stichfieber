@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import { Button } from "../components/Button";
+import { cardName } from "../components/Card";
 import { CompactBoard, nameOfSeat } from "../components/CompactBoard";
 import { Countdown } from "../components/Countdown";
 import { Hand } from "../components/Hand";
@@ -68,13 +69,17 @@ export function GameScreen({ view, game }: { view: View; game: Game }) {
   const playable = new Set(allowed?.karten ?? []);
   const exchangeMax = allowed?.tauschen_max ?? null;
 
+  function play(code: CardCode) {
+    if (!playable.has(code)) return;
+    game.act("karte", { karte: code });
+    setSelected([]);
+  }
+
   function onCard(code: CardCode) {
     if (view.phase === "stiche" && allowed?.karten) {
       if (!playable.has(code)) return;
-      if (selected[0] === code) {
-        game.act("karte", { karte: code });
-        setSelected([]);
-      } else setSelected([code]);
+      if (selected[0] === code) play(code);
+      else setSelected([code]);
     } else if (view.phase === "tauschen" && exchangeMax !== null) {
       if (selected.includes(code)) setSelected(selected.filter((c) => c !== code));
       else if (selected.length < exchangeMax) setSelected([...selected, code]);
@@ -166,7 +171,14 @@ export function GameScreen({ view, game }: { view: View; game: Game }) {
         )}
 
         {view.phase === "stiche" && myPlayer?.aktiv === false && <p class="hinweis">{t.game.sitsOut}</p>}
-        {view.phase === "stiche" && allowed?.karten && <p class="klein">{t.game.playHint}</p>}
+        {view.phase === "stiche" && allowed?.karten && (
+          <>
+            <p class="klein">{t.game.playHint}</p>
+            <Button kind="primaer" disabled={!selected[0]} onClick={() => selected[0] && play(selected[0])} testId="ausspielen">
+              {selected[0] ? t.game.playCard(cardName(selected[0])) : t.game.chooseCard}
+            </Button>
+          </>
+        )}
       </section>
 
       <section class="unten">
@@ -175,6 +187,7 @@ export function GameScreen({ view, game }: { view: View; game: Game }) {
           hidden={myPlayer?.verdeckt ?? 0}
           stateOf={interactive ? stateOf : undefined}
           onCard={interactive ? onCard : undefined}
+          onSwipe={view.phase === "stiche" && allowed?.karten ? play : undefined}
         />
       </section>
     </main>

@@ -1,3 +1,4 @@
+import { useRef, useState } from "preact/hooks";
 import { parseCard } from "../lib/cards";
 import type { CardCode } from "../net/protocol";
 
@@ -8,14 +9,70 @@ interface CardProps {
   scale?: number;
   state?: "gesperrt" | "gewaehlt" | "markiert" | null;
   onClick?: () => void;
+  /** Swipe the card upwards past SWIPE_PX to trigger this (E-28: play a card). */
+  onSwipeUp?: () => void;
   label?: string;
 }
 
+export const SWIPE_PX = 60;
+const MOVE_PX = 8; // below this a gesture still counts as a tap
+
+interface Drag {
+  pointer: number;
+  startY: number;
+  moved: boolean;
+}
+
+/** Vertical drag of a card; reports how far up it is pulled (px, <= 0). */
+function useSwipeUp(onSwipeUp: (() => void) | undefined) {
+  const drag = useRef<Drag | null>(null);
+  const swallowClick = useRef(false);
+  const [offset, setOffset] = useState(0);
+  if (!onSwipeUp) return { offset: 0, handlers: {}, swallowClick };
+  const end = (e: PointerEvent, cancelled: boolean) => {
+    const d = drag.current;
+    if (!d || d.pointer !== e.pointerId) return;
+    drag.current = null;
+    const dy = Math.min(0, e.clientY - d.startY);
+    setOffset(0);
+    if (d.moved) {
+      swallowClick.current = true; // the click that follows a drag is not a tap
+      if (!cancelled && dy <= -SWIPE_PX) onSwipeUp();
+    }
+  };
+  return {
+    offset,
+    swallowClick,
+    handlers: {
+      onPointerDown: (e: PointerEvent) => {
+        swallowClick.current = false;
+        drag.current = { pointer: e.pointerId, startY: e.clientY, moved: false };
+        (e.currentTarget as Element).setPointerCapture?.(e.pointerId);
+      },
+      onPointerMove: (e: PointerEvent) => {
+        const d = drag.current;
+        if (!d || d.pointer !== e.pointerId) return;
+        const dy = Math.min(0, e.clientY - d.startY);
+        if (Math.abs(e.clientY - d.startY) > MOVE_PX) d.moved = true;
+        if (d.moved) setOffset(dy);
+      },
+      onPointerUp: (e: PointerEvent) => end(e, false),
+      onPointerCancel: (e: PointerEvent) => end(e, true),
+    },
+  };
+}
+
 /** Spielkarte (design system): corner indices top left and rotated bottom right. */
-export function Card({ code, scale, state, onClick, label }: CardProps) {
+export function Card({ code, scale, state, onClick, onSwipeUp, label }: CardProps) {
   const face = parseCard(code);
-  const cls = ["sf-card", face.cssClass, state].filter(Boolean).join(" ");
-  const style = scale ? ({ "--k": String(scale) } as Record<string, string>) : undefined;
+  const swipe = useSwipeUp(state === "gesperrt" ? undefined : onSwipeUp);
+  const dragging = swipe.offset !== 0;
+  const cls = ["sf-card", face.cssClass, state, onSwipeUp && state !== "gesperrt" ? "wischbar" : null, dragging ? "zieht" : null]
+    .filter(Boolean)
+    .join(" ");
+  const style: Record<string, string> = {};
+  if (scale) style["--k"] = String(scale);
+  if (dragging) style.transform = `translateY(${swipe.offset}px)`;
   const picture = PICTURE_RANKS.has(face.rank);
   const content = (
     <>
@@ -39,7 +96,14 @@ export function Card({ code, scale, state, onClick, label }: CardProps) {
         type="button"
         class={cls}
         style={style}
-        onClick={onClick}
+        onClick={() => {
+          if (swipe.swallowClick.current) {
+            swipe.swallowClick.current = false;
+            return;
+          }
+          onClick();
+        }}
+        {...swipe.handlers}
         disabled={state === "gesperrt"}
         aria-label={name}
         aria-pressed={state === "gewaehlt" || state === "markiert"}

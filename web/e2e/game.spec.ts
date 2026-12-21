@@ -25,6 +25,8 @@ async function phone(browser: Browser, width?: number): Promise<Page> {
   return page;
 }
 
+let plays = 0;
+
 /** Deterministic pseudo-random choices, so a failing run can be repeated. */
 let seed = 7;
 function random(): number {
@@ -81,10 +83,28 @@ async function step(player: Player): Promise<boolean> {
       break;
     }
     case "stiche": {
+      // E-28: all three ways to play a card – button, swipe up, tap twice.
       const card = page.locator("[data-testid=hand] button.sf-card:not([disabled])").first();
-      await card.click();
-      await shot(player, "5-stiche");
-      await card.click();
+      const way = plays++ % 3;
+      if (way === 0) {
+        await card.click();
+        await expect(page.getByTestId("ausspielen")).toContainText("spielen");
+        await page.waitForTimeout(250); // let the lift animation finish for the screenshot
+        await shot(player, "5-stiche");
+        await page.getByTestId("ausspielen").click();
+      } else if (way === 1) {
+        const box = (await card.boundingBox())!;
+        const x = box.x + box.width / 2;
+        const y = box.y + box.height / 2;
+        await page.mouse.move(x, y);
+        await page.mouse.down();
+        await page.mouse.move(x, y - 40, { steps: 4 });
+        await page.mouse.move(x, y - 100, { steps: 4 });
+        await page.mouse.up();
+      } else {
+        await card.click();
+        await card.click();
+      }
       break;
     }
   }

@@ -96,8 +96,18 @@ button.sf-card {
   cursor: default;
 }
 .sf-card.gewaehlt {
-  transform: translateY(calc(-22px * var(--k)));
-  box-shadow: 0 6px 0 var(--tinte);
+  transform: translateY(calc(-34px * var(--k)));
+  box-shadow: 0 8px 0 var(--tinte);
+  border-color: var(--rot-tief);
+}
+/* E-28: playable cards can be pulled upwards; the page must not scroll meanwhile. */
+.sf-card.wischbar {
+  touch-action: none;
+}
+.sf-card.zieht {
+  transition: none;
+  z-index: 2;
+  box-shadow: 0 10px 0 var(--tinte);
 }
 .sf-card.markiert {
   transform: translateY(calc(-22px * var(--k)));
