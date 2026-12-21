@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from collections import Counter
-
 from engine.cards import Suit, full_deck
 from engine.game import current_actions
 from engine.rules import RuleId
@@ -27,12 +25,13 @@ def _check(condition: bool, message: str) -> None:
         raise InvariantError(message)
 
 
-_DECK = Counter(full_deck())
+DECK_SIZE = len(full_deck())
 
 
 def check_state(state: GameState) -> None:
     """Raise ``InvariantError`` if ``state`` is inconsistent."""
-    _check(Counter(state.all_cards()) == _DECK, "all 32 cards exactly once")
+    indices = {card.index for card in state.all_cards()}
+    _check(len(state.all_cards()) == DECK_SIZE == len(indices), "all 32 cards exactly once")
     first = state.first_player
     phase = state.phase
 

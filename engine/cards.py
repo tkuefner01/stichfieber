@@ -6,7 +6,7 @@ ranks 7, 8, 9, B, D, K, 10, A.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from enum import Enum, IntEnum
 
 
@@ -58,10 +58,21 @@ _RANK_BY_CODE: dict[str, Rank] = {code: rank for rank, code in _RANK_CODES.items
 _SUIT_BY_CODE: dict[str, Suit] = {suit.value: suit for suit in Suit}
 
 
-@dataclass(frozen=True, slots=True, order=False)
+@dataclass(frozen=True, slots=True, eq=False)
 class Card:
     suit: Suit
     rank: Rank
+    # 0..31, precomputed: hashing enums is slow and cards are hashed constantly.
+    index: int = field(init=False, repr=False)
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "index", _SUIT_ORDER[self.suit] * 8 + int(self.rank))
+
+    def __eq__(self, other: object) -> bool:
+        return isinstance(other, Card) and other.index == self.index
+
+    def __hash__(self) -> int:
+        return self.index
 
     @property
     def code(self) -> str:
