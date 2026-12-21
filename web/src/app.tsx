@@ -1,7 +1,9 @@
-import { useEffect, useState } from "preact/hooks";
+import { useEffect, useRef, useState } from "preact/hooks";
 import { Toasts } from "./components/Toast";
 import { Gallery } from "./gallery";
 import { playSound } from "./lib/sound";
+import type { Phase } from "./net/protocol";
+import { motionEnabled } from "./settings/settings";
 import { GearButton, SettingsSheet } from "./settings/SettingsSheet";
 import { End } from "./screens/End";
 import { GameScreen } from "./screens/Game";
@@ -31,6 +33,7 @@ export function App() {
   const game = useGame();
   const [urlRoom] = useState(roomFromUrl);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const holding = useTrickEndPause(game.view?.phase ?? null, game.view?.version ?? 0);
 
   // Coming back with a known seat (reload, link opened again): reconnect right away.
   useEffect(() => {
@@ -59,6 +62,8 @@ export function App() {
     );
   } else if (game.view.phase === "lobby") {
     screen = <Lobby view={game.view} game={game} />;
+  } else if (holding) {
+    screen = <GameScreen view={game.view} game={game} />;
   } else if (game.view.phase === "wertung") {
     screen = <Scoring view={game.view} game={game} />;
   } else if (game.view.phase === "ende") {
@@ -80,4 +85,29 @@ export function App() {
       <Toasts items={game.toasts} />
     </>
   );
+}
+
+export const TRICK_END_PAUSE_MS = { motion: 1500, still: 1000 };
+
+/**
+ * After the last trick of a round the game screen stays for a moment, so the last card
+ * (and with motion, the trick gliding to its winner) can be seen before the scores.
+ */
+function useTrickEndPause(phase: Phase | null, version: number): boolean {
+  const before = useRef<Phase | null>(phase);
+  const until = useRef(0);
+  const [, rerender] = useState(0);
+  if (before.current !== phase) {
+    if (before.current === "stiche" && (phase === "wertung" || phase === "ende")) {
+      until.current = Date.now() + (motionEnabled() ? TRICK_END_PAUSE_MS.motion : TRICK_END_PAUSE_MS.still);
+    }
+    before.current = phase;
+  }
+  const left = until.current - Date.now();
+  useEffect(() => {
+    if (left <= 0) return;
+    const id = window.setTimeout(() => rerender((n) => n + 1), left);
+    return () => window.clearTimeout(id);
+  }, [version, left > 0]);
+  return left > 0;
 }

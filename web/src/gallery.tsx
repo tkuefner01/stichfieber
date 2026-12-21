@@ -11,6 +11,9 @@ import { Thermometer } from "./components/Thermometer";
 import { Toasts } from "./components/Toast";
 import { TrumpIndicator } from "./components/TrumpIndicator";
 import type { PlayerInfo, View } from "./net/protocol";
+import { updateSettings, useSettings } from "./settings/settings";
+import { THEMES, type ThemeId } from "./settings/themes";
+import { t } from "./texts/de";
 
 const players: PlayerInfo[] = [
   { id: "a", spitzname: "Anna", verbunden: true, sitz: 0, punkte: 13, aktiv: true, stiche: 1, erster: true },
@@ -67,11 +70,28 @@ function FlipPreview() {
   );
 }
 
+/** All themes (E-30): switch here and look at every building block below. */
+function ThemeSwitch() {
+  const settings = useSettings();
+  return (
+    <Section title={t.settings.theme}>
+      <div class="wahl" role="radiogroup">
+        {(Object.keys(THEMES) as ThemeId[]).map((id) => (
+          <button key={id} type="button" role="radio" aria-checked={settings.theme === id} class={settings.theme === id ? "an" : ""} onClick={() => updateSettings({ theme: id })}>
+            {t.settings.themes[id]}
+          </button>
+        ))}
+      </div>
+    </Section>
+  );
+}
+
 export function Gallery() {
   const hand = ["X-9", "P-A", "H-7", "H-D", "K-10"];
   return (
     <main>
       <h1>Galerie</h1>
+      <ThemeSwitch />
       <Section title="Spielkarten">
         <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
           <Card code="H-A" />

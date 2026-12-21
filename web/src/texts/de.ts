@@ -89,6 +89,7 @@ export const t = {
     hideBoard: "Spielfeld ausblenden",
     trick: "Stich",
     lastTrick: (name: string) => `Letzter Stich an ${name}`,
+    lastTrickMine: "Letzter Stich an dich",
     stock: (n: number) => `Stock: ${n}`,
     you: "Du",
     sitsOut: "Du setzt diese Runde aus.",

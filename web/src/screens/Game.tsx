@@ -7,6 +7,7 @@ import { Hand } from "../components/Hand";
 import { Thermometer } from "../components/Thermometer";
 import { TrumpIndicator } from "../components/TrumpIndicator";
 import { sortHand } from "../lib/cards";
+import { rememberBox } from "../lib/motion";
 import { playSound } from "../lib/sound";
 import type { CardCode, SuitCode, View } from "../net/protocol";
 import type { Game } from "../state/useGame";
@@ -94,6 +95,9 @@ export function GameScreen({ view, game }: { view: View; game: Game }) {
 
   function play(code: CardCode) {
     if (!playable.has(code)) return;
+    // Where the card lay, so the board can let it fly from there into the trick.
+    const el = document.querySelector(`[data-testid=hand] [data-karte="${code}"]`);
+    if (el) rememberBox(code, el);
     game.act("karte", { karte: code });
     setSelected([]);
   }
@@ -142,7 +146,7 @@ export function GameScreen({ view, game }: { view: View; game: Game }) {
         {!boardShown && <Thermometer points={myPlayer?.punkte ?? 20} compact />}
         <div class={myTurn ? "status dran" : "status"} data-testid="status" aria-live="polite">
           <span>{statusText(view, meSeat)}</span>
-          {deadline !== null && <Countdown key={deadline} deadline={deadline} />}
+          {deadline !== null && view.phase !== "wertung" && <Countdown key={deadline} deadline={deadline} />}
         </div>
       </section>
 

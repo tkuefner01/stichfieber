@@ -670,6 +670,7 @@ html[data-motion="aus"] *::after {
 }
 .wahl {
   display: flex;
+  background: var(--surface);
   border: 2px solid var(--line);
   border-radius: var(--radius-pill);
   overflow: hidden;
@@ -750,6 +751,15 @@ html[data-motion="aus"] *::after {
     transform: translateY(40px);
     opacity: 0.6;
   }
+}
+
+/* ---------- Flüge: Karte ins Spiel, Stich zum Gewinner ---------- */
+.flug-ebene {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  overflow: hidden;
 }
 
 /* ---------- Karte umdrehen (Trumpfbestimmer, Tauschen) ----------

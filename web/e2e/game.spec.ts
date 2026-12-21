@@ -52,11 +52,14 @@ async function step(player: Player): Promise<boolean> {
   const myTurn = (await main.getAttribute("data-am-zug")) === "ja";
   const version = await main.getAttribute("data-version");
 
+  // After the last trick the game screen stays for a moment before scores or winners.
   if (phase === "ende") {
+    await expect(page.getByTestId("sieger")).toBeVisible();
     await shot(player, "7-ende");
     return false;
   }
   if (phase === "wertung") {
+    if (!(await page.getByTestId("wertung").isVisible())) return true;
     await shot(player, "6-wertung");
     if (player.host) await page.getByTestId("weiter").click({ timeout: 2000 }).catch(() => {});
     return true;
