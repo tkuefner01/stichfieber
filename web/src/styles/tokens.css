@@ -1,0 +1,60 @@
+/* Design System „Stichfieber“ – tokens.json, Version 1 (E-26: Schriften lokal). */
+
+@font-face {
+  font-family: "Baloo 2";
+  font-weight: 700;
+  font-display: swap;
+  src: url("/spiel/fonts/baloo-2-latin-700-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Baloo 2";
+  font-weight: 800;
+  font-display: swap;
+  src: url("/spiel/fonts/baloo-2-latin-800-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Nunito";
+  font-weight: 400;
+  font-display: swap;
+  src: url("/spiel/fonts/nunito-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Nunito";
+  font-weight: 700;
+  font-display: swap;
+  src: url("/spiel/fonts/nunito-latin-700-normal.woff2") format("woff2");
+}
+
+:root {
+  /* Farben: Fieberskala von heiß nach kühl */
+  --fieber-rot: #e43738;
+  --fieber-orange: #f26436;
+  --fieber-gelb: #f9ad3d;
+  --kuehl-blau: #4a98b7;
+  --creme: #fbf5e4;
+  --karte: #ffffff;
+  --tinte: #1a364e;
+  --tinte-muted: #4d6274;
+  --rot-tief: #c42a2c;
+  --on-rot-tief: #ffffff;
+  --farbe-herz: #e43738;
+  --farbe-karo: #d9531e;
+  --farbe-kreuz: #a86b0f;
+  --farbe-pik: #2b7593;
+
+  /* Schrift */
+  --font-display: "Baloo 2", "Nunito", system-ui, sans-serif;
+  --font-text: "Nunito", system-ui, sans-serif;
+
+  /* Abstände, Radien, Kontur */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-10: 40px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 24px;
+  --radius-pill: 999px;
+  --kontur: 3px;
+}

@@ -1,0 +1,17 @@
+import preact from "@preact/preset-vite";
+import { defineConfig } from "vitest/config";
+
+// E-27: the game lives under /spiel/. In development Vite proxies the API to uvicorn.
+export default defineConfig({
+  base: "/spiel/",
+  plugins: [preact()],
+  server: {
+    host: true,
+    proxy: {
+      "/api": "http://localhost:8000",
+      "/ws": { target: "ws://localhost:8000", ws: true },
+    },
+  },
+  build: { outDir: "dist", emptyOutDir: true },
+  test: { include: ["tests/unit/**/*.test.ts"], environment: "node" },
+});
