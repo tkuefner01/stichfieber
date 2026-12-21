@@ -1,0 +1,208 @@
+// WebSocket connection: hallo, reconnect with backoff, ping, actions with id and version.
+
+import {
+  FATAL_ERRORS,
+  type ActionKind,
+  type ErrorMessage,
+  type GameEvent,
+  type ServerMessage,
+  type View,
+  type Welcome,
+} from "./protocol";
+import type { Session, SessionStore } from "./session";
+
+export type Status = "verbinde" | "verbunden" | "getrennt" | "beendet";
+
+export interface SocketLike {
+  readyState: number;
+  send(data: string): void;
+  close(): void;
+  onopen: ((ev: unknown) => void) | null;
+  onmessage: ((ev: { data: unknown }) => void) | null;
+  onclose: ((ev: unknown) => void) | null;
+  onerror: ((ev: unknown) => void) | null;
+}
+
+export interface Handlers {
+  onView(view: View): void;
+  onWelcome(welcome: Welcome): void;
+  onEvent(event: GameEvent): void;
+  onError(error: ErrorMessage): void;
+  onStatus(status: Status): void;
+}
+
+export interface Deps {
+  createSocket(url: string): SocketLike;
+  setTimer(fn: () => void, ms: number): unknown;
+  clearTimer(handle: unknown): void;
+  newId(): string;
+}
+
+export const PING_MS = 20_000;
+export const BACKOFF_MS = [500, 1000, 2000, 4000, 8000];
+const OPEN = 1;
+
+export interface JoinRequest {
+  room: string;
+  role: "spieler" | "tisch";
+  nickname?: string; // only for the very first join
+}
+
+export class GameConnection {
+  private socket: SocketLike | null = null;
+  private attempt = 0;
+  private pingTimer: unknown = null;
+  private reconnectTimer: unknown = null;
+  private stopped = false;
+  private version = -1;
+  status: Status = "verbinde";
+
+  constructor(
+    private readonly url: string,
+    private readonly join: JoinRequest,
+    private readonly sessions: SessionStore,
+    private readonly handlers: Handlers,
+    private readonly deps: Deps,
+  ) {}
+
+  get session(): Session | null {
+    return this.sessions.load(this.join.room);
+  }
+
+  connect(): void {
+    this.stopped = false;
+    this.setStatus("verbinde");
+    const socket = this.deps.createSocket(this.url);
+    this.socket = socket;
+    socket.onopen = () => {
+      this.attempt = 0;
+      this.send(this.hello());
+      this.schedulePing();
+    };
+    socket.onmessage = (ev) => this.receive(String(ev.data));
+    socket.onclose = () => this.closed(socket);
+    socket.onerror = () => socket.close();
+  }
+
+  /** Send an action; returns its id, or null when not connected. */
+  act(art: ActionKind, daten: Record<string, unknown> = {}): string | null {
+    if (!this.socket || this.socket.readyState !== OPEN || this.version < 0) return null;
+    const id = this.deps.newId();
+    this.send({ typ: "aktion", id, art, daten, version: this.version });
+    return id;
+  }
+
+  close(): void {
+    this.stopped = true;
+    this.clearTimers();
+    this.socket?.close();
+    this.setStatus("beendet");
+  }
+
+  private hello(): Record<string, unknown> {
+    const session = this.session;
+    const message: Record<string, unknown> = {
+      typ: "hallo",
+      raum: this.join.room,
+      rolle: this.join.role,
+    };
+    if (session?.hostToken) message.gastgeber_token = session.hostToken;
+    if (this.join.role === "spieler") {
+      // After the first join the seat token is known: never join twice by nickname.
+      if (session?.token) message.token = session.token;
+      else message.spitzname = this.join.nickname;
+    }
+    return message;
+  }
+
+  private receive(raw: string): void {
+    let message: ServerMessage;
+    try {
+      message = JSON.parse(raw) as ServerMessage;
+    } catch {
+      return;
+    }
+    switch (message.typ) {
+      case "sicht":
+        this.version = message.version;
+        this.setStatus("verbunden");
+        this.handlers.onView(message);
+        break;
+      case "willkommen":
+        this.remember(message);
+        this.handlers.onWelcome(message);
+        break;
+      case "ereignis":
+        this.handlers.onEvent(message);
+        break;
+      case "fehler":
+        if (FATAL_ERRORS.has(message.code)) {
+          if (message.code === "token_ungueltig" || message.code === "entfernt") {
+            this.sessions.forget(this.join.room);
+          }
+          this.stopped = true;
+          this.setStatus("beendet");
+        }
+        this.handlers.onError(message);
+        break;
+      case "pong":
+        break;
+    }
+  }
+
+  private remember(welcome: Welcome): void {
+    const current = this.session;
+    this.sessions.save({
+      room: welcome.raum,
+      token: welcome.token ?? current?.token ?? null,
+      hostToken: current?.hostToken ?? null,
+      nickname: current?.nickname ?? this.join.nickname ?? null,
+    });
+  }
+
+  private closed(socket: SocketLike): void {
+    if (socket !== this.socket) return;
+    this.clearTimers();
+    this.socket = null;
+    if (this.stopped) return;
+    this.setStatus("getrennt");
+    const delay = BACKOFF_MS[Math.min(this.attempt, BACKOFF_MS.length - 1)] ?? 8000;
+    this.attempt += 1;
+    this.reconnectTimer = this.deps.setTimer(() => this.connect(), delay);
+  }
+
+  private schedulePing(): void {
+    this.pingTimer = this.deps.setTimer(() => {
+      this.send({ typ: "ping" });
+      this.schedulePing();
+    }, PING_MS);
+  }
+
+  private clearTimers(): void {
+    if (this.pingTimer !== null) this.deps.clearTimer(this.pingTimer);
+    if (this.reconnectTimer !== null) this.deps.clearTimer(this.reconnectTimer);
+    this.pingTimer = this.reconnectTimer = null;
+  }
+
+  private send(message: Record<string, unknown>): void {
+    if (this.socket && this.socket.readyState === OPEN) this.socket.send(JSON.stringify(message));
+  }
+
+  private setStatus(status: Status): void {
+    if (this.status === status) return;
+    this.status = status;
+    this.handlers.onStatus(status);
+  }
+}
+
+export function browserDeps(): Deps {
+  return {
+    createSocket: (url) => new WebSocket(url) as unknown as SocketLike,
+    setTimer: (fn, ms) => window.setTimeout(fn, ms),
+    clearTimer: (handle) => window.clearTimeout(handle as number),
+    newId: () =>
+      typeof crypto.randomUUID === "function"
+        ? crypto.randomUUID()
+        : `${Date.now()}-${Math.random().toString(36).slice(2)}`,
+  };
+}
