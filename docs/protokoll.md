@@ -11,6 +11,7 @@ Alle Nachrichten sind JSON-Objekte mit dem Feld `typ`, übertragen über eine We
 | `POST` | `/api/raeume` | Raum anlegen. Body `{"rolle": "tisch"}` oder `{"rolle": "spieler", "spitzname": "Anna"}`. Antwort `{"raum": "KTZW", "gastgeber_token": "…", "token": "…" \| null, "spieler_id": "…" \| null}` |
 | `GET` | `/api/raeume/{code}` | Raum prüfen: `{"raum", "phase", "spieler": Anzahl, "beitritt_moeglich": bool}`, 404 wenn unbekannt |
 | `GET` | `/healthz` | `{"status": "ok", "raeume": Anzahl}` |
+| `GET` | `/spiel/` | Web-App (gebaut aus `web/`); Beitrittslink `/spiel/?raum=CODE`; `/` leitet vorerst dorthin um (E-27) |
 
 Raumcodes bestehen aus 4 Zeichen aus `ABCDEFGHJKLMNPQRSTUVWXYZ23456789` (ohne O, 0, I, 1). Tokens sind lang und zufällig; der Server speichert nur ihren SHA-256-Hash.
 
@@ -60,6 +61,8 @@ Jede Aktion wird höchstens einmal ausgeführt: Kommt dieselbe `id` erneut an, a
 | `stich`, `letzter_stich` | `[{"sitz", "karte"}]`; `letzter_stich` zusätzlich mit `gewinner` |
 | `stock`, `ablage` | nur die Anzahl |
 | `wertung`, `sieger` | Ergebnis der letzten Runde je Sitz (`aktiv`, `stiche`, `punkte`), Sieger-Sitze (R-14) |
+| `tisch_verbunden` | ob ein Tisch-Gerät (Tablet) verbunden ist; ohne Tablet ist die Spielfeld-Leiste standardmäßig an |
+| `punkte_regel` | Wertung der laufenden Runde, sobald Trumpf feststeht: `{"stich": -1 \| -2, "ohne_stich": 3 \| 5 \| 6 \| 10}`, sonst null |
 | `ich` | nur für Spieler: `spieler_id`, `sitz`, `hand` (Codes), `erlaubt` |
 
 | `gastgeber_aktionen` | nur für den Gastgeber (Handy oder Tablet): `start`, `weiter`, `neues_spiel` (bool) |

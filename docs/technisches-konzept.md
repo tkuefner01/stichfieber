@@ -221,4 +221,4 @@ stichfieber/
 ## 14. Offene Entscheidungen
 
 - **Domain:** z. B. stichfieber.de (siehe Markenrecherche im Vermarktungskonzept).
-- **Frontend-Bibliothek:** Preact ist ein Vorschlag; Vanilla TypeScript oder Svelte sind ebenso möglich.
+- ~~**Frontend-Bibliothek:**~~ entschieden: Preact mit Vite und TypeScript (E-24).
