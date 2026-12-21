@@ -39,6 +39,7 @@ class Room:
     )
     updated_at: float = 0.0
     closed: bool = False
+    table_connected: bool = False  # runtime only: a table device (tablet) is connected
 
     @property
     def phase(self) -> str:

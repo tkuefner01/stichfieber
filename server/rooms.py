@@ -146,9 +146,11 @@ class RoomManager:
             await self._send(client, self.view_for(room, client))
 
     def _refresh_connected(self, room: Room) -> None:
-        online = {c.member_id for c in self.clients.get(room.code, []) if c.member_id}
+        clients = self.clients.get(room.code, [])
+        online = {c.member_id for c in clients if c.member_id}
         for member in room.members:
             member.connected = member.id in online
+        room.table_connected = any(c.role == "tisch" for c in clients)
 
     # ----------------------------------------------------------------- rooms
 

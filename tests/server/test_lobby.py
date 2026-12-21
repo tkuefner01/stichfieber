@@ -144,3 +144,17 @@ def test_join_after_start_is_rejected(client: TestClient) -> None:
     finally:
         for ctx in contexts:
             ctx.__exit__(None, None, None)
+
+
+def test_table_connected_flag(client: TestClient) -> None:
+    room = create_room(client)
+    with client.websocket_connect("/ws") as ws_a:
+        anna = Device(ws_a)
+        assert (
+            anna.hello(room["raum"], rolle="spieler", token=room["token"])["tisch_verbunden"]
+            is False
+        )
+        with client.websocket_connect("/ws") as ws_t:
+            Device(ws_t).hello(room["raum"], rolle="tisch")
+            assert anna.until_view()["tisch_verbunden"] is True
+        assert anna.until_view()["tisch_verbunden"] is False

@@ -102,3 +102,24 @@ def test_remaining_time_in_view() -> None:
     room.deadline = 100.0
     assert table_view(room, 70.4)["frist"] == 30
     assert table_view(room, 130.0)["frist"] == 0
+
+
+def test_score_rule_follows_trump_and_player_count() -> None:
+    from engine.cards import Suit as S
+
+    for n, trump, expected in [
+        (4, S.PIK, {"stich": -1, "ohne_stich": 5}),
+        (4, S.HERZ, {"stich": -2, "ohne_stich": 10}),
+        (5, S.KARO, {"stich": -1, "ohne_stich": 3}),
+        (5, S.HERZ, {"stich": -2, "ohne_stich": 6}),
+    ]:
+        room = make_room(n)
+        state, _ = new_game(n, random.Random(1))
+        assert table_view_of(room, state)["punkte_regel"] is None
+        state, _ = apply(state, DeclareTrump(state.first_player, trump), random.Random(0))
+        assert table_view_of(room, state)["punkte_regel"] == expected
+
+
+def table_view_of(room: Room, state: object) -> dict[str, object]:
+    room.game = state  # type: ignore[assignment]
+    return table_view(room, 0.0)

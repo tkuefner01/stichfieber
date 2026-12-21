@@ -11,10 +11,12 @@ import logging
 import random
 import time
 from collections.abc import AsyncIterator, Callable
+from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, RedirectResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import ValidationError
 
 from server.config import Settings, load_settings
@@ -33,6 +35,8 @@ from server.store import MemoryStore, RoomStore
 from server.texts import text
 
 log = logging.getLogger("stichfieber.app")
+
+WEB_DIST = Path(__file__).resolve().parent.parent / "web" / "dist"
 
 
 class WebSocketConnection:
@@ -70,6 +74,7 @@ def create_app(
     rng: random.Random | None = None,
     background: bool = True,
     settings: Settings | None = None,
+    web_dist: Path | None = WEB_DIST,
 ) -> FastAPI:
     settings = settings or load_settings()
     manager = RoomManager(store or default_store(settings), clock, rng)
@@ -161,5 +166,12 @@ def create_app(
         finally:
             if client is not None:
                 await manager.disconnect(client)
+
+    @app.get("/", include_in_schema=False)
+    async def root() -> RedirectResponse:
+        return RedirectResponse("/spiel/")  # E-27: landing page comes later
+
+    if web_dist is not None and web_dist.is_dir():
+        app.mount("/spiel", StaticFiles(directory=web_dist, html=True), name="spiel")
 
     return app

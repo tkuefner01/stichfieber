@@ -10,6 +10,7 @@ from typing import Any
 
 from engine.actions import PlayCard
 from engine.game import legal_actions, max_exchange, sit_out_blocker
+from engine.scoring import POINTS_PER_TRICK, multiplier, penalty_no_trick
 from engine.state import MAX_PLAYERS, MIN_PLAYERS, GameState, Phase
 from server.model import Room
 
@@ -74,6 +75,8 @@ def public_view(room: Room, now: float) -> View:
         "ablage": None,
         "wertung": None,
         "sieger": [],
+        "tisch_verbunden": room.table_connected,
+        "punkte_regel": None,
     }
     if room.deadline is not None:
         view["frist"] = max(0, round(room.deadline - now))
@@ -92,8 +95,20 @@ def public_view(room: Room, now: float) -> View:
             ablage=len(game.discard),
             wertung=_result(game),
             sieger=list(game.winners),
+            punkte_regel=_score_rule(game),
         )
     return view
+
+
+def _score_rule(game: GameState) -> dict[str, int] | None:
+    """Scoring of the running round (R-12, E-18) for the trump indicator."""
+    if game.trump is None:
+        return None
+    factor = multiplier(game.trump)
+    return {
+        "stich": -POINTS_PER_TRICK * factor,
+        "ohne_stich": penalty_no_trick(game.num_players) * factor,
+    }
 
 
 def _allowed(game: GameState, seat: int) -> dict[str, Any]:
