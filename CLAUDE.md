@@ -54,11 +54,18 @@ docs/     Regeln, Konzept, Entscheidungen
 
 ```bash
 uv sync                                   # Abhängigkeiten installieren (inkl. Python 3.12)
-uv run pytest                             # alle schnellen Tests (Regeln, Hypothesis, kleine Simulation)
+uv run pytest                             # alle schnellen Tests (Engine, Server, Hypothesis, kleine Simulation)
 uv run pytest -m slow                     # 10.000 Zufallspartien je Spielerzahl (mehrere Minuten)
 uv run ruff check . && uv run ruff format --check .   # Lint und Format
-uv run mypy                               # Typprüfung der Engine (strict)
+uv run mypy                               # Typprüfung von engine/ und server/ (strict)
 uv run python scripts/simulate.py --games 10000       # Simulation mit Balancing-Statistik
+
+scripts/firestore-emulator.sh             # Firestore-Emulator auf localhost:8080 (braucht Java + gcloud aus Homebrew)
+FIRESTORE_EMULATOR_HOST=localhost:8080 uv run pytest  # inkl. Firestore-Tests (sonst übersprungen)
+FIRESTORE_EMULATOR_HOST=localhost:8080 uv run uvicorn server.app:create_app --factory --reload
+uv run python scripts/acceptance.py       # Abnahme Schritt 3: echter Server, Absturz, Neustart
 ```
+
+Protokoll: `docs/protokoll.md`. Servertests nutzen eine feste Uhr (`FakeClock`) und rufen `RoomManager.tick` direkt auf; Hintergrundschleifen sind in Tests aus (`background=False`).
 
 Regeltests tragen `@pytest.mark.rule("R-xx")`; `tests/engine/test_rule_coverage.py` prüft, dass jede Regel R-01 bis R-15 mindestens einen Test hat.
