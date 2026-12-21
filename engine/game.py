@@ -14,24 +14,35 @@ from itertools import combinations
 from engine.actions import Action, Continue, Decide, DeclareTrump, Exchange, PlayCard
 from engine.cards import Card, Suit, full_deck
 from engine.events import (
+    CardPlayed,
+    Decided,
     Event,
     Exchanged,
+    GameWon,
     RoundDealt,
+    RoundScored,
     StockReshuffled,
+    TrickWon,
     TrumpDeclared,
 )
 from engine.rules import RuleId, RuleViolation
+from engine.scoring import round_deltas, winners
 from engine.state import (
     HAND_SIZE,
     MAX_EXCHANGE,
     MAX_PLAYERS,
+    MAX_SIT_OUT_STREAK,
     MIN_PLAYERS,
+    MIN_POINTS_TO_SIT_OUT,
     START_POINTS,
+    TRICKS_PER_ROUND,
     GameState,
     Phase,
     PlayerState,
+    RoundResult,
     Variant,
 )
+from engine.trick import check_play, legal_cards, trick_winner
 
 # --------------------------------------------------------------------------- setup
 
@@ -108,6 +119,31 @@ def max_exchange(state: GameState) -> int:
     return min(MAX_EXCHANGE, len(state.stock))  # R-06
 
 
+def sit_out_blocker(state: GameState, seat: int) -> RuleId | None:
+    """The rule that forbids ``seat`` to sit out this round, or ``None`` if allowed."""
+    player = state.players[seat]
+    if seat == state.first_player:
+        return RuleId.R08
+    if state.trump is Suit.KREUZ:
+        return RuleId.R09
+    if player.sit_out_streak >= MAX_SIT_OUT_STREAK:
+        return RuleId.R10
+    if player.points < MIN_POINTS_TO_SIT_OUT:
+        return RuleId.R11
+    return None
+
+
+def led_suit(state: GameState) -> Suit | None:
+    return state.trick[0][1].suit if state.trick else None
+
+
+def _next_active(state: GameState, seat: int) -> int:
+    for candidate in state.seats_from(state.next_seat(seat)):
+        if state.players[candidate].active:
+            return candidate
+    raise AssertionError("no active player")
+
+
 # --------------------------------------------------------------------------- apply
 
 
@@ -118,8 +154,12 @@ def apply(state: GameState, action: Action, rng: random.Random) -> tuple[GameSta
             return _declare_trump(state, action)
         case Exchange():
             return _exchange(state, action, rng)
-        case Decide() | PlayCard() | Continue():
-            raise RuleViolation(None, "falsche_phase")
+        case Decide():
+            return _decide(state, action)
+        case PlayCard():
+            return _play_card(state, action)
+        case Continue():
+            return _continue(state, rng)
 
 
 def _declare_trump(state: GameState, action: DeclareTrump) -> tuple[GameState, list[Event]]:
@@ -177,10 +217,119 @@ def _exchange(
 
 
 def _start_decisions(state: GameState) -> tuple[GameState, list[Event]]:
-    """Enter ENTSCHEIDEN; the first player always plays (R-08)."""
+    """Enter ENTSCHEIDEN; the first player always plays (R-08).
+
+    With Kreuz as trump everybody plays and ENTSCHEIDEN is skipped (R-09).
+    """
     first = state.first_player
+    if state.trump is Suit.KREUZ:
+        players = tuple(replace(p, active=True) for p in state.players)
+        return replace(state, players=players, phase=Phase.STICHE, to_act=first), []
     state = _with_player(state, replace(state.players[first], active=True))
     return replace(state, phase=Phase.ENTSCHEIDEN, to_act=state.next_seat(first)), []
+
+
+def _decide(state: GameState, action: Decide) -> tuple[GameState, list[Event]]:
+    player = _require(state, Phase.ENTSCHEIDEN, action.seat)
+    if action.plays:
+        new_state = _with_player(state, replace(player, active=True))
+    else:
+        blocker = sit_out_blocker(state, action.seat)
+        if blocker is not None:
+            raise RuleViolation(blocker, "aussetzen_verboten")
+        # Whoever sits out lays the cards face down.
+        new_state = replace(
+            _with_player(state, replace(player, active=False, hand=())),
+            discard=state.discard + player.hand,
+        )
+    events: list[Event] = [Decided(action.seat, action.plays)]
+    next_seat = state.next_seat(action.seat)
+    if next_seat != state.first_player:
+        return replace(new_state, to_act=next_seat), events
+    first = state.first_player
+    if not any(p.active for p in new_state.players if p.seat != first):
+        # R-13: all others sit out, the first player gets all five tricks without playing.
+        first_player = new_state.players[first]
+        new_state = replace(
+            _with_player(
+                new_state,
+                replace(first_player, tricks=TRICKS_PER_ROUND, hand=()),
+            ),
+            discard=new_state.discard + first_player.hand,
+        )
+        scored, more = _score_round(new_state, all_others_out=True)
+        return scored, events + more
+    return replace(new_state, phase=Phase.STICHE, to_act=first), events
+
+
+def _play_card(state: GameState, action: PlayCard) -> tuple[GameState, list[Event]]:
+    player = _require(state, Phase.STICHE, action.seat)
+    check_play(player.hand, led_suit(state), action.card)
+    hand = tuple(card for card in player.hand if card != action.card)
+    new_state = replace(
+        _with_player(state, replace(player, hand=hand)),
+        trick=(*state.trick, (action.seat, action.card)),
+    )
+    events: list[Event] = [CardPlayed(action.seat, action.card)]
+    active_count = sum(1 for p in state.players if p.active)
+    if len(new_state.trick) < active_count:
+        return replace(new_state, to_act=_next_active(new_state, action.seat)), events
+
+    assert new_state.trump is not None
+    winner = trick_winner(new_state.trick, new_state.trump)
+    trick_cards = tuple(card for _, card in new_state.trick)
+    winner_state = new_state.players[winner]
+    new_state = replace(
+        _with_player(new_state, replace(winner_state, tricks=winner_state.tricks + 1)),
+        trick=(),
+        tricks_played=new_state.tricks_played + 1,
+        won_cards=new_state.won_cards + trick_cards,
+        to_act=winner,
+    )
+    events.append(TrickWon(winner, trick_cards))
+    if new_state.tricks_played == TRICKS_PER_ROUND:
+        scored, more = _score_round(new_state, all_others_out=False)
+        return scored, events + more
+    return new_state, events
+
+
+def _score_round(state: GameState, all_others_out: bool) -> tuple[GameState, list[Event]]:
+    """WERTUNG: apply R-12, update sit-out streaks (E-13), check for a winner (R-14)."""
+    assert state.trump is not None
+    active = tuple(bool(p.active) for p in state.players)
+    tricks = tuple(p.tricks for p in state.players)
+    deltas = round_deltas(state.trump, active, tricks)
+    players = tuple(
+        replace(
+            p,
+            points=p.points + delta,
+            sit_out_streak=0 if is_active else p.sit_out_streak + 1,
+        )
+        for p, delta, is_active in zip(state.players, deltas, active, strict=True)
+    )
+    result = RoundResult(state.trump, active, tricks, deltas, all_others_out)
+    won = winners([p.points for p in players])
+    new_state = replace(
+        state,
+        players=players,
+        phase=Phase.WERTUNG,
+        to_act=None,
+        last_result=result,
+        winners=won,
+    )
+    events: list[Event] = [RoundScored(result)]
+    if won:
+        events.append(GameWon(won))
+    return new_state, events
+
+
+def _continue(state: GameState, rng: random.Random) -> tuple[GameState, list[Event]]:
+    """Leave WERTUNG (E-16): end the game or deal the next round with the next dealer."""
+    if state.phase is not Phase.WERTUNG:
+        raise RuleViolation(None, "falsche_phase", "wertung erwartet")
+    if state.winners:
+        return replace(state, phase=Phase.ENDE), []
+    return _deal(state, state.next_seat(state.dealer), rng)
 
 
 # --------------------------------------------------------------------------- queries
@@ -200,5 +349,21 @@ def legal_actions(state: GameState, seat: int) -> list[Action]:
                 for k in range(max_exchange(state) + 1)
                 for combo in combinations(player.hand, k)
             ]
+        case Phase.ENTSCHEIDEN:
+            actions: list[Action] = [Decide(seat, True)]
+            if sit_out_blocker(state, seat) is None:
+                actions.append(Decide(seat, False))
+            return actions
+        case Phase.STICHE:
+            return [PlayCard(seat, card) for card in legal_cards(player.hand, led_suit(state))]
         case _:
             return []
+
+
+def current_actions(state: GameState) -> list[Action]:
+    """Actions available right now: the player's to act, or ``Continue`` in WERTUNG."""
+    if state.phase is Phase.WERTUNG:
+        return [Continue()]
+    if state.to_act is None:
+        return []
+    return legal_actions(state, state.to_act)
