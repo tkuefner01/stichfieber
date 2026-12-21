@@ -19,7 +19,7 @@ export function deadlineOf(view: View, receivedAt: number): number | null {
   return view.frist === null ? null : receivedAt + view.frist * 1000;
 }
 
-function statusText(view: View, meSeat: number | null): string {
+export function statusText(view: View, meSeat: number | null): string {
   if (view.am_zug === null) return "";
   if (view.am_zug === meSeat) return t.game.yourTurn;
   const name = nameOfSeat(view, view.am_zug, meSeat);

@@ -8,6 +8,7 @@ import { GearButton, SettingsSheet } from "./settings/SettingsSheet";
 import { End } from "./screens/End";
 import { GameScreen } from "./screens/Game";
 import { Lobby } from "./screens/Lobby";
+import { TableGame } from "./screens/TableGame";
 import { TableLobby } from "./screens/TableLobby";
 import { Scoring } from "./screens/Scoring";
 import { Start, Wordmark } from "./screens/Start";
@@ -76,13 +77,13 @@ export function App() {
   } else if (game.view.phase === "lobby") {
     screen = game.role === "tisch" ? <TableLobby view={game.view} game={game} /> : <Lobby view={game.view} game={game} />;
   } else if (holding) {
-    screen = <GameScreen view={game.view} game={game} />;
+    screen = game.role === "tisch" ? <TableGame view={game.view} game={game} /> : <GameScreen view={game.view} game={game} />;
   } else if (game.view.phase === "wertung") {
     screen = <Scoring view={game.view} game={game} />;
   } else if (game.view.phase === "ende") {
     screen = <End view={game.view} game={game} />;
   } else {
-    screen = <GameScreen view={game.view} game={game} />;
+    screen = game.role === "tisch" ? <TableGame view={game.view} game={game} /> : <GameScreen view={game.view} game={game} />;
   }
 
   return (

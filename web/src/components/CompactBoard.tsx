@@ -19,11 +19,11 @@ export function nameOfSeat(view: View, seat: number | null | undefined, meSeat: 
   return view.spieler.find((p) => p.sitz === seat)?.spitzname ?? "?";
 }
 
-function lastTrickText(view: View, winner: number, meSeat: number | null): string {
+export function lastTrickText(view: View, winner: number, meSeat: number | null): string {
   return winner === meSeat ? t.game.lastTrickMine : t.game.lastTrick(nameOfSeat(view, winner, meSeat));
 }
 
-function playerNote(p: PlayerInfo, view: View): string {
+export function playerNote(p: PlayerInfo, view: View): string {
   const parts: string[] = [];
   if (p.aktiv === false) parts.push(t.game.out);
   else if (view.phase === "stiche" || view.phase === "wertung") parts.push(t.game.tricks(p.stiche ?? 0));
@@ -169,7 +169,7 @@ function TrickCard({ play, winner, name, flyIn, board }: { play: Play; winner: b
 }
 
 /** One line: "Letzter Stich an Anna: ♦9 ♦A ♠10 ♠A", the winning card highlighted. */
-function LastTrickLine({ plays, winner, view, meSeat }: { plays: Play[]; winner: number; view: View; meSeat: number | null }) {
+export function LastTrickLine({ plays, winner, view, meSeat }: { plays: Play[]; winner: number; view: View; meSeat: number | null }) {
   return (
     <div class="letzter-stich" data-testid="letzter-stich">
       <span class="wer">{lastTrickText(view, winner, meSeat)}:</span>

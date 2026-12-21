@@ -316,7 +316,7 @@ html[data-rolle="tisch"] #app {
   max-width: none;
 }
 html[data-rolle="tisch"] .einstellungen-knopf {
-  right: var(--space-3);
+  right: 12px;
 }
 .tisch-lobby {
   display: grid;
@@ -368,4 +368,195 @@ html[data-rolle="tisch"] .einstellungen-knopf {
 .tisch-lobby .sf-players li {
   font-size: 20px;
   min-height: 56px;
+}
+
+.tisch {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100dvh;
+  padding: 12px var(--space-4);
+  gap: var(--space-2);
+}
+.tisch-kopf {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding-right: 56px; /* room for the gear button */
+}
+.tisch-kopf .links {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+.tisch-kopf h2 {
+  font-size: 30px;
+}
+.tisch-kopf .sf-trumpf {
+  max-width: 420px;
+}
+.nachzuegler {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.nachzuegler .sf-qr {
+  width: 84px;
+  height: 84px;
+  border: 2px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+.nachzuegler .code {
+  font: 800 30px/1 var(--font-display);
+  letter-spacing: 0.1em;
+  color: var(--wordmark-stich);
+}
+.tischflaeche {
+  position: relative;
+  min-height: 0;
+}
+.tischflaeche .oval {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 54%;
+  height: 56%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: var(--surface);
+  border: var(--kontur) solid var(--line);
+  box-shadow: inset 0 0 0 10px var(--surface-2);
+  color: var(--surface-ink);
+}
+.oval .stichkarte {
+  position: absolute;
+  margin: 0;
+  transform: translate(-50%, -50%);
+  z-index: 1;
+}
+.oval .stichkarte.gewinner .sf-card {
+  border-color: var(--rot-tief);
+  box-shadow: 0 0 0 4px var(--fieber-gelb);
+}
+.oval .leer {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  font: 700 22px/1.2 var(--font-display);
+  color: var(--surface-muted);
+  white-space: nowrap;
+}
+.tisch-kopf .mitte {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+  padding-inline: var(--space-4);
+}
+.tisch-kopf .status {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font: 800 26px/1.1 var(--font-display);
+  white-space: nowrap;
+}
+.tisch-kopf .letzter {
+  margin: 0;
+  font: 700 18px/1.2 var(--font-display);
+  color: var(--ink-muted);
+}
+.tisch-kopf .letzter-stich {
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+.tisch-kopf h2 {
+  white-space: nowrap;
+}
+.platz {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: min(23vw, 270px);
+  padding: var(--space-2) 12px;
+  background: var(--surface);
+  color: var(--surface-ink);
+  border: 2px solid var(--line);
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  z-index: 2;
+  transition:
+    box-shadow 0.2s ease,
+    opacity 0.2s ease;
+}
+.platz .name {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  font: 800 24px/1.1 var(--font-display);
+}
+.platz .name b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.platz .offline {
+  font: 700 13px/1 var(--font-text);
+  color: var(--surface-muted);
+}
+.platz small {
+  font-size: 15px;
+  color: var(--surface-muted);
+  min-height: 1.2em;
+}
+.platz.dran {
+  border-color: var(--fieber-orange);
+  box-shadow:
+    0 0 0 4px var(--fieber-orange),
+    0 8px 24px rgb(242 100 54 / 35%);
+}
+.platz.raus {
+  opacity: 0.5;
+}
+
+/* Wertung, Ende und Hinweise in Tischgröße */
+html[data-rolle="tisch"] .screen.wertung,
+html[data-rolle="tisch"] .screen.ende {
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+  font-size: 20px;
+}
+html[data-rolle="tisch"] .sf-tabelle td,
+html[data-rolle="tisch"] .sf-tabelle th {
+  font-size: 22px;
+  padding-block: 12px;
+}
+/* Bottom left is free with 3–5 seats; the header stays readable. */
+.tisch ~ .sf-toasts {
+  top: auto;
+  bottom: var(--space-4);
+  left: var(--space-4);
+  transform: none;
+  width: min(360px, 32vw);
+}
+html[data-rolle="tisch"] .wertung .sf-trumpf {
+  align-self: flex-start;
+}
+.platz .sf-fieber {
+  width: 100%;
+}
+.platz .sf-thermo {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+}
+.platz .sf-fieber .stand {
+  font-size: 22px;
+  min-width: 1.6em;
+}
+html[data-rolle="tisch"] .sf-toast {
+  font-size: 22px;
 }

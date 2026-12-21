@@ -37,7 +37,7 @@ export function Scoring({ view, game }: { view: View; game: Game }) {
                   {row ? signed(row.punkte) : ""}
                 </td>
                 <td class="stand">
-                  <Thermometer points={p.punkte ?? 0} mini />
+                  <Thermometer points={p.punkte ?? 0} mini={game.role !== "tisch"} compact={game.role === "tisch"} />
                 </td>
               </tr>
             );
