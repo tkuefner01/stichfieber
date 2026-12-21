@@ -276,8 +276,9 @@ def _play_card(state: GameState, action: PlayCard) -> tuple[GameState, list[Even
         return replace(new_state, to_act=_next_active(new_state, action.seat)), events
 
     assert new_state.trump is not None
-    winner = trick_winner(new_state.trick, new_state.trump)
-    trick_cards = tuple(card for _, card in new_state.trick)
+    plays = new_state.trick
+    winner = trick_winner(plays, new_state.trump)
+    trick_cards = tuple(card for _, card in plays)
     winner_state = new_state.players[winner]
     new_state = replace(
         _with_player(new_state, replace(winner_state, tricks=winner_state.tricks + 1)),
@@ -286,7 +287,7 @@ def _play_card(state: GameState, action: PlayCard) -> tuple[GameState, list[Even
         won_cards=new_state.won_cards + trick_cards,
         to_act=winner,
     )
-    events.append(TrickWon(winner, trick_cards))
+    events.append(TrickWon(winner, plays))
     if new_state.tricks_played == TRICKS_PER_ROUND:
         scored, more = _score_round(new_state, all_others_out=False)
         return scored, events + more

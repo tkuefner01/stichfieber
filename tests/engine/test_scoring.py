@@ -124,6 +124,8 @@ def test_trick_winner_leads_next_trick() -> None:
         state, events = apply(state, legal_actions(state, state.to_act)[0], R)
     won = [e for e in events if isinstance(e, TrickWon)]
     assert len(won) == 1
+    assert [seat for seat, _ in won[0].plays] == [1, 2, 0]  # dealer 0, first player 1
+    assert len(set(won[0].cards)) == 3
     assert state.to_act == won[0].seat
 
 

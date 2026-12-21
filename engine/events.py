@@ -49,7 +49,11 @@ class CardPlayed:
 @dataclass(frozen=True, slots=True)
 class TrickWon:
     seat: int
-    cards: tuple[Card, ...]
+    plays: tuple[tuple[int, Card], ...]  # (seat, card) in playing order
+
+    @property
+    def cards(self) -> tuple[Card, ...]:
+        return tuple(card for _, card in self.plays)
 
 
 @dataclass(frozen=True, slots=True)

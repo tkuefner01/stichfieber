@@ -62,7 +62,9 @@ Jede Aktion wird höchstens einmal ausgeführt: Kommt dieselbe `id` erneut an, a
 | `wertung`, `sieger` | Ergebnis der letzten Runde je Sitz (`aktiv`, `stiche`, `punkte`), Sieger-Sitze (R-14) |
 | `ich` | nur für Spieler: `spieler_id`, `sitz`, `hand` (Codes), `erlaubt` |
 
-`erlaubt` beschreibt, was der Spieler jetzt tun darf: `trumpf` (bool), `tauschen_max` (Zahl oder null), `entscheiden` (`{"aussetzen": bool, "regel": "R-10" \| null}` oder null), `karten` (erlaubte Codes oder null), `weiter`, `start` (bool).
+| `gastgeber_aktionen` | nur für den Gastgeber (Handy oder Tablet): `start`, `weiter`, `neues_spiel` (bool) |
+
+`erlaubt` beschreibt, welchen Spielzug der Spieler jetzt machen darf: `trumpf` (bool), `tauschen_max` (Zahl oder null), `entscheiden` (`{"aussetzen": bool, "regel": "R-10" \| null}` oder null), `karten` (erlaubte Codes oder null).
 
 Fremde Hände, die verdeckten Karten des Ansagers (auch für ihn selbst bis zur Trumpfansage), Stock und Ablage verlassen den Server nie.
 
