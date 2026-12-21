@@ -1,0 +1,114 @@
+import { useState } from "preact/hooks";
+import { Button } from "../components/Button";
+import { PlayerList } from "../components/PlayerList";
+import type { PlayerInfo, View } from "../net/protocol";
+import type { Game } from "../state/useGame";
+import { t } from "../texts/de";
+
+export function joinLink(room: string): string {
+  return `${location.origin}/spiel/?raum=${room}`;
+}
+
+async function shareOrCopy(room: string, notify: Game["notify"]) {
+  const url = joinLink(room);
+  if (typeof navigator.share === "function") {
+    try {
+      await navigator.share({ title: t.appName, text: t.lobby.shareText(room), url });
+      return;
+    } catch (err) {
+      if ((err as Error).name === "AbortError") return;
+    }
+  }
+  if (await copy(url)) notify(t.lobby.copied);
+}
+
+async function copy(text: string): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    // Without HTTPS (WLAN tests) the clipboard API is missing: classic fallback.
+    const area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.style.position = "fixed";
+    area.style.opacity = "0";
+    document.body.appendChild(area);
+    area.select();
+    const ok = document.execCommand("copy");
+    area.remove();
+    return ok;
+  }
+}
+
+export function Lobby({ view, game }: { view: View; game: Game }) {
+  const meId = view.ich?.spieler_id ?? null;
+  const isHost = view.gastgeber_aktionen !== undefined;
+  const [removing, setRemoving] = useState<PlayerInfo | null>(null);
+  const count = view.spieler.length;
+  const host = view.spieler.find((p) => p.id === view.gastgeber_id)?.spitzname ?? t.lobby.host;
+
+  function move(index: number, delta: -1 | 1) {
+    const order = view.spieler.map((p) => p.id);
+    const target = index + delta;
+    if (target < 0 || target >= order.length) return;
+    [order[index], order[target]] = [order[target]!, order[index]!];
+    game.act("reihenfolge", { spieler: order });
+  }
+
+  return (
+    <main class="screen lobby">
+      <header class="raumkopf">
+        <span class="klein">{t.lobby.title}</span>
+        <div class="raumcode" data-testid="raumcode">
+          {view.raum}
+        </div>
+        <Button onClick={() => void shareOrCopy(view.raum, game.notify)}>
+          {typeof navigator.share === "function" ? t.lobby.share : t.lobby.copy}
+        </Button>
+        <p class="klein link">{joinLink(view.raum)}</p>
+      </header>
+
+      <section class="stack">
+        <h3>{t.lobby.players(count)}</h3>
+        <PlayerList
+          players={view.spieler}
+          hostId={view.gastgeber_id}
+          meId={meId}
+          canEdit={isHost}
+          onMove={move}
+          onRemove={setRemoving}
+        />
+        {isHost && count > 1 && <p class="klein">{t.lobby.order}</p>}
+        {removing && (
+          <div class="nachfrage" role="alertdialog">
+            <p>{t.lobby.removeConfirm(removing.spitzname)}</p>
+            <div class="reihe">
+              <Button onClick={() => setRemoving(null)}>✕</Button>
+              <Button
+                kind="primaer"
+                onClick={() => {
+                  game.act("entfernen", { spieler: removing.id });
+                  setRemoving(null);
+                }}
+              >
+                {t.lobby.remove}
+              </Button>
+            </div>
+          </div>
+        )}
+      </section>
+
+      <footer class="fuss">
+        {count < 3 && <p class="klein">{t.lobby.needMore(3 - count)}</p>}
+        {isHost ? (
+          <Button kind="primaer" disabled={!view.gastgeber_aktionen?.start} onClick={() => game.act("start")} testId="start">
+            {t.lobby.start}
+          </Button>
+        ) : (
+          <p class="warte">{t.lobby.waitHost(host)}</p>
+        )}
+      </footer>
+    </main>
+  );
+}

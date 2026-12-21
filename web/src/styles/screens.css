@@ -1,0 +1,137 @@
+/* Screens: phone portrait first. */
+
+.screen {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-4) 0 var(--space-6);
+}
+
+.wortmarke {
+  font: 800 52px/0.95 var(--font-display);
+  letter-spacing: 0.01em;
+  display: flex;
+  flex-direction: column;
+}
+.wortmarke .stich {
+  color: var(--fieber-rot);
+}
+.wortmarke .fieber {
+  color: var(--tinte);
+}
+.start header {
+  padding: var(--space-6) 0 var(--space-2);
+}
+.tagline {
+  margin: var(--space-2) 0 0;
+  font-size: 18px;
+  color: var(--tinte-muted);
+}
+
+.karte-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.karte-form label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-weight: 700;
+}
+.karte-form input {
+  font: 700 20px/1 var(--font-text);
+  color: var(--tinte);
+  min-height: 52px;
+  padding: 0 var(--space-4);
+  border: var(--kontur) solid var(--tinte);
+  border-radius: var(--radius-md);
+  background: var(--karte);
+  width: 100%;
+}
+.karte-form input:focus-visible {
+  outline: 4px solid var(--kuehl-blau);
+  outline-offset: 1px;
+}
+.karte-form input.code {
+  font: 800 28px/1 var(--font-display);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  text-align: center;
+}
+.beitreten {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-top: var(--space-4);
+  border-top: 2px dashed var(--tinte-muted);
+}
+.meldung {
+  margin: 0;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--rot-tief);
+  color: var(--on-rot-tief);
+  font-weight: 700;
+}
+
+.raumkopf {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  text-align: center;
+}
+.raumcode {
+  font: 800 64px/1 var(--font-display);
+  letter-spacing: 0.12em;
+  color: var(--fieber-rot);
+}
+.raumkopf .link {
+  margin: 0;
+  word-break: break-all;
+}
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.fuss {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  text-align: center;
+}
+.warte {
+  font-weight: 700;
+  color: var(--tinte-muted);
+}
+.nachfrage {
+  padding: var(--space-4);
+  border: var(--kontur) solid var(--rot-tief);
+  border-radius: var(--radius-md);
+  background: var(--karte);
+}
+.nachfrage p {
+  margin: 0 0 var(--space-2);
+  font-weight: 700;
+}
+.reihe {
+  display: flex;
+  gap: var(--space-2);
+}
+.reihe > * {
+  flex: 1;
+}
+
+.zentriert {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  text-align: center;
+}

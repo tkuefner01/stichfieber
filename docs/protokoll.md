@@ -79,7 +79,9 @@ Fremde Hände, die verdeckten Karten des Ansagers (auch für ihn selbst bis zur 
 | `veraltet` | – | Aktion beruht auf einer alten Version |
 | `zu_viele_nachrichten` | – | Rate-Limit überschritten |
 | `raum_unbekannt`, `token_ungueltig`, `raum_voll`, `spiel_laeuft` | – | Beitritt nicht möglich |
-| `nur_gastgeber`, `spieleranzahl`, `spieler_unbekannt` | – | Lobby-Aktion nicht möglich |
+| `spitzname_vergeben` | – | Spitzname im Raum schon vergeben |
+| `entfernt`, `raum_geschlossen` | – | Gastgeber hat den Spieler entfernt bzw. den Raum geschlossen; die Verbindung wird beendet |
+| `nur_gastgeber`, `nur_spieler`, `spieleranzahl`, `spieler_unbekannt` | – | Aktion für diese Rolle oder Spielerzahl nicht möglich |
 | `nicht_am_zug`, `falsche_phase`, `karte_nicht_auf_hand` | – | Aktion zur falschen Zeit oder mit fremder Karte |
 | `muss_bedienen` | R-02 | Farbe muss bedient werden |
 | `zu_viele_karten`, `doppelte_karte` | R-05 | Tausch höchstens 3 verschiedene Karten von der Hand |

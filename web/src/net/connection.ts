@@ -137,7 +137,7 @@ export class GameConnection {
         break;
       case "fehler":
         if (FATAL_ERRORS.has(message.code)) {
-          if (message.code === "token_ungueltig" || message.code === "entfernt") {
+          if (["token_ungueltig", "entfernt", "raum_geschlossen", "raum_unbekannt"].includes(message.code)) {
             this.sessions.forget(this.join.room);
           }
           this.stopped = true;

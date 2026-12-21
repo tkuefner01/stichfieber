@@ -140,6 +140,8 @@ export const t = {
     reshuffled: "Ablage wird neu gemischt.",
     decided: (name: string, plays: boolean) => (plays ? `${name} spielt mit.` : `${name} setzt aus.`),
     trickWon: (name: string) => `Stich an ${name}.`,
+    played: (name: string, card: string) => `${name} spielt ${card}.`,
+    withTimeout: (text: string) => `Zeit abgelaufen – ${text}`,
     trickWonYou: "Dein Stich!",
   },
 
