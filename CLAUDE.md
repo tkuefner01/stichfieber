@@ -64,8 +64,16 @@ scripts/firestore-emulator.sh             # Firestore-Emulator auf localhost:808
 FIRESTORE_EMULATOR_HOST=localhost:8080 uv run pytest  # inkl. Firestore-Tests (sonst übersprungen)
 FIRESTORE_EMULATOR_HOST=localhost:8080 uv run uvicorn server.app:create_app --factory --reload
 uv run python scripts/acceptance.py       # Abnahme Schritt 3: echter Server, Absturz, Neustart
+
+cd web && npm install && npx playwright install chromium webkit   # Frontend einmalig einrichten
+cd web && npm run typecheck && npm test   # TypeScript und Vitest
+cd web && npm run build                   # nach web/dist, uvicorn liefert es unter /spiel/ aus
+cd web && npm run dev                     # Vite-Dev-Server, Proxy /api und /ws auf :8000
+cd web && npm run e2e                     # Abnahme Schritt 4: 4 iPhones spielen eine ganze Partie
 ```
 
 Protokoll: `docs/protokoll.md`. Servertests nutzen eine feste Uhr (`FakeClock`) und rufen `RoomManager.tick` direkt auf; Hintergrundschleifen sind in Tests aus (`background=False`).
+
+Frontend: Texte nur in `web/src/texts/de.ts`; Tokens in `web/src/styles/tokens.css` aus dem Design System; Punkteregeln kommen vom Server (`punkte_regel`), nicht aus dem Client. Bausteine ansehen unter `/spiel/#galerie`.
 
 Regeltests tragen `@pytest.mark.rule("R-xx")`; `tests/engine/test_rule_coverage.py` prüft, dass jede Regel R-01 bis R-15 mindestens einen Test hat.
