@@ -115,7 +115,8 @@ export function GameScreen({ view, game }: { view: View; game: Game }) {
       )}
 
       <section class="mein-stand">
-        <Thermometer points={myPlayer?.punkte ?? 20} compact />
+        {/* With the board shown, the own row there carries the thermometer. */}
+        {!boardShown && <Thermometer points={myPlayer?.punkte ?? 20} compact />}
         <div class={myTurn ? "status dran" : "status"} data-testid="status" aria-live="polite">
           <span>{statusText(view, meSeat)}</span>
           {deadline !== null && <Countdown key={deadline} deadline={deadline} />}
@@ -173,9 +174,8 @@ export function GameScreen({ view, game }: { view: View; game: Game }) {
         {view.phase === "stiche" && myPlayer?.aktiv === false && <p class="hinweis">{t.game.sitsOut}</p>}
         {view.phase === "stiche" && allowed?.karten && (
           <>
-            <p class="klein">{t.game.playHint}</p>
             <Button kind="primaer" disabled={!selected[0]} onClick={() => selected[0] && play(selected[0])} testId="ausspielen">
-              {selected[0] ? t.game.playCard(cardName(selected[0])) : t.game.chooseCard}
+              {selected[0] ? t.game.playCard(cardName(selected[0])) : t.game.playHint}
             </Button>
           </>
         )}

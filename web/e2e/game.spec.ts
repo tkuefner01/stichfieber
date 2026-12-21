@@ -58,6 +58,15 @@ async function step(player: Player): Promise<boolean> {
     if (player.host) await page.getByTestId("weiter").click({ timeout: 2000 }).catch(() => {});
     return true;
   }
+  // The last trick stays visible while the next one is running.
+  if (phase === "stiche" && !player.shots.has("5b-letzter-stich")) {
+    const line = page.getByTestId("letzter-stich");
+    if (await line.isVisible()) {
+      expect(await line.locator(".mini-karte").count()).toBeGreaterThanOrEqual(2);
+      await expect(line.locator(".mini-karte.sieg")).toHaveCount(1);
+      await shot(player, "5b-letzter-stich");
+    }
+  }
   if (!myTurn) return true;
 
   switch (phase) {
@@ -86,6 +95,12 @@ async function step(player: Player): Promise<boolean> {
       // E-28: all three ways to play a card – button, swipe up, tap twice.
       const card = page.locator("[data-testid=hand] button.sf-card:not([disabled])").first();
       const way = plays++ % 3;
+      // The whole hand must be visible without scrolling (phones 390 x 844 and 360 x 740).
+      const overflow = await page.evaluate(() => {
+        const hand = document.querySelector("[data-testid=hand]")!.getBoundingClientRect();
+        return Math.round(hand.bottom - innerHeight);
+      });
+      expect(overflow, `${player.name}: Hand ragt ${overflow}px unter den Bildschirm`).toBeLessThanOrEqual(0);
       if (way === 0) {
         await card.click();
         await expect(page.getByTestId("ausspielen")).toContainText("spielen");
@@ -160,7 +175,7 @@ test("4 Handys spielen eine ganze Partie", async ({ browser }) => {
   const winnerTexts = await Promise.all(players.map((p) => p.page.getByTestId("sieger").textContent()));
   console.log("Sieger:", winnerTexts.join(" | "));
   expect(winnerTexts.every((text) => text && text.length > 0)).toBe(true);
-  for (const label of ["2-trumpf", "5-stiche", "6-wertung", "7-ende"]) {
+  for (const label of ["2-trumpf", "5-stiche", "5b-letzter-stich", "6-wertung", "7-ende"]) {
     expect([...players].some((p) => p.shots.has(label)), label).toBe(true);
   }
 });

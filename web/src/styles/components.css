@@ -346,10 +346,10 @@ button.sf-trumpf:active {
   background: var(--karte);
   border: 2px solid var(--tinte);
   border-radius: var(--radius-md);
-  padding: var(--space-2);
+  padding: var(--space-1) var(--space-2) var(--space-2);
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--space-1);
 }
 .sf-board .kopf {
   display: flex;
@@ -406,7 +406,7 @@ button.sf-trumpf:active {
   grid-template-columns: minmax(0, 7.5em) 1fr;
   align-items: center;
   gap: var(--space-2);
-  padding: 2px var(--space-1);
+  padding: 1px var(--space-1);
   border-radius: var(--radius-sm);
   font-size: 13px;
   line-height: 18px;
@@ -433,6 +433,31 @@ button.sf-trumpf:active {
   font-size: 11px;
   line-height: 14px;
   white-space: nowrap;
+}
+
+.letzter-stich {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  line-height: 20px;
+}
+.letzter-stich .wer {
+  color: var(--tinte-muted);
+  margin-right: 2px;
+}
+.mini-karte {
+  padding: 0 4px;
+  border: 1.5px solid var(--tinte);
+  border-radius: 4px;
+  background: var(--karte);
+  font: 800 13px/18px var(--font-display);
+}
+.mini-karte.sieg {
+  border-width: 2px;
+  border-color: var(--rot-tief);
+  box-shadow: 0 0 0 1px var(--rot-tief);
 }
 
 /* ---------- Spielerliste (Lobby) ---------- */
