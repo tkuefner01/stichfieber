@@ -159,6 +159,24 @@ export const t = {
     back: "Zur Startseite",
   },
 
+  settings: {
+    open: "Einstellungen",
+    title: "Einstellungen",
+    close: "Fertig",
+    sound: "Ton",
+    soundOn: "an",
+    soundOff: "aus",
+    soundTest: "Probeton",
+    motion: "Animationen",
+    motionSystem: "wie Handy",
+    motionOn: "an",
+    motionOff: "aus",
+    theme: "Aussehen",
+    themeSystem: "wie Handy (hell oder dunkel)",
+    themes: { creme: "Creme", dunkel: "Dunkel", filztisch: "Filztisch", nacht: "Nacht" },
+    note: "Gilt nur für dieses Gerät.",
+  },
+
   errors: {
     generic: "Da ist etwas schiefgegangen.",
   },

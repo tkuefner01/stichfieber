@@ -1,6 +1,7 @@
 import { useEffect, useState } from "preact/hooks";
 import { Toasts } from "./components/Toast";
 import { Gallery } from "./gallery";
+import { GearButton, SettingsSheet } from "./settings/SettingsSheet";
 import { End } from "./screens/End";
 import { GameScreen } from "./screens/Game";
 import { Lobby } from "./screens/Lobby";
@@ -28,6 +29,7 @@ export function App() {
   const hash = useHash();
   const game = useGame();
   const [urlRoom] = useState(roomFromUrl);
+  const [settingsOpen, setSettingsOpen] = useState(false);
 
   // Coming back with a known seat (reload, link opened again): reconnect right away.
   useEffect(() => {
@@ -72,6 +74,8 @@ export function App() {
         </div>
       )}
       {screen}
+      <GearButton onClick={() => setSettingsOpen(true)} />
+      {settingsOpen && <SettingsSheet onClose={() => setSettingsOpen(false)} />}
       <Toasts items={game.toasts} />
     </>
   );

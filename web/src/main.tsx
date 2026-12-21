@@ -4,6 +4,9 @@ import "./styles/base.css";
 import "./styles/components.css";
 import "./styles/screens.css";
 import { App } from "./app";
+import { applySettings } from "./settings/settings";
+
+applySettings(); // theme before the first paint, no flash of the default theme
 
 const root = document.getElementById("app");
 if (root) render(<App />, root);

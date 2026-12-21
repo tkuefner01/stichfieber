@@ -42,6 +42,31 @@
   --farbe-kreuz: #a86b0f;
   --farbe-pik: #2b7593;
 
+  /* Spielmaterial: in allen Themes gleich (E-30) */
+  --card-face: #ffffff;
+  --card-ink: #1a364e;
+  --card-ink-muted: #4d6274;
+  --paper: #fbf5e4;
+
+  /* Theme-Tokens: Standard Creme; settings/themes.ts überschreibt sie zur Laufzeit */
+  --bg: #fbf5e4;
+  --ink: #1a364e;
+  --ink-muted: #4d6274;
+  --surface: #ffffff;
+  --surface-2: #fbf5e4;
+  --surface-ink: #1a364e;
+  --surface-muted: #4d6274;
+  --line: #1a364e;
+  --toast-bg: #1a364e;
+  --toast-ink: #fbf5e4;
+  --banner: #f9ad3d;
+  --banner-ink: #1a364e;
+  --wordmark-stich: #e43738;
+  --turn-ink: #c42a2c;
+  --hot-ink: #c42a2c;
+  --cool-ink: #2b7593;
+  --thermo-strip: transparent;
+
   /* Schrift */
   --font-display: "Baloo 2", "Nunito", system-ui, sans-serif;
   --font-text: "Nunito", system-ui, sans-serif;
