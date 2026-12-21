@@ -55,11 +55,20 @@ class Device:
                 self.errors.append(message)
         return message
 
-    def until_view(self, min_version: int = 0) -> dict[str, Any]:
+    def until_view(
+        self, min_version: int | None = None, stop_on_error: bool = False
+    ) -> dict[str, Any]:
+        """Return the latest view with at least ``min_version``; without a version, wait
+        for the next view message."""
+        if min_version is not None and self.view.get("version", -1) >= min_version:
+            return self.view
+        min_version = 0 if min_version is None else min_version
         while True:
             message = self.receive()
             if message["typ"] == "sicht" and message["version"] >= min_version:
                 return message
+            if stop_on_error and message["typ"] == "fehler":
+                return self.view
 
     def until_error(self) -> dict[str, Any]:
         while True:
@@ -110,7 +119,8 @@ def client(clock: FakeClock, store: MemoryStore) -> Iterator[TestClient]:
         clock=clock,
         rng=random.Random(1),
         background=False,
-        settings=Settings(firestore_project=None, emulator_host=None),
+        # The fake clock never advances, so the rate limit would never refill.
+        settings=Settings(firestore_project=None, emulator_host=None, messages_per_second=1e6),
     )
     with TestClient(app) as test_client:
         yield test_client
