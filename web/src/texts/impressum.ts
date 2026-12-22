@@ -2,8 +2,8 @@
 // before deploying; scripts/check-impressum.mjs (run by scripts/deploy.sh) refuses otherwise.
 
 export const IMPRESSUM = {
-  name: "[Vorname Nachname]",
-  street: "[Straße Hausnummer]",
-  city: "[PLZ Ort]",
-  email: "[E-Mail-Adresse]",
+  name: "Thomas Küfner",
+  street: "Milly-Steger-Str. 20",
+  city: "58093 Hagen",
+  email: "tkuefner@gmail.com",
 };
