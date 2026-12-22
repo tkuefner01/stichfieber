@@ -1,8 +1,11 @@
+import { useState } from "preact/hooks";
 import { Button } from "../components/Button";
 import { Countdown } from "../components/Countdown";
 import { PlayerIcon, StatusIcon } from "../components/StatusIcon";
 import { Thermometer } from "../components/Thermometer";
 import { TrumpIndicator } from "../components/TrumpIndicator";
+import { scoreExplanation } from "../lib/explain";
+import { openRules } from "../lib/help";
 import type { View } from "../net/protocol";
 import type { Game } from "../state/useGame";
 import { signed, t } from "../texts/de";
@@ -13,11 +16,18 @@ export function Scoring({ view, game }: { view: View; game: Game }) {
   const result = view.wertung;
   const meSeat = view.ich?.sitz ?? null;
   const deadline = deadlineOf(view, game.receivedAt);
+  // E-56: tap a row's points to see how they came about; the table shows them all at once.
+  const table = game.role === "tisch";
+  const [open, setOpen] = useState<number[]>([]);
+  const toggle = (seat: number) => setOpen(open.includes(seat) ? open.filter((s) => s !== seat) : [...open, seat]);
   return (
     <main class="screen wertung" data-phase="wertung" data-version={view.version}>
       <h2>{t.scoring.title(view.runde ?? 0)}</h2>
       {result && <TrumpIndicator suit={result.trumpf} small />}
       {result?.alle_anderen_ausgesetzt && <p class="hinweis">{t.scoring.allOut}</p>}
+      <button type="button" class="regel-link wie-gezaehlt" onClick={() => openRules("wertung")} data-testid="wie-gezaehlt">
+        {t.help.howCounted}
+      </button>
       <table class="sf-tabelle" data-testid="wertung">
         <thead>
           <tr>
@@ -30,7 +40,9 @@ export function Scoring({ view, game }: { view: View; game: Game }) {
         <tbody>
           {view.spieler.map((p) => {
             const row = result?.sitze.find((s) => s.sitz === p.sitz);
-            return (
+            const shown = row !== undefined && (table || open.includes(row.sitz));
+            const why = row && result ? scoreExplanation(row, view.punkte_regel, result.trumpf, result.alle_anderen_ausgesetzt) : "";
+            return [
               <tr key={p.id} class={p.sitz === meSeat ? "ich" : ""}>
                 <td class="name">
                   {p.spitzname}
@@ -38,13 +50,34 @@ export function Scoring({ view, game }: { view: View; game: Game }) {
                 </td>
                 <td>{row?.aktiv ? row.stiche : <StatusIcon kind="ausgesetzt" />}</td>
                 <td class={row && row.punkte < 0 ? "minus" : row && row.punkte > 0 ? "plus" : ""}>
-                  {row ? signed(row.punkte) : ""}
+                  {row && !table ? (
+                    <button
+                      type="button"
+                      class="rechenweg-knopf"
+                      aria-expanded={shown}
+                      aria-controls={`rechenweg-${row.sitz}`}
+                      aria-label={t.help.explainFor(p.spitzname, signed(row.punkte))}
+                      onClick={() => toggle(row.sitz)}
+                      data-testid="rechenweg-knopf"
+                    >
+                      {signed(row.punkte)}
+                    </button>
+                  ) : row ? (
+                    signed(row.punkte)
+                  ) : (
+                    ""
+                  )}
                 </td>
                 <td class="stand">
                   <Thermometer points={p.punkte ?? 0} mini={game.role !== "tisch"} compact={game.role === "tisch"} />
                 </td>
-              </tr>
-            );
+              </tr>,
+              shown && (
+                <tr key={`${p.id}-rechenweg`} class="rechenweg" id={`rechenweg-${row.sitz}`} data-testid="rechenweg">
+                  <td colSpan={4}>{why}</td>
+                </tr>
+              ),
+            ];
           })}
         </tbody>
       </table>

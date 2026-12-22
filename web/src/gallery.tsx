@@ -11,7 +11,9 @@ import { Thermometer } from "./components/Thermometer";
 import { Toasts } from "./components/Toast";
 import { TrumpIndicator } from "./components/TrumpIndicator";
 import type { PlayerInfo, View } from "./net/protocol";
+import { RulesSheet } from "./components/RulesSheet";
 import { End } from "./screens/End";
+import { Scoring } from "./screens/Scoring";
 import { TableGame } from "./screens/TableGame";
 import { updateSettings, useSettings } from "./settings/settings";
 import type { Game } from "./state/useGame";
@@ -123,6 +125,19 @@ const EXTRA: PlayerInfo = {
 };
 
 /** The round table with 3, 4 or 5 seats (E-32), in a tablet-sized frame. */
+/** E-56: the rules sheet, opened on demand like in the game. */
+function RulesPreview() {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button onClick={() => setOpen(true)} testId="galerie-regeln">
+        {t.rules.open}
+      </Button>
+      {open && <RulesSheet section="stiche" rule={{ stich: -1, ohne_stich: 5 }} onClose={() => setOpen(false)} />}
+    </>
+  );
+}
+
 /** E-40: a finished trick, the King of Spades (seat 1) wins. */
 function finishedTrick(view: View, karten: View["stich"]): View {
   return {
@@ -311,6 +326,30 @@ export function Gallery() {
       </Section>
       <Section title="Tisch (Tablet quer)">
         <TablePreview />
+      </Section>
+      <Section title="Wertung mit Rechenweg (E-56)">
+        <Scoring
+          view={{
+            ...sampleView,
+            phase: "wertung",
+            frist: null,
+            punkte_regel: { stich: -2, ohne_stich: 10 },
+            wertung: {
+              trumpf: "H",
+              alle_anderen_ausgesetzt: false,
+              sitze: [
+                { sitz: 0, aktiv: true, stiche: 2, punkte: -4 },
+                { sitz: 1, aktiv: true, stiche: 0, punkte: 10 },
+                { sitz: 2, aktiv: false, stiche: 0, punkte: 0 },
+                { sitz: 3, aktiv: true, stiche: 3, punkte: -6 },
+              ],
+            },
+          }}
+          game={galleryGame}
+        />
+      </Section>
+      <Section title="Regelblatt (E-56)">
+        <RulesPreview />
       </Section>
       <Section title="Ende: Podest (E-55)">
         <div class="galerie-ende">

@@ -159,7 +159,7 @@ export function CompactBoard({ view, meSeat, showPlayers = true }: BoardProps) {
                 <span class="name">
                   <b>
                     {p.spitzname}
-                    {!p.verbunden && " ⚡"}
+                    {!p.verbunden && !p.vertreten && !p.computer && " ⚡"}
                   </b>
                   <PlayerIcon player={p} />
                   <small>{playerNote(p, view)}</small>

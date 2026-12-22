@@ -254,6 +254,17 @@ export const t = {
     mustFollow: (suit: string) => `Du musst ${suit} bedienen – du hast noch ${suit} auf der Hand.`,
     seeRule: "Regel ansehen",
     why: "Warum?",
+    howCounted: "Wie wird gezählt?",
+    explainFor: (name: string, points: string) => `${name}: ${points}, Rechenweg zeigen`,
+    explain: {
+      satOut: "ausgesetzt: keine Punkte",
+      plain: (tricks: number, points: string) => `Stiche: ${tricks}, Punkte: ${points}`,
+      tricks: (n: number, perTrick: string, total: string) =>
+        `${n} ${n === 1 ? "Stich" : "Stiche"} × ${perTrick} = ${total}`,
+      noTrick: (points: string) => `kein Stich: ${points}`,
+      heart: " (Herz zählt doppelt)",
+      allOut: (sum: string) => `Alle anderen haben ausgesetzt: ${sum}`,
+    },
   },
 
   // Landing page under / (E-52)

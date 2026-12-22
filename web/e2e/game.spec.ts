@@ -336,5 +336,9 @@ test("Allein gegen zwei Computer bis zur Wertung", async ({ browser }) => {
   expect(thinking, "Statuszeile zeigt „überlegt …“").toBe(true);
   expect(leftOnce, "Spieler hat das Spiel einmal verlassen").toBe(true);
   await expect(page.getByTestId("wertung").locator("[data-status=computer]").first()).toBeVisible(); // E-55: icon
+  // E-56: a tap on the points shows how they came about.
+  await page.getByTestId("rechenweg-knopf").first().click();
+  await expect(page.getByTestId("rechenweg").first()).toHaveText(/Stich|ausgesetzt/);
+  await page.screenshot({ path: `${SHOTS}/6b-rechenweg.png` });
   expect(pageErrors, "Seitenfehler").toEqual([]);
 });
