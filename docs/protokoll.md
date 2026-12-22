@@ -31,6 +31,10 @@ Raumcodes bestehen aus 4 Zeichen aus `ABCDEFGHJKLMNPQRSTUVWXYZ23456789` (ohne O,
 | `entfernen` | `{"spieler": spieler_id}` (auch Computer) | Gastgeber | Lobby |
 | `computer_hinzufuegen` | `{}` (der Server wählt einen freien Namen) | Gastgeber | Lobby, unter 5 Spielern (E-41) |
 | `start` | `{}` | Gastgeber | Lobby, 3–5 Spieler (Menschen und Computer) |
+| `abbrechen` | `{}` | Gastgeber (E-44) | laufendes Spiel → Lobby mit denselben Plätzen |
+| `verlassen` | `{}` | Spieler für den eigenen Platz (E-45) | laufendes Spiel; der Computer übernimmt |
+| `vertreten` | `{"spieler": spieler_id}` | Gastgeber (E-45) | laufendes Spiel, nur für getrennte Menschen |
+| `zurueck` | `{}` | vertretener Spieler (E-45) | Spiel oder Lobby; er übernimmt seinen Platz wieder |
 | `trumpf` | `{"farbe": "X" \| "P" \| "H" \| "K"}` | erster Spieler | TRUMPF |
 | `tauschen` | `{"karten": [code, …]}` (0–3 Karten) | Spieler am Zug | TAUSCHEN |
 | `entscheiden` | `{"mitspielen": true \| false}` | Spieler am Zug | ENTSCHEIDEN |
@@ -49,6 +53,7 @@ Jede Aktion wird höchstens einmal ausgeführt: Kommt dieselbe `id` erneut an, a
 | `sicht` | vollständige gefilterte Sicht, siehe unten | nach `hallo` und nach jeder Änderung |
 | `ereignis` | `version`, `art`, `daten`, `standardzug` (bool) | für Animationen, z. B. `karte_gespielt`, `stich_gewonnen`, `runde_gewertet`; `standardzug` markiert Züge nach Zeitablauf (R-15); Züge der Computer kommen als normale Ereignisse |
 | `fehler` | `code`, `regel` (z. B. `R-02`) \| null, `text`, `aktion_id` \| null | Aktion abgelehnt; `text` ist deutsch und für die Anzeige gedacht |
+| `gastgeber` | `gastgeber_token` | Dieses Tablet ist jetzt Gastgeber (E-46); es speichert den neuen Token |
 | `pong` | – | Antwort auf `ping` |
 
 ### Sicht
@@ -57,16 +62,16 @@ Jede Aktion wird höchstens einmal ausgeführt: Kommt dieselbe `id` erneut an, a
 | --- | --- |
 | `raum`, `version`, `phase` | `phase`: `lobby`, `trumpf`, `tauschen`, `entscheiden`, `stiche`, `wertung`, `ende` |
 | `gastgeber_id` | Spieler-ID des Gastgebers oder null (Tablet) |
-| `spieler` | je Spieler: `id`, `spitzname`, `sitz`, `verbunden`, `punkte`, `aussetzen_in_folge`, `karten` (Anzahl), `verdeckt` (Anzahl), `aktiv` (null/true/false), `stiche`, `geber`, `erster`, `computer` (bool; Computer gelten immer als verbunden) |
+| `spieler` | je Spieler: `id`, `spitzname`, `sitz`, `verbunden`, `punkte`, `aussetzen_in_folge`, `karten` (Anzahl), `verdeckt` (Anzahl), `aktiv` (null/true/false), `stiche`, `geber`, `erster`, `computer` (bool; Computer gelten immer als verbunden), `vertreten` (bool, der Computer spielt für diesen Menschen, E-45) |
 | `runde`, `trumpf`, `am_zug`, `frist` | `am_zug` ist ein Sitz; `frist` die Restzeit in Sekunden, null während ein Computer am Zug ist (E-43) |
 | `stich`, `letzter_stich` | `[{"sitz", "karte"}]`; `letzter_stich` zusätzlich mit `gewinner` |
 | `stock`, `ablage` | nur die Anzahl |
 | `wertung`, `sieger` | Ergebnis der letzten Runde je Sitz (`aktiv`, `stiche`, `punkte`), Sieger-Sitze (R-14) |
 | `tisch_verbunden` | ob ein Tisch-Gerät (Tablet) verbunden ist; ohne Tablet ist die Spielfeld-Leiste standardmäßig an |
 | `punkte_regel` | Wertung der laufenden Runde, sobald Trumpf feststeht: `{"stich": -1 \| -2, "ohne_stich": 3 \| 5 \| 6 \| 10}`, sonst null |
-| `ich` | nur für Spieler: `spieler_id`, `sitz`, `hand` (Codes), `erlaubt` |
+| `ich` | nur für Spieler: `spieler_id`, `sitz`, `hand` (Codes), `erlaubt` (null, solange vertreten), `vertreten` |
 
-| `gastgeber_aktionen` | nur für den Gastgeber (Handy oder Tablet): `start`, `computer` (Computer hinzufügen möglich), `weiter`, `neues_spiel` (bool) |
+| `gastgeber_aktionen` | nur für den Gastgeber (Handy oder Tablet): `start`, `computer` (Computer hinzufügen möglich), `weiter`, `neues_spiel`, `abbrechen` (bool), `vertreten` (IDs getrennter Menschen, deren Platz ein Computer übernehmen darf) |
 
 `erlaubt` beschreibt, welchen Spielzug der Spieler jetzt machen darf: `trumpf` (bool), `tauschen_max` (Zahl oder null), `entscheiden` (`{"aussetzen": bool, "regel": "R-10" \| null}` oder null), `karten` (erlaubte Codes oder null).
 
@@ -88,3 +93,4 @@ Fremde Hände, die verdeckten Karten des Ansagers (auch für ihn selbst bis zur 
 | `zu_viele_karten`, `doppelte_karte` | R-05 | Tausch höchstens 3 verschiedene Karten von der Hand |
 | `stock_leer` | R-06 | Stock reicht nicht |
 | `aussetzen_verboten` | R-08 bis R-11 | Aussetzen nicht erlaubt |
+| `vertreten` | – | Der Computer spielt gerade für diesen Spieler (E-45) |

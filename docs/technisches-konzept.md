@@ -140,7 +140,7 @@ Jede Aktion trägt eine eindeutige Aktions-ID. Kommt sie doppelt an (z. B. nach 
 2. Spieler öffnen den Link oder geben den Code ein und wählen einen Spitznamen.
 3. Der Server vergibt ein zufälliges **Sitzplatz-Token**. Das Handy speichert es lokal und meldet sich damit bei jedem Neuverbinden wieder auf demselben Platz an.
 4. Der Gastgeber legt die Sitzreihenfolge fest und startet das Spiel.
-5. Verlorene Verbindung: Das Gerät verbindet sich automatisch neu und bekommt die aktuelle Sicht. Ist ein Spieler am Zug offline, sehen alle „Anna ist getrennt“; nach Ablauf der 60 Sekunden greift der Standardzug (R-15).
+5. Verlorene Verbindung: Das Gerät verbindet sich automatisch neu und bekommt die aktuelle Sicht. Ist ein Spieler am Zug offline, sehen alle „Anna ist getrennt“; nach Ablauf der 60 Sekunden greift der Standardzug (R-15). Der Gastgeber kann den Platz stattdessen einem Computer geben; jeder Spieler kann seinen Platz auch selbst abgeben und mit demselben Handy später zurückholen (E-45, E-46).
 6. Räume ohne Aktivität werden nach 12 Stunden gelöscht.
 
 ## 9. Betrieb auf Cloud Run
