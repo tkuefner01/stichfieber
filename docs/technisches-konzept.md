@@ -2,7 +2,7 @@
 
 Stand: 20.12.2026 · Thomas Küfner
 
-Stichfieber Online läuft im Browser ohne App-Installation. Jeder Spieler spielt auf seinem Handy, ein Tablet kann optional als gemeinsames Spielfeld in der Tischmitte dienen. Spieler, die nicht am Tisch sitzen, sehen das Spielfeld kompakt auf ihrem Handy. Ein FastAPI-Server auf Cloud Run führt das Spiel und prüft jeden Zug. Bots kommen in einer späteren Ausbaustufe.
+Stichfieber Online läuft im Browser ohne App-Installation. Jeder Spieler spielt auf seinem Handy, ein Tablet kann optional als gemeinsames Spielfeld in der Tischmitte dienen. Spieler, die nicht am Tisch sitzen, sehen das Spielfeld kompakt auf ihrem Handy. Ein FastAPI-Server auf Cloud Run führt das Spiel und prüft jeden Zug. Fehlende Mitspieler können durch Computergegner ersetzt werden (E-41).
 
 ## 1. Rahmenbedingungen
 
@@ -14,7 +14,7 @@ Stichfieber Online läuft im Browser ohne App-Installation. Jeder Spieler spielt
 | Geräte | Handy je Spieler (Pflicht), Tablet als Spielfeld (optional) |
 | Technik | Python 3.12, FastAPI, WebSockets, Cloud Run, Firestore, TypeScript-Frontend; eigenes privates Google-Cloud-Projekt, keine Infrastruktur von Reinhardt |
 | Konten | keine; Beitritt per Raumcode, QR-Code oder Link mit Spitzname |
-| Bots | nicht im ersten Wurf, aber in der Architektur vorgesehen |
+| Bots | Computergegner, vom Gastgeber in der Lobby hinzugefügt; sie sehen nur, was ihr Platz sieht (E-41 bis E-43) |
 | Sprache | Deutsch; Texte zentral, damit später Englisch möglich ist |
 | Gestaltung | Design System „Stichfieber“ (Farben, Schriften, Kartenlayout, Thermometer) |
 
@@ -216,7 +216,8 @@ stichfieber/
 5. **Tisch-Ansicht:** Raum anlegen, QR-Code, Spielfeld, Thermometer, Animationen. *Abnahme:* gemischte Runde mit Tablet und einem Spieler von außerhalb.
 6. **Ausrollen:** Dockerfile, Cloud Build, Cloud Run in europe-west1 im privaten Google-Cloud-Projekt, Budgetwarnung, Firestore, eigene Domain. *Abnahme:* Partie über das Internet, Verbindungsabbruch wird abgefangen.
 7. **Testrunden:** mit Familie und Freunden, Fehler und Feedback sammeln, Statistik zu Aussetzen und Herzrunden. *Abnahme:* fünf vollständige Spieleabende ohne Abbruch.
-8. **Später:** Bots, Ranglisten, Konten, Englisch, Skalierung über Redis.
+8. **Computergegner:** Bot in der Engine, Computer in der Lobby (E-41 bis E-43). *Abnahme:* Partie allein gegen 3 Computer.
+9. **Später:** Ranglisten, Konten, Englisch, Skalierung über Redis.
 
 ## 14. Offene Entscheidungen
 
