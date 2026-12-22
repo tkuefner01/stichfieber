@@ -240,6 +240,110 @@ export const t = {
   errors: {
     generic: "Da ist etwas schiefgegangen.",
   },
+
+  // Landing page under / (E-52)
+  landing: {
+    title: "Stichfieber – das Stichkartenspiel fürs Handy",
+    tagline: "Stiche holen, Fieber senken.",
+    idea: "Das Stichkartenspiel für 3 bis 5: Alle starten bei 20 Punkten, wer zuerst bei 0 ist, gewinnt.",
+    play: "Jetzt spielen",
+    noInstall: "Läuft im Browser, ohne App und ohne Konto.",
+    howTitle: "So spielt ihr",
+    how: [
+      { title: "Raum erstellen", text: "Einer tippt auf „Raum erstellen“ und gibt sich einen Spitznamen." },
+      { title: "Code teilen", text: "Die anderen geben den Raumcode ein oder scannen den QR-Code." },
+      { title: "Spielen", text: "Jeder hält seine Karten auf dem eigenen Handy. Der Server mischt und passt auf die Regeln auf." },
+    ],
+    howExtra:
+      "Ein Tablet kann als gemeinsamer Tisch in der Mitte liegen. Fehlen Leute, füllen Computergegner die freien Plätze.",
+    rulesTitle: "Die Regeln in kurz",
+    rules: [
+      { title: "Ziel", text: "Alle starten mit 20 Punkten. Jeder Stich zählt herunter. Wer zuerst bei 0 ist, gewinnt." },
+      {
+        title: "Karten",
+        text: "32er Skatblatt. In jeder Farbe von niedrig nach hoch: 7, 8, 9, Bube, Dame, König, 10, Ass. Buben sind normale Farbkarten.",
+      },
+    ],
+    roundTitle: "Eine Runde",
+    round: [
+      "Trumpf ansagen: Der erste Spieler sieht 3 seiner 5 Karten und wählt die Trumpffarbe.",
+      "Tauschen: Reihum darf jeder bis zu 3 Karten gegen neue vom Stock tauschen.",
+      "Mitspielen oder aussetzen: Wer aussetzt, bekommt in dieser Runde keine Punkte.",
+      "Stiche: 5 Stiche. Wer die Farbe hat, muss bedienen. Sonst abwerfen oder stechen, Stechen ist keine Pflicht.",
+      "Abrechnen: Punkte verrechnen, der nächste Spieler gibt.",
+    ],
+    scoreTitle: "Wertung",
+    scoreHead: ["", "Normal", "Herz ist Trumpf"],
+    score: [
+      ["pro Stich", "−1", "−2"],
+      ["mitgespielt, kein Stich", "+5", "+10"],
+      ["bei 5 Spielern, kein Stich", "+3", "+6"],
+      ["ausgesetzt", "0", "0"],
+    ],
+    sitOutTitle: "Aussetzen",
+    sitOut: [
+      "höchstens zweimal hintereinander",
+      "nicht mehr unter 3 Punkten",
+      "Ist Kreuz Trumpf, spielen alle mit.",
+    ],
+    footerNote: "Stichfieber ist ein privates Projekt, ohne Werbung und ohne Tracking.",
+    imprint: "Impressum",
+    privacy: "Datenschutz",
+    home: "Zur Startseite",
+  },
+
+  imprint: {
+    title: "Impressum",
+    provider: "Angaben gemäß § 5 DDG",
+    contact: "Kontakt",
+    email: "E-Mail",
+    note: "Stichfieber ist ein privates, nicht kommerzielles Projekt.",
+  },
+
+  // Draft (E-52): written for the real setup; the operator has to check it legally.
+  privacy: {
+    title: "Datenschutz",
+    intro:
+      "Stichfieber kommt ohne Konto, ohne Cookies, ohne Werbung und ohne Analysewerkzeuge aus. Hier steht, welche Daten trotzdem anfallen und wozu.",
+    sections: [
+      {
+        title: "Verantwortlich",
+        text: ["Verantwortlich für die Datenverarbeitung ist der im Impressum genannte Betreiber."],
+      },
+      {
+        title: "Hosting und Server-Protokolle",
+        text: [
+          "Die Seite läuft bei Google Cloud (Cloud Run) im Rechenzentrum europe-west1 in Belgien. Google verarbeitet die Daten als Auftragsverarbeiter.",
+          "Bei jedem Aufruf protokolliert der Server technisch notwendige Angaben: IP-Adresse, Zeitpunkt, aufgerufene Adresse, Statuscode und Browserkennung. Das dient dem sicheren Betrieb und der Fehlersuche (Art. 6 Abs. 1 lit. f DSGVO). Die Protokolle werden nach 30 Tagen gelöscht.",
+        ],
+      },
+      {
+        title: "Spielräume",
+        text: [
+          "Damit ein Spiel einen Neustart des Servers übersteht, speichert der Server den Raum in Google Firestore (ebenfalls europe-west1): Spitznamen, Sitzordnung, Karten, Punktestand und die Zugangsschlüssel der Plätze, diese nur als Prüfsumme (Hash).",
+          "Ein Raum wird gelöscht, sobald der Gastgeber ihn schließt, spätestens 12 Stunden nach der letzten Aktivität. Grundlage ist die Bereitstellung des Spiels, um die du bittest (Art. 6 Abs. 1 lit. b DSGVO). Wähle einen Spitznamen, der nichts über dich verrät, wenn du magst.",
+        ],
+      },
+      {
+        title: "Speicher auf deinem Gerät",
+        text: [
+          "Im lokalen Speicher deines Browsers (localStorage) liegen deine Einstellungen (Ton, Bewegung, Design, Farbschema) und der Schlüssel zu deinem Platz, damit du nach einem Neuladen weiterspielen kannst. Diese Daten verlassen dein Gerät nur, um dich wieder mit deinem Raum zu verbinden. Du kannst sie jederzeit über die Browsereinstellungen löschen.",
+        ],
+      },
+      {
+        title: "Keine Dienste Dritter",
+        text: ["Schriften und alle anderen Dateien kommen vom eigenen Server. Es werden keine Inhalte von anderen Anbietern geladen."],
+      },
+      {
+        title: "Deine Rechte",
+        text: [
+          "Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch (Art. 15 bis 21 DSGVO). Schreib dazu an die Adresse im Impressum.",
+          "Außerdem kannst du dich bei einer Datenschutz-Aufsichtsbehörde beschweren.",
+        ],
+      },
+    ],
+    updated: "Stand: Dezember 2026",
+  },
 };
 
 export type Texts = typeof t;

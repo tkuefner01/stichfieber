@@ -12,6 +12,11 @@ export default defineConfig({
       "/ws": { target: "ws://localhost:8000", ws: true },
     },
   },
-  build: { outDir: "dist", emptyOutDir: true },
+  build: {
+    outDir: "dist",
+    emptyOutDir: true,
+    // E-52: second entry for the landing page; uvicorn serves dist/landing.html under /.
+    rollupOptions: { input: { spiel: "index.html", landing: "landing.html" } },
+  },
   test: { include: ["tests/unit/**/*.test.ts"], environment: "node" },
 });

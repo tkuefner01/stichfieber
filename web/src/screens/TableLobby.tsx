@@ -4,7 +4,7 @@ import type { View } from "../net/protocol";
 import type { Game } from "../state/useGame";
 import { t } from "../texts/de";
 import { joinLink, LobbyPlayers } from "./Lobby";
-import { Wordmark } from "./Start";
+import { Wordmark } from "../components/Wordmark";
 
 /** Tablet in the lobby (E-33): big QR code to join, the players, start for the host. */
 export function TableLobby({ view, game }: { view: View; game: Game }) {

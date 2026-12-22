@@ -16,9 +16,9 @@ export default defineConfig({
     trace: "retain-on-failure",
   },
   projects: [
-    { name: "iphone", testMatch: "game.spec.ts", use: { ...devices["iPhone 13"] } },
+    { name: "iphone", testMatch: ["game.spec.ts", "landing.spec.ts"], use: { ...devices["iPhone 13"] } },
     // Abnahme Schritt 5: the tablet as table, phones join by its QR code.
-    { name: "tablet", testMatch: "table.spec.ts", use: { ...devices["iPad (gen 7) landscape"] } },
+    { name: "tablet", testMatch: ["table.spec.ts", "landing.spec.ts"], use: { ...devices["iPad (gen 7) landscape"] } },
   ],
   webServer: {
     command: `env -u FIRESTORE_EMULATOR_HOST -u GOOGLE_CLOUD_PROJECT uv run uvicorn server.app:create_app --factory --port ${PORT}`,

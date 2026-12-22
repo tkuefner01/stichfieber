@@ -1,0 +1,277 @@
+/*
+ * Landing page, imprint and privacy policy (E-52). Always in the design "Fieberglas";
+ * tokens and buttons come from designs/fieberglas.css. Phones first, two columns from 900 px.
+ */
+
+[data-design="fieberglas"] #landing {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+[data-design="fieberglas"] .landing {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: calc(env(safe-area-inset-top) + 24px) 20px calc(env(safe-area-inset-bottom) + 24px);
+  overflow-x: clip;
+}
+[data-design="fieberglas"] .landing main {
+  flex: 1;
+}
+
+[data-design="fieberglas"] .landing h2 {
+  font: 800 26px/1.15 var(--font-display);
+  margin-bottom: 16px;
+}
+[data-design="fieberglas"] .landing h3 {
+  font: 800 18px/1.25 var(--font-display);
+  margin-bottom: 4px;
+}
+[data-design="fieberglas"] .landing p {
+  margin: 0 0 12px;
+  max-width: 62ch;
+}
+[data-design="fieberglas"] .landing .leise {
+  color: var(--ink-muted);
+  font-size: 14px;
+}
+[data-design="fieberglas"] .landing a:not(.sf-btn) {
+  color: var(--ink);
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+[data-design="fieberglas"] .landing .sf-btn {
+  text-decoration: none;
+  width: auto;
+  padding-inline: 28px;
+}
+
+/* ---------------------------------------------------------------- hero */
+[data-design="fieberglas"] .held {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  padding-bottom: 40px;
+}
+[data-design="fieberglas"] .held .wortmarke {
+  display: flex;
+  flex-direction: column;
+  font: 800 clamp(52px, 15vw, 88px) / 0.92 var(--font-display);
+  letter-spacing: 0.02em;
+}
+[data-design="fieberglas"] .held .tagline {
+  margin: 14px 0 6px;
+  font: 800 22px/1.2 var(--font-display);
+  color: var(--turn-ink);
+}
+[data-design="fieberglas"] .held .idee {
+  font-size: 18px;
+  line-height: 1.5;
+  margin-bottom: 22px;
+}
+[data-design="fieberglas"] .held .sf-btn {
+  margin-bottom: 10px;
+}
+
+/* The lamp: a warm pool of light over the felt with a fan of real cards. */
+[data-design="fieberglas"] .held-bild {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 22px;
+  padding: 34px 20px 24px;
+  border-radius: var(--r-xl);
+  background:
+    radial-gradient(70% 60% at 50% 28%, color-mix(in srgb, var(--felt-light) 80%, #fff 6%), transparent 72%),
+    var(--felt);
+  box-shadow:
+    inset 0 0 0 6px var(--felt-border),
+    var(--shadow-2);
+}
+[data-design="fieberglas"] .faecher {
+  position: relative;
+  height: 150px;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+[data-design="fieberglas"] .faecher-karte {
+  position: absolute;
+  bottom: 0;
+  transform-origin: 50% 120%;
+  transform: translateX(calc(var(--i) * 34px)) rotate(calc(var(--i) * 9deg)) translateY(calc(var(--i) * var(--i) * 3px));
+}
+[data-design="fieberglas"] .faecher .sf-card {
+  --k: 0.68;
+  cursor: default;
+}
+[data-design="fieberglas"] .held-fieber {
+  width: min(100%, 340px);
+}
+[data-design="fieberglas"] .held-fieber .fg-roehre .marke {
+  transition-duration: 120ms;
+}
+
+/* ---------------------------------------------------------------- sections */
+[data-design="fieberglas"] .abschnitt {
+  padding: 32px 0;
+  border-top: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
+}
+[data-design="fieberglas"] .schritte {
+  list-style: none;
+  counter-reset: schritt;
+  margin: 0 0 12px;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+[data-design="fieberglas"] .schritte li {
+  counter-increment: schritt;
+  position: relative;
+  padding: 16px 16px 6px 64px;
+  border-radius: var(--r-lg);
+  background: var(--surface-subtle);
+}
+[data-design="fieberglas"] .schritte li::before {
+  content: counter(schritt);
+  position: absolute;
+  left: 16px;
+  top: 16px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font: 800 18px/1 var(--font-display);
+}
+[data-design="fieberglas"] .zusatz {
+  color: var(--ink-muted);
+}
+
+[data-design="fieberglas"] .regeln .regel {
+  margin-bottom: 22px;
+}
+[data-design="fieberglas"] .regeln ol,
+[data-design="fieberglas"] .regeln ul {
+  margin: 0;
+  padding-left: 22px;
+  max-width: 62ch;
+}
+[data-design="fieberglas"] .regeln li {
+  margin-bottom: 8px;
+}
+[data-design="fieberglas"] .regeln li::marker {
+  color: var(--turn-ink);
+  font-weight: 700;
+}
+[data-design="fieberglas"] .wertung {
+  width: 100%;
+  max-width: 520px;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+[data-design="fieberglas"] .wertung th,
+[data-design="fieberglas"] .wertung td {
+  padding: 9px 8px;
+  text-align: right;
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
+}
+[data-design="fieberglas"] .wertung th[scope="row"],
+[data-design="fieberglas"] .wertung thead th:first-child {
+  text-align: left;
+  font-weight: 600;
+}
+[data-design="fieberglas"] .wertung thead th {
+  color: var(--ink-muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+[data-design="fieberglas"] .wertung td {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------- imprint, privacy */
+[data-design="fieberglas"] .text-seite {
+  max-width: 68ch;
+}
+[data-design="fieberglas"] .text-seite h1 {
+  font: 800 36px/1.1 var(--font-display);
+  margin-bottom: 20px;
+}
+[data-design="fieberglas"] .text-seite h2 {
+  font-size: 20px;
+  margin: 26px 0 8px;
+}
+[data-design="fieberglas"] .text-seite p {
+  line-height: 1.6;
+}
+
+/* ---------------------------------------------------------------- footer */
+[data-design="fieberglas"] .fuss {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
+  color: var(--ink-muted);
+  font-size: 14px;
+}
+[data-design="fieberglas"] .fuss nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  margin-bottom: 8px;
+}
+[data-design="fieberglas"] .fuss nav a {
+  font-weight: 700;
+  padding: 6px 0;
+}
+[data-design="fieberglas"] .fuss nav a[aria-current="page"] {
+  text-decoration-color: var(--ink-muted);
+}
+
+/* ---------------------------------------------------------------- tablet and desktop */
+@media (min-width: 900px) {
+  [data-design="fieberglas"] .landing {
+    padding-inline: 40px;
+  }
+  [data-design="fieberglas"] .held {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 48px;
+    min-height: min(640px, 82dvh);
+  }
+  [data-design="fieberglas"] .held-bild {
+    padding: 60px 32px 40px;
+  }
+  [data-design="fieberglas"] .faecher {
+    height: 260px;
+  }
+  [data-design="fieberglas"] .faecher-karte {
+    transform: translateX(calc(var(--i) * 52px)) rotate(calc(var(--i) * 9deg)) translateY(calc(var(--i) * var(--i) * 4px));
+  }
+  [data-design="fieberglas"] .faecher .sf-card {
+    --k: 0.95;
+  }
+  [data-design="fieberglas"] .schritte {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  [data-design="fieberglas"] .regeln {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 48px;
+  }
+  [data-design="fieberglas"] .regeln h2,
+  [data-design="fieberglas"] .regeln > .sf-btn {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+}

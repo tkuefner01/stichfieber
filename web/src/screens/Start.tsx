@@ -3,6 +3,7 @@ import { Button } from "../components/Button";
 import { ApiError, checkRoom, createRoom } from "../net/api";
 import type { Session } from "../net/session";
 import { sessions, type JoinOptions } from "../state/useGame";
+import { Wordmark } from "../components/Wordmark";
 import { t } from "../texts/de";
 
 interface StartProps {
@@ -13,15 +14,6 @@ interface StartProps {
 }
 
 const CODE_PATTERN = /^[A-HJ-NP-Z2-9]{4}$/;
-
-export function Wordmark() {
-  return (
-    <h1 class="wortmarke" aria-label={t.appName}>
-      <span class="stich">STICH</span>
-      <span class="fieber">FIEBER</span>
-    </h1>
-  );
-}
 
 export function Start({ initialCode, error, resume, onJoin }: StartProps) {
   const [nickname, setNickname] = useState(() => sessions.lastRoom()?.nickname ?? "");

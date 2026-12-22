@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import { Toasts } from "./components/Toast";
+import { Wordmark } from "./components/Wordmark";
 import { Gallery } from "./gallery";
 import { playSound } from "./lib/sound";
 import type { Phase } from "./net/protocol";
@@ -11,7 +12,7 @@ import { Lobby } from "./screens/Lobby";
 import { TableGame } from "./screens/TableGame";
 import { TableLobby } from "./screens/TableLobby";
 import { Scoring } from "./screens/Scoring";
-import { Start, Wordmark } from "./screens/Start";
+import { Start } from "./screens/Start";
 import { sessions, useGame, type Game } from "./state/useGame";
 import { t } from "./texts/de";
 

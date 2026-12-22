@@ -81,6 +81,16 @@ export function updateSettings(patch: Partial<Settings>): void {
   listeners.forEach((fn) => fn(current));
 }
 
+/**
+ * Show one design on this page only (landing page, E-52): kept in memory, never saved,
+ * so the game keeps the device's own choice. The theme follows the system.
+ */
+export function forceDesign(design: DesignId): void {
+  current = { ...current, design, theme: "system" };
+  applySettings();
+  listeners.forEach((fn) => fn(current));
+}
+
 let extraApplied: string[] = [];
 
 /** Write design, theme tokens and motion flag to <html>; call before the first render. */
