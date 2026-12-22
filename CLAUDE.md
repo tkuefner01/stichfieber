@@ -79,6 +79,6 @@ Betrieb: `docs/betrieb.md` (einmalige Einrichtung von Projekt, Firestore, Dienst
 
 Protokoll: `docs/protokoll.md`. Servertests nutzen eine feste Uhr (`FakeClock`) und rufen `RoomManager.tick` direkt auf; Hintergrundschleifen sind in Tests aus (`background=False`).
 
-Frontend: Texte nur in `web/src/texts/de.ts`; Tokens in `web/src/styles/tokens.css` aus dem Design System; umschaltbare Designs (E-49) in `web/src/designs/` (Themes, Fieberanzeige, Tischgeometrie), CSS je Design in `web/src/styles/designs/`, Regeln dort immer unter `[data-design=…]`; Punkteregeln kommen vom Server (`punkte_regel`), nicht aus dem Client. Bausteine ansehen unter `/spiel/#galerie`.
+Frontend: Texte nur in `web/src/texts/de.ts`; Tokens in `web/src/styles/tokens.css` aus dem Design System; umschaltbare Designs (E-49) in `web/src/designs/` (Themes, Fieberanzeige, Tischgeometrie), CSS je Design in `web/src/styles/designs/`, Regeln dort immer unter `[data-design=…]`; Punkteregeln kommen vom Server (`punkte_regel`), nicht aus dem Client. Bausteine ansehen unter `/spiel/#galerie`. Landingpage (E-52): `web/landing.html`, `web/src/landing/`, CSS `web/src/styles/landing.css`; Impressumsangaben nur in `web/src/texts/impressum.ts` (Deploy bricht bei Platzhaltern ab).
 
 Regeltests tragen `@pytest.mark.rule("R-xx")`; `tests/engine/test_rule_coverage.py` prüft, dass jede Regel R-01 bis R-15 mindestens einen Test hat.

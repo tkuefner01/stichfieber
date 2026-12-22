@@ -157,7 +157,7 @@ Cloud Run behandelt WebSocket-Verbindungen wie lange HTTP-Anfragen und braucht d
 
 **Konto und Region:** eigenes privates Google-Konto mit eigenem Rechnungskonto, vollständig getrennt von Reinhardt; lokal ein eigenes `gcloud`-Konfigurationsprofil. Region europe-west1 (Belgien): EU, Preisstufe 1 und damit günstiger als Frankfurt (Stufe 2).
 
-**Adressen:** `stichfieber.de` (bei Strato registriert) und `www.stichfieber.de` zeigen per Cloud-Run-Domain-Mapping auf den Dienst, ohne Load Balancer. `stichfieber.de/spiel` ist das Spiel; `/` leitet vorerst dorthin um, eine Landingpage folgt später (E-27).
+**Adressen:** `stichfieber.de` (bei Strato registriert) und `www.stichfieber.de` zeigen per Cloud-Run-Domain-Mapping auf den Dienst, ohne Load Balancer. `stichfieber.de/spiel` ist das Spiel; unter `/` liegt die Landingpage, dazu `/impressum` und `/datenschutz` (E-52).
 
 **Kostenrahmen** (instanzbasierte Abrechnung, 1 vCPU, 512 MB; Freikontingent 240.000 vCPU-Sekunden und 450.000 GiB-Sekunden pro Monat und Rechnungskonto, das sind rund 66 Stunden Spielzeit):
 

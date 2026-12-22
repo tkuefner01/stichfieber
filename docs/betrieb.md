@@ -106,7 +106,7 @@ gcloud billing budgets create --billing-account=<RECHNUNGSKONTO> \
 scripts/deploy.sh
 ```
 
-Das Skript prüft Profil, Konto und Projekt, fragt nach und startet dann `gcloud builds submit` mit `infra/cloudbuild.yaml`: Image bauen (Dockerfile im Wurzelverzeichnis), in die Artifact Registry schieben, Cloud Run ausrollen. Am Ende zeigt es die Adresse `https://stichfieber-….run.app/spiel/` und ruft `/api/status` auf (`/healthz` ist bei Cloud Run für Google selbst reserviert).
+Das Skript prüft Profil, Konto und Projekt und ob das Impressum vollständig ist (keine `[Platzhalter]` mehr in `web/src/texts/impressum.ts`, E-52), fragt nach und startet dann `gcloud builds submit` mit `infra/cloudbuild.yaml`: Image bauen (Dockerfile im Wurzelverzeichnis), in die Artifact Registry schieben, Cloud Run ausrollen. Am Ende zeigt es die Adresse `https://stichfieber-….run.app/` (Landingpage, Spiel unter `/spiel/`) und ruft `/api/status` auf (`/healthz` ist bei Cloud Run für Google selbst reserviert).
 
 **Öffentlich erreichbar** ist der Dienst über `--no-invoker-iam-check` statt `--allow-unauthenticated`: Die Organisation erlaubt in IAM-Richtlinien nur Mitglieder der eigenen Domain (`iam.allowedPolicyMemberDomains`), eine Freigabe für `allUsers` scheitert deshalb. Die Organisationsrichtlinie bleibt unverändert; die Abschaltung der Aufruferprüfung gilt nur für diesen Dienst.
 
