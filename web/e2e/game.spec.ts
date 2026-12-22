@@ -15,7 +15,7 @@ interface Player {
 
 const pageErrors: string[] = [];
 
-async function phone(browser: Browser, width?: number, motion?: "an" | "aus", design?: "fieberglas"): Promise<Page> {
+async function phone(browser: Browser, width?: number, motion?: "an" | "aus", design?: "fieberglas" | "nachtrunde"): Promise<Page> {
   const context = await browser.newContext({
     ...test.info().project.use,
     ...(width ? { viewport: { width, height: 740 } } : {}),
@@ -161,12 +161,12 @@ async function step(player: Player): Promise<boolean> {
 
 test("4 Handys spielen eine ganze Partie", async ({ browser }) => {
   // Clara (narrow phone) plays without animations, the others with them.
-  // E-49: Bernd and Dieter (narrow) use the design "Fieberglas"; the hand must fit there too.
+  // E-49: Bernd uses the design "Fieberglas", Dieter (narrow) "Nachtrunde" (E-54); the hand must fit there too.
   const pages = [
     await phone(browser),
     await phone(browser, undefined, undefined, "fieberglas"),
     await phone(browser, 360, "aus"),
-    await phone(browser, 360, undefined, "fieberglas"),
+    await phone(browser, 360, undefined, "nachtrunde"),
   ];
 
   const players: Player[] = pages.map((page, i) => ({ name: NAMES[i]!, page, host: i === 0, shots: new Set() }));
@@ -210,6 +210,12 @@ test("4 Handys spielen eine ganze Partie", async ({ browser }) => {
   await expect(host!.page.locator("html")).toHaveAttribute("data-design", "fieberglas");
   await expect(host!.page.locator("[data-theme-wahl=abendlicht]")).toBeVisible();
   await expect(host!.page.locator("[data-theme-wahl=creme]")).toHaveCount(0);
+  // E-54: Nachtrunde brings its four themes.
+  await designChoice("nachtrunde").click();
+  await expect(host!.page.locator("html")).toHaveAttribute("data-design", "nachtrunde");
+  for (const theme of ["nachtrunde", "morgen", "blaustunde", "weinrot"])
+    await expect(host!.page.locator(`[data-theme-wahl=${theme}]`)).toBeVisible();
+  await expect(host!.page.locator("[data-theme-wahl=abendlicht]")).toHaveCount(0);
   await designChoice("stichfieber").click();
   await expect(host!.page.locator("html")).toHaveAttribute("data-design", "stichfieber");
   await host!.page.keyboard.press("Escape");

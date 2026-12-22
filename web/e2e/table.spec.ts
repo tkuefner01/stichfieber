@@ -152,10 +152,10 @@ test("Tablet als Tisch mit drei Handys, eines von außerhalb", async ({ browser,
 
     // A second tablet joins by code during the first round; it only shows the game.
     if (!second && phase === "stiche") {
-      // E-49: the second tablet shows the design "Fieberglas".
+      // E-49, E-54: the second tablet shows the design "Nachtrunde".
       const ctx = await browser.newContext({ ...devices["iPad (gen 7) landscape"] });
       await ctx.addInitScript(() =>
-        localStorage.setItem("stichfieber:einstellungen", JSON.stringify({ sound: true, motion: "system", theme: "system", design: "fieberglas" })),
+        localStorage.setItem("stichfieber:einstellungen", JSON.stringify({ sound: true, motion: "system", theme: "system", design: "nachtrunde" })),
       );
       second = await ctx.newPage();
       watch(second, "zweiter Tisch");
@@ -165,8 +165,8 @@ test("Tablet als Tisch mit drei Handys, eines von außerhalb", async ({ browser,
       await second.getByTestId("tisch-beitreten").click();
       await expect(second.getByTestId("tisch")).toBeVisible();
       await expect(second.locator("html")).toHaveAttribute("data-rolle", "tisch");
-      await expect(second.locator("html")).toHaveAttribute("data-design", "fieberglas");
-      await second.screenshot({ path: `${SHOTS}/zweiter-tisch-fieberglas.png` });
+      await expect(second.locator("html")).toHaveAttribute("data-design", "nachtrunde");
+      await second.screenshot({ path: `${SHOTS}/zweiter-tisch-nachtrunde.png` });
       // E-51: the home button leads to the start page; the session stays and leads back.
       await second.getByTestId("startseite").click();
       await expect(second.getByTestId("zurueck")).toContainText(code);
