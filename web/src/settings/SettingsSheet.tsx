@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "preact/hooks";
+import { useEffect, useRef, useState } from "preact/hooks";
 import { t } from "../texts/de";
 import { updateSettings, useSettings, type MotionSetting, type ThemeSetting } from "./settings";
 import { THEMES, type ThemeId } from "./themes";
@@ -28,8 +28,62 @@ function Choice<T extends string>({ name, value, options, onChange }: { name: st
   );
 }
 
-/** E-29: sound, motion and theme for this device. */
-export function SettingsSheet({ onClose, onSoundTest }: { onClose: () => void; onSoundTest?: () => void }) {
+/** A game action in the sheet (E-44, E-45); each one asks once before it runs. */
+export interface GameAction {
+  label: string;
+  confirm: string;
+  run: () => void;
+  testId: string;
+  danger?: boolean;
+}
+
+function GameActions({ actions, onDone }: { actions: GameAction[]; onDone: () => void }) {
+  const [asking, setAsking] = useState<GameAction | null>(null);
+  if (asking) {
+    return (
+      <div class="nachfrage" role="alertdialog" data-testid="spiel-nachfrage">
+        <p>{asking.confirm}</p>
+        <div class="reihe">
+          <button type="button" class="sf-btn" onClick={() => setAsking(null)}>
+            {t.settings.cancel}
+          </button>
+          <button
+            type="button"
+            class="sf-btn primaer"
+            data-testid="spiel-bestaetigen"
+            onClick={() => {
+              asking.run();
+              setAsking(null);
+              onDone();
+            }}
+          >
+            {t.settings.confirm}
+          </button>
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div class="spiel-aktionen">
+      {actions.map((a) => (
+        <button key={a.testId + a.label} type="button" class={a.danger ? "sf-btn gefahr" : "sf-btn"} data-testid={a.testId} onClick={() => setAsking(a)}>
+          {a.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** E-29: sound, motion and theme for this device; game actions on top when there are any. */
+export function SettingsSheet({
+  onClose,
+  onSoundTest,
+  actions = [],
+}: {
+  onClose: () => void;
+  onSoundTest?: () => void;
+  actions?: GameAction[];
+}) {
   const settings = useSettings();
   const closeRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -48,6 +102,13 @@ export function SettingsSheet({ onClose, onSoundTest }: { onClose: () => void; o
             {t.settings.close}
           </button>
         </header>
+
+        {actions.length > 0 && (
+          <>
+            <h3>{t.settings.game}</h3>
+            <GameActions actions={actions} onDone={onClose} />
+          </>
+        )}
 
         <h3>{t.settings.sound}</h3>
         <div class="reihe-mit">

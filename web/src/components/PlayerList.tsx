@@ -20,7 +20,7 @@ export function PlayerList({ players, hostId, meId, canEdit, onMove, onRemove }:
           <span class="wer">
             {p.spitzname}{" "}
             <small>
-              {[p.id === meId ? t.lobby.you : "", p.id === hostId ? t.lobby.host : "", p.computer ? t.lobby.computer : ""]
+              {[p.id === meId ? t.lobby.you : "", p.id === hostId ? t.lobby.host : "", p.computer ? t.lobby.computer : "", p.vertreten ? t.lobby.standingIn : ""]
                 .filter(Boolean)
                 .join(", ")}
             </small>

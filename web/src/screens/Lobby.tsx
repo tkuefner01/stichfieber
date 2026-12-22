@@ -4,6 +4,7 @@ import { PlayerList } from "../components/PlayerList";
 import type { PlayerInfo, View } from "../net/protocol";
 import type { Game } from "../state/useGame";
 import { t } from "../texts/de";
+import { StandInPanel } from "./Game";
 
 export function joinLink(room: string): string {
   return `${location.origin}/spiel/?raum=${room}`;
@@ -60,6 +61,7 @@ export function Lobby({ view, game }: { view: View; game: Game }) {
       </header>
 
       <LobbyPlayers view={view} game={game} />
+      {view.ich?.vertreten && <StandInPanel game={game} />}
 
       <footer class="fuss">
         {count < 3 && <p class="klein">{t.lobby.needMore(3 - count)}</p>}

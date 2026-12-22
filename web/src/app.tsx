@@ -4,7 +4,7 @@ import { Gallery } from "./gallery";
 import { playSound } from "./lib/sound";
 import type { Phase } from "./net/protocol";
 import { motionEnabled } from "./settings/settings";
-import { GearButton, SettingsSheet } from "./settings/SettingsSheet";
+import { GearButton, SettingsSheet, type GameAction } from "./settings/SettingsSheet";
 import { End } from "./screens/End";
 import { GameScreen } from "./screens/Game";
 import { Lobby } from "./screens/Lobby";
@@ -12,7 +12,7 @@ import { TableGame } from "./screens/TableGame";
 import { TableLobby } from "./screens/TableLobby";
 import { Scoring } from "./screens/Scoring";
 import { Start, Wordmark } from "./screens/Start";
-import { sessions, useGame } from "./state/useGame";
+import { sessions, useGame, type Game } from "./state/useGame";
 import { t } from "./texts/de";
 
 function useHash(): string {
@@ -95,10 +95,40 @@ export function App() {
       )}
       {screen}
       <GearButton onClick={() => setSettingsOpen(true)} />
-      {settingsOpen && <SettingsSheet onClose={() => setSettingsOpen(false)} onSoundTest={() => playSound("dran")} />}
+      {settingsOpen && (
+        <SettingsSheet onClose={() => setSettingsOpen(false)} onSoundTest={() => playSound("dran")} actions={gameActions(game)} />
+      )}
       <Toasts items={game.toasts} />
     </>
   );
+}
+
+/** Leave the game, end it, let the computer stand in, close the room (E-44 to E-46). */
+function gameActions(game: Game): GameAction[] {
+  const view = game.view;
+  if (!view || game.fatal) return [];
+  const actions: GameAction[] = [];
+  const running = view.phase !== "lobby";
+  if (running && view.ich && !view.ich.vertreten) {
+    actions.push({ label: t.settings.leave, confirm: t.settings.leaveConfirm, run: () => game.act("verlassen"), testId: "spiel-verlassen" });
+  }
+  const host = view.gastgeber_aktionen;
+  if (host) {
+    for (const id of host.vertreten ?? []) {
+      const name = view.spieler.find((p) => p.id === id)?.spitzname ?? "?";
+      actions.push({
+        label: t.settings.standIn(name),
+        confirm: t.settings.standInConfirm(name),
+        run: () => game.act("vertreten", { spieler: id }),
+        testId: "computer-uebernimmt",
+      });
+    }
+    if (host.abbrechen) {
+      actions.push({ label: t.settings.end, confirm: t.settings.endConfirm, run: () => game.act("abbrechen"), testId: "spiel-beenden" });
+    }
+    actions.push({ label: t.settings.closeRoom, confirm: t.settings.closeConfirm, run: () => game.act("schliessen"), testId: "raum-schliessen", danger: true });
+  }
+  return actions;
 }
 
 export const TRICK_END_PAUSE_MS = { motion: 2100, still: 1500 };

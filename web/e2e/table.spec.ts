@@ -177,5 +177,14 @@ test("Tablet als Tisch mit drei Handys, eines von außerhalb", async ({ browser,
   console.log("Tisch:", winnerOnTable, "| Handy:", winnerOnPhone);
   expect(winnerOnTable).toBeTruthy();
   expect(reloaded, "Tablet hat einmal neu geladen").toBe(true);
+
+  // E-44: the table ends the game from the settings sheet; everybody is back in the lobby.
+  await tablet.getByTestId("einstellungen").click();
+  await shot(tablet, "8-spiel-beenden");
+  await tablet.getByTestId("spiel-beenden").click();
+  await tablet.getByTestId("spiel-bestaetigen").click();
+  await expect(tablet.locator("main[data-phase=lobby]")).toBeVisible();
+  for (const p of phones) await expect(p.getByTestId("spielerliste")).toBeVisible();
+  await expect(tablet.locator("[data-testid=spielerliste] li")).toHaveCount(3);
   expect(pageErrors, "Seitenfehler").toEqual([]);
 });

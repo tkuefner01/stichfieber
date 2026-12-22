@@ -10,6 +10,7 @@ export interface PlayerInfo {
   verbunden: boolean;
   sitz: number | null;
   computer?: boolean;
+  vertreten?: boolean;
   punkte?: number;
   aussetzen_in_folge?: number;
   karten?: number;
@@ -57,8 +58,15 @@ export interface View {
   sieger: number[];
   tisch_verbunden: boolean;
   punkte_regel: { stich: number; ohne_stich: number } | null;
-  ich?: { spieler_id: string; sitz: number | null; hand: CardCode[]; erlaubt: Allowed | null };
-  gastgeber_aktionen?: { start: boolean; computer?: boolean; weiter: boolean; neues_spiel: boolean };
+  ich?: { spieler_id: string; sitz: number | null; hand: CardCode[]; erlaubt: Allowed | null; vertreten?: boolean };
+  gastgeber_aktionen?: {
+    start: boolean;
+    computer?: boolean;
+    weiter: boolean;
+    neues_spiel: boolean;
+    abbrechen?: boolean;
+    vertreten?: string[];
+  };
 }
 
 export interface Welcome {
@@ -86,7 +94,13 @@ export interface ErrorMessage {
   aktion_id: string | null;
 }
 
-export type ServerMessage = View | Welcome | GameEvent | ErrorMessage | { typ: "pong" };
+/** This table device is host now (E-46). */
+export interface HostHandover {
+  typ: "gastgeber";
+  gastgeber_token: string;
+}
+
+export type ServerMessage = View | Welcome | GameEvent | ErrorMessage | HostHandover | { typ: "pong" };
 
 export type ActionKind =
   | "reihenfolge"
@@ -99,6 +113,10 @@ export type ActionKind =
   | "karte"
   | "weiter"
   | "neues_spiel"
+  | "abbrechen"
+  | "verlassen"
+  | "vertreten"
+  | "zurueck"
   | "schliessen";
 
 /** Errors after which reconnecting makes no sense. */

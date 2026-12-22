@@ -22,6 +22,8 @@ export function deadlineOf(view: View, receivedAt: number): number | null {
 
 export function statusText(view: View, meSeat: number | null): string {
   if (view.am_zug === null) return "";
+  const actor = view.spieler.find((p) => p.sitz === view.am_zug);
+  if (actor?.vertreten) return view.am_zug === meSeat ? t.game.standInMeStatus : t.game.standIn(actor.spitzname);
   if (view.am_zug === meSeat) return t.game.yourTurn;
   const name = nameOfSeat(view, view.am_zug, meSeat);
   if (view.spieler.find((p) => p.sitz === view.am_zug)?.computer) return t.game.thinking(name);
@@ -104,7 +106,8 @@ export function GameScreen({ view, game }: { view: View; game: Game }) {
   const meSeat = me?.sitz ?? null;
   const myPlayer = view.spieler.find((p) => p.sitz === meSeat);
   const allowed = me?.erlaubt ?? null;
-  const myTurn = meSeat !== null && view.am_zug === meSeat;
+  const standIn = !!me?.vertreten;
+  const myTurn = meSeat !== null && view.am_zug === meSeat && !standIn;
   const [boardShown, toggleBoard] = useBoardToggle(view.tisch_verbunden);
   const [selected, setSelected] = useState<CardCode[]>([]);
   const deadline = deadlineOf(view, game.receivedAt);
@@ -162,7 +165,8 @@ export function GameScreen({ view, game }: { view: View; game: Game }) {
         </div>
       </section>
 
-      <section class="aktion" data-testid="aktion">
+      {standIn && <StandInPanel game={game} />}
+      <section class="aktion" data-testid="aktion" hidden={standIn}>
         {view.phase === "trumpf" && allowed?.trumpf && (
           <>
             <h3>{t.trump.choose}</h3>
@@ -231,5 +235,23 @@ export function GameScreen({ view, game }: { view: View; game: Game }) {
         />
       </section>
     </main>
+  );
+}
+
+/** E-45: the computer plays this seat; the player may come back or leave for good. */
+export function StandInPanel({ game }: { game: Game }) {
+  return (
+    <section class="aktion vertreten" data-testid="vertreten">
+      <h3>{t.game.standInMe}</h3>
+      <p class="klein">{t.game.standInNote}</p>
+      <div class="reihe">
+        <Button kind="leise" onClick={game.leave}>
+          {t.end.leave}
+        </Button>
+        <Button kind="primaer" onClick={() => game.act("zurueck")} testId="wieder-einsteigen">
+          {t.game.comeBack}
+        </Button>
+      </div>
+    </section>
   );
 }

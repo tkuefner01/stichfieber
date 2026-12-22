@@ -41,6 +41,7 @@ const players: PlayerInfo[] = [
     id: "c",
     spitzname: "Clara-Sophie",
     verbunden: false,
+    vertreten: true,
     sitz: 2,
     punkte: 24,
     aktiv: false,

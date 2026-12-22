@@ -145,6 +145,17 @@ export class GameConnection {
         }
         this.handlers.onError(message);
         break;
+      case "gastgeber": {
+        const current = this.session;
+        this.sessions.save({
+          room: this.join.room,
+          token: current?.token ?? null,
+          hostToken: message.gastgeber_token,
+          nickname: current?.nickname ?? null,
+          role: this.join.role,
+        });
+        break;
+      }
       case "pong":
         break;
     }

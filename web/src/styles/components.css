@@ -1032,3 +1032,20 @@ html[data-motion="aus"] *::after {
     opacity: 0;
   }
 }
+
+/* Game actions in the settings sheet (E-44, E-45). */
+.blatt .spiel-aktionen {
+  display: grid;
+  gap: var(--space-2);
+}
+.blatt .sf-btn.gefahr {
+  color: var(--rot-tief);
+}
+
+/* E-45: the computer plays for me. */
+.aktion.vertreten {
+  text-align: center;
+}
+.aktion.vertreten .reihe {
+  justify-content: center;
+}

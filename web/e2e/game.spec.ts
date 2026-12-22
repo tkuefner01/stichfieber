@@ -241,6 +241,7 @@ test("Allein gegen zwei Computer bis zur Wertung", async ({ browser }) => {
   await page.getByTestId("start").click();
 
   let thinking = false;
+  let leftOnce = false;
   for (let tick = 0; ; tick++) {
     expect(tick, "Wertung kommt nicht").toBeLessThan(5_000);
     const main = page.locator("main[data-phase]");
@@ -253,10 +254,30 @@ test("Allein gegen zwei Computer bis zur Wertung", async ({ browser }) => {
         await page.screenshot({ path: `${SHOTS}/2-computer-ueberlegt.png` });
       }
     }
+    // E-45: once, the player leaves; the computer plays the seat, then the player comes back.
+    if (thinking && !leftOnce && (await main.getAttribute("data-phase").catch(() => null)) === "stiche") {
+      leftOnce = true;
+      await page.getByTestId("einstellungen").click();
+      await page.getByTestId("spiel-verlassen").click();
+      await page.getByTestId("spiel-bestaetigen").click();
+      await expect(page.getByTestId("vertreten")).toBeVisible();
+      const before = Number(await main.getAttribute("data-version"));
+      await page.waitForFunction(
+        (v) => Number(document.querySelector("main[data-phase]")?.getAttribute("data-version")) >= v + 2,
+        before,
+        { timeout: 20_000 },
+      );
+      await expect(page.locator("main[data-phase]")).toHaveAttribute("data-am-zug", "nein");
+      await page.screenshot({ path: `${SHOTS}/3-computer-spielt-fuer-mich.png` });
+      await page.getByTestId("wieder-einsteigen").click();
+      await expect(page.getByTestId("vertreten")).toHaveCount(0);
+      continue;
+    }
     await step(player);
     await page.waitForTimeout(100);
   }
   expect(thinking, "Statuszeile zeigt „überlegt …“").toBe(true);
+  expect(leftOnce, "Spieler hat das Spiel einmal verlassen").toBe(true);
   await expect(page.getByTestId("wertung")).toContainText("Computer");
   expect(pageErrors, "Seitenfehler").toEqual([]);
 });
