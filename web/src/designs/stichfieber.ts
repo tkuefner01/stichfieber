@@ -1,6 +1,6 @@
 // Design "Stichfieber" (E-26, E-30): the original design system, default (E-49).
 
-import { seatPosition, trickOffset } from "../lib/table";
+import { rimTable } from "../lib/table";
 import type { Theme, ThemeId } from "../settings/themes";
 import type { Design } from "./types";
 
@@ -120,6 +120,5 @@ export const STICHFIEBER: Design = {
   dark: "dunkel",
   fever: "segmente",
   handScale: 0.8,
-  table: (count) =>
-    Array.from({ length: count }, (_, i) => ({ seat: seatPosition(i, count), card: trickOffset(i, count) })),
+  table: rimTable, // E-53
 };

@@ -591,14 +591,15 @@ html[data-rolle="tisch"] body {
   position: relative;
   min-height: 0;
 }
-/* The table: a padded rail, felt in a pool of light, floating on a deep soft shadow. */
+/* The table: a padded rail, felt in a pool of light, floating on a deep soft shadow.
+   Placed as FELT in lib/table.ts (E-53): large, the seats sit on its rim. */
 .tischflaeche .oval {
   position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 54%;
-  height: 66%;
-  transform: translate(-50%, -50%);
+  left: 14%;
+  top: 9%;
+  width: 72%;
+  height: 82%;
+  isolation: isolate; /* keeps the felt (::before) above the rail */
   border-radius: 50%;
   background: linear-gradient(180deg, #5b463a 0%, #3a2c25 55%, #2a201b 100%);
   box-shadow:
@@ -620,18 +621,18 @@ html[data-rolle="tisch"] body {
     inset 0 -40px 80px rgb(0 0 0 / 24%);
 }
 .oval .stichkarte .sf-card {
-  --k: 0.95;
+  --k: 0.85;
 }
 /* Lower tablets (1024×768): a bit smaller so five fit without overlapping. */
 @media (max-height: 820px) {
   .oval .stichkarte .sf-card {
-    --k: 0.78;
+    --k: 0.72;
   }
 }
 .oval .stichkarte {
   position: absolute;
   margin: 0;
-  transform: translate(-50%, -50%);
+  transform: translate(-50%, -50%) rotate(var(--rot, 0deg));
   z-index: 1;
 }
 .oval .stichkarte.gewinner {
@@ -676,7 +677,7 @@ html[data-rolle="tisch"] body {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  z-index: 2;
+  z-index: 3; /* above the felt and the cards */
   transition:
     box-shadow 0.25s ease,
     opacity 0.25s ease;

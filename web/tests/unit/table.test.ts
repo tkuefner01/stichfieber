@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { seatPosition, trickOffset } from "../../src/lib/table";
+import { FELT, seatPosition, trickOffset } from "../../src/lib/table";
 
-describe("round table geometry (E-32)", () => {
+describe("round table geometry (E-32, E-53)", () => {
   it("puts the first seat at the bottom centre", () => {
     for (const n of [3, 4, 5]) {
       expect(seatPosition(0, n).x).toBeCloseTo(50);
@@ -22,10 +22,10 @@ describe("round table geometry (E-32)", () => {
     for (const n of [3, 4, 5]) {
       const seats = Array.from({ length: n }, (_, i) => seatPosition(i, n));
       for (const p of seats) {
-        expect(p.x).toBeGreaterThanOrEqual(10);
-        expect(p.x).toBeLessThanOrEqual(90);
-        expect(p.y).toBeGreaterThanOrEqual(10);
-        expect(p.y).toBeLessThanOrEqual(90);
+        expect(p.x).toBeGreaterThanOrEqual(8);
+        expect(p.x).toBeLessThanOrEqual(92);
+        expect(p.y).toBeGreaterThanOrEqual(8);
+        expect(p.y).toBeLessThanOrEqual(92);
       }
       const cards = Array.from({ length: n }, (_, i) => trickOffset(i, n));
       for (let i = 0; i < n; i++)
@@ -40,7 +40,8 @@ describe("round table geometry (E-32)", () => {
     for (const n of [3, 4, 5])
       for (let i = 0; i < n; i++) {
         const seat = seatPosition(i, n);
-        const card = trickOffset(i, n);
+        const c = trickOffset(i, n); // felt percent → table-area percent
+        const card = { x: FELT.left + (c.x / 100) * FELT.width, y: FELT.top + (c.y / 100) * FELT.height };
         expect(Math.hypot(card.x - seat.x, card.y - seat.y)).toBeLessThan(Math.hypot(50 - seat.x, 50 - seat.y));
       }
   });

@@ -613,12 +613,8 @@
   color: var(--ink);
 }
 
-/* Oval felt 56 % × 60 % with a soft rim; positions come from designs/fieberglas.ts */
+/* Felt with a soft rim; size and positions from lib/table.ts (E-53) */
 [data-design="fieberglas"] .tischflaeche .oval {
-  width: 56%;
-  height: 60%;
-  min-width: 380px;
-  min-height: 240px;
   background: radial-gradient(ellipse at 50% 48%, var(--felt-light) 0%, var(--felt) 78%);
   box-shadow:
     0 0 0 10px var(--felt-border),
@@ -627,16 +623,8 @@
 [data-design="fieberglas"] .tischflaeche .oval::before {
   display: none;
 }
-[data-design="fieberglas"] .oval .stichkarte {
-  transform: translate(-50%, -50%) rotate(var(--rot, 0deg));
-}
 [data-design="fieberglas"] .oval .stichkarte .sf-card {
-  --k: 0.58; /* 68 × 100 px */
-}
-@media (max-height: 820px) {
-  [data-design="fieberglas"] .oval .stichkarte .sf-card {
-    --k: 0.58;
-  }
+  --k: 0.72; /* 85 × 131 px */
 }
 [data-design="fieberglas"] .oval .stichkarte.gewinner .sf-card {
   box-shadow:

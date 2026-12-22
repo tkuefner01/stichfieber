@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { DESIGNS } from "../../src/designs";
-import { OVAL, fieberglasTable } from "../../src/designs/fieberglas";
 import { barFill, feverTier, tubePosition } from "../../src/lib/fever";
+import { FELT } from "../../src/lib/table";
 
 describe("fever glass (E-49)", () => {
   it("maps points to the Fieberglas tiers", () => {
@@ -27,13 +27,17 @@ describe("fever glass (E-49)", () => {
 
 /** Table area of a 1024 × 768 tablet below the 56 px top bar and the padding. */
 const AREA = { w: 1024 - 36, h: 768 - 56 - 18 };
-const SEAT = { w: 172, h: 64 };
+/** Seat plates and table cards on that tablet (screens.css, fieberglas.css). */
+const SIZES = {
+  stichfieber: { seat: { w: 235, h: 120 }, card: { w: 85, h: 131 } },
+  fieberglas: { seat: { w: 172, h: 64 }, card: { w: 85, h: 131 } },
+};
 
 function insideOval(p: { x: number; y: number }): number {
-  return ((p.x - 50) / 50) ** 2 + ((p.y - 50) / 50) ** 2; // < 1 inside, card coordinates are oval percent
+  return ((p.x - 50) / 50) ** 2 + ((p.y - 50) / 50) ** 2; // < 1 inside, coordinates in felt percent
 }
 
-describe("table geometry (E-32, E-49)", () => {
+describe("table geometry (E-32, E-49, E-53)", () => {
   for (const design of Object.values(DESIGNS)) {
     for (const count of [3, 4, 5]) {
       it(`${design!.id}, ${count} players: seat 0 at the bottom, then clockwise`, () => {
@@ -45,26 +49,34 @@ describe("table geometry (E-32, E-49)", () => {
         const norm = angles.map((a) => (a - angles[0]! + 720) % 360);
         for (let i = 1; i < count; i++) expect(norm[i]!).toBeGreaterThan(norm[i - 1]!);
       });
-    }
-  }
 
-  for (const count of [3, 4, 5]) {
-    it(`fieberglas, ${count} players: cards inside the oval, seats outside, seats apart`, () => {
-      const places = fieberglasTable(count);
-      for (const p of places) {
-        expect(insideOval(p.card), `card ${JSON.stringify(p.card)}`).toBeLessThan(1);
-        const inOval = {
-          x: ((p.seat.x - (50 - OVAL.width / 2)) / OVAL.width) * 100,
-          y: ((p.seat.y - (50 - OVAL.height / 2)) / OVAL.height) * 100,
-        };
-        expect(insideOval(inOval), `seat ${JSON.stringify(p.seat)}`).toBeGreaterThan(1);
-      }
-      const boxes = places.map((p) => ({ x: (p.seat.x / 100) * AREA.w, y: (p.seat.y / 100) * AREA.h }));
-      for (let i = 0; i < count; i++)
-        for (let j = i + 1; j < count; j++) {
-          const apart = Math.abs(boxes[i]!.x - boxes[j]!.x) >= SEAT.w || Math.abs(boxes[i]!.y - boxes[j]!.y) >= SEAT.h;
-          expect(apart, `seats ${i} and ${j}`).toBe(true);
+      it(`${design!.id}, ${count} players: cards on the felt, seats on its rim, nothing overlaps`, () => {
+        const size = SIZES[design!.id];
+        const places = design!.table(count);
+        const px = (p: { x: number; y: number }) => ({ x: (p.x / 100) * AREA.w, y: (p.y / 100) * AREA.h });
+        const seats = places.map((p) => px(p.seat));
+        const cards = places.map((p) =>
+          px({ x: FELT.left + (p.card.x / 100) * FELT.width, y: FELT.top + (p.card.y / 100) * FELT.height }),
+        );
+        for (const p of places) {
+          expect(insideOval(p.card), `card ${JSON.stringify(p.card)}`).toBeLessThan(0.6);
+          const onFelt = { x: ((p.seat.x - FELT.left) / FELT.width) * 100, y: ((p.seat.y - FELT.top) / FELT.height) * 100 };
+          expect(insideOval(onFelt), `seat ${JSON.stringify(p.seat)}`).toBeGreaterThan(0.9);
         }
-    });
+        const apart = (a: { x: number; y: number }, b: { x: number; y: number }, w: number, h: number) =>
+          Math.abs(a.x - b.x) >= w || Math.abs(a.y - b.y) >= h;
+        for (let i = 0; i < count; i++) {
+          for (let j = i + 1; j < count; j++) {
+            expect(apart(seats[i]!, seats[j]!, size.seat.w, size.seat.h), `seats ${i} and ${j}`).toBe(true);
+            expect(apart(cards[i]!, cards[j]!, size.card.w * 0.6, size.card.h * 0.6), `cards ${i} and ${j}`).toBe(true);
+          }
+          for (let j = 0; j < count; j++) {
+            const w = (size.seat.w + size.card.w) / 2;
+            const h = (size.seat.h + size.card.h) / 2;
+            expect(apart(seats[i]!, cards[j]!, w, h), `seat ${i} and card ${j}`).toBe(true);
+          }
+        }
+      });
+    }
   }
 });
