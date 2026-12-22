@@ -112,7 +112,8 @@ export function Card({ code, scale, state, onClick, onSwipeUp, flipDelay, label 
           onClick();
         }}
         {...swipe.handlers}
-        disabled={state === "gesperrt"}
+        // Still tappable, so the game can say why (E-56); the server decides what is playable.
+        aria-disabled={state === "gesperrt" ? "true" : undefined}
         aria-label={name}
         aria-pressed={state === "gewaehlt" || state === "markiert"}
         data-karte={code}

@@ -9,6 +9,7 @@ import { Thermometer } from "../components/Thermometer";
 import { TrumpIndicator } from "../components/TrumpIndicator";
 import { sortHand } from "../lib/cards";
 import { feverLevel } from "../lib/fever";
+import { blockedCardText, openRules } from "../lib/help";
 import { rememberBox } from "../lib/motion";
 import { playSound } from "../lib/sound";
 import type { CardCode, PlayerInfo, SuitCode, View } from "../net/protocol";
@@ -86,8 +87,20 @@ function MeHeader({ view, player, boardShown, toggleBoard }: { view: View; playe
       <h1 class="ich-name">{player?.spitzname ?? ""}</h1>
       <div class="unterzeile">
         <span title={parts.join(", ")}>{parts.join(", ")}</span>
-        <button type="button" class="umschalter" onClick={toggleBoard} aria-expanded={boardShown} data-testid="spielfeld-schalter">
-          {boardShown ? t.game.hideBoard : t.game.showBoard}
+        {/* Short label with an arrow, so the header leaves room for the help button (E-56) */}
+        <button
+          type="button"
+          class="umschalter"
+          onClick={toggleBoard}
+          aria-expanded={boardShown}
+          aria-label={boardShown ? t.game.hideBoard : t.game.showBoard}
+          title={boardShown ? t.game.hideBoard : t.game.showBoard}
+          data-testid="spielfeld-schalter"
+        >
+          {t.game.boardToggle}
+          <span class="pfeil" aria-hidden="true">
+            ▾
+          </span>
         </button>
       </div>
       <Thermometer points={points} compact />
@@ -126,7 +139,12 @@ export function GameScreen({ view, game }: { view: View; game: Game }) {
 
   function onCard(code: CardCode) {
     if (view.phase === "stiche" && allowed?.karten) {
-      if (!playable.has(code)) return;
+      if (!playable.has(code)) {
+        // E-56: say why instead of ignoring the tap (R-02).
+        const why = blockedCardText(view, code);
+        if (why) game.notify(why, "info", "stiche");
+        return;
+      }
       if (selected[0] === code) play(code);
       else setSelected([code]);
     } else if (view.phase === "tauschen" && exchangeMax !== null) {
@@ -190,8 +208,16 @@ export function GameScreen({ view, game }: { view: View; game: Game }) {
             {view.trumpf && <TrumpIndicator suit={view.trumpf} rule={view.punkte_regel} />}
             <div class="reihe">
               <Button
-                onClick={() => game.act("entscheiden", { mitspielen: false })}
-                disabled={!allowed.entscheiden.aussetzen}
+                onClick={() => {
+                  const rule = allowed.entscheiden?.regel;
+                  // E-56: a blocked button explains itself; the server would refuse anyway.
+                  if (!allowed.entscheiden?.aussetzen) {
+                    game.notify((rule && t.game.blocked[rule]) || t.errors.generic, "info", "aussetzen");
+                    return;
+                  }
+                  game.act("entscheiden", { mitspielen: false });
+                }}
+                blocked={!allowed.entscheiden.aussetzen}
                 testId="aussetzen"
               >
                 {t.game.sitOut}
@@ -202,7 +228,10 @@ export function GameScreen({ view, game }: { view: View; game: Game }) {
             </div>
             {allowed.entscheiden.regel && (
               <p class="klein" data-regel={allowed.entscheiden.regel}>
-                {t.game.blocked[allowed.entscheiden.regel] ?? ""} ({allowed.entscheiden.regel})
+                {t.game.blocked[allowed.entscheiden.regel] ?? ""}{" "}
+                <button type="button" class="regel-link" onClick={() => openRules("aussetzen")} data-testid="warum">
+                  {t.help.why}
+                </button>
               </p>
             )}
           </>

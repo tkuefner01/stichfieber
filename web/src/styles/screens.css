@@ -318,6 +318,15 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* A hint with a reason and a link to the rules may take two lines and more width (E-56). */
+.spiel ~ .sf-toasts:has(.regel-link) {
+  max-width: calc(min(100vw, 520px) - 2 * var(--space-4) - 104px);
+}
+.spiel ~ .sf-toasts .sf-toast:has(.regel-link) {
+  white-space: normal;
+  overflow: visible;
+  border-radius: 14px;
+}
 
 /* ---------- Wertung: Zeilen ohne Kästen ---------- */
 /* Room above the heading for the note and the gear button. */

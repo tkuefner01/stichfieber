@@ -369,7 +369,7 @@
 [data-design="nachtrunde"] .unterzeile {
   font: 400 13px/18px var(--font-text);
   margin-bottom: 0;
-  padding-right: 52px; /* clear of the gear button */
+  padding-right: 104px; /* clear of the help and gear buttons (E-56) */
 }
 [data-design="nachtrunde"] .umschalter {
   font: 700 12px/18px var(--font-text);
@@ -388,7 +388,7 @@
 /* The score pill sits next to the name, left of the gear button */
 [data-design="nachtrunde"] .ich-kopf .sf-fieber.fg .fg-chip {
   position: absolute;
-  right: 52px;
+  right: 104px; /* left of the help button (E-56) */
   bottom: calc(100% + 30px);
   font-size: 15px;
   padding: 3px 12px;
@@ -502,6 +502,8 @@
   top: calc(env(safe-area-inset-top) + 92px);
   left: 50%;
   transform: translateX(-50%);
+  right: auto;
+  width: max-content;
   max-width: calc(min(100vw, 520px) - 48px);
   align-items: center;
 }

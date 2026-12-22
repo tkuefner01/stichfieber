@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { helpSection, ruleSection, SECTIONS } from "../../src/lib/help";
+import { blockedCardText, helpSection, ruleSection, SECTIONS } from "../../src/lib/help";
 import { t } from "../../src/texts/de";
 
 describe("help (E-56)", () => {
@@ -29,5 +29,14 @@ describe("help (E-56)", () => {
 
   it("has a title for every section", () => {
     for (const id of SECTIONS) expect(t.rules.sections[id]).toBeTruthy();
+  });
+});
+
+describe("why hints (E-56)", () => {
+  it("names the suit that must be followed (R-02)", () => {
+    const view = { stich: [{ sitz: 1, karte: "P-K" }] };
+    expect(blockedCardText(view, "H-7")).toBe("Du musst Pik bedienen – du hast noch Pik auf der Hand.");
+    expect(blockedCardText(view, "P-7")).toBeNull();
+    expect(blockedCardText({ stich: [] }, "H-7")).toBeNull();
   });
 });

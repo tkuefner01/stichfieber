@@ -45,9 +45,9 @@ async function move(page: Page): Promise<boolean> {
     await page.getByTestId("tauschen").click();
   } else if (phase === "entscheiden") {
     const sitOut = page.getByTestId("aussetzen");
-    await ((await sitOut.isEnabled()) && random() < 0.25 ? sitOut : page.getByTestId("mitspielen")).click();
+    await ((await sitOut.getAttribute("aria-disabled")) !== "true" && random() < 0.25 ? sitOut : page.getByTestId("mitspielen")).click();
   } else if (phase === "stiche") {
-    await page.locator("[data-testid=hand] button.sf-card:not([disabled])").first().click();
+    await page.locator("[data-testid=hand] button.sf-card:not([aria-disabled=true])").first().click();
     await page.getByTestId("ausspielen").click();
   } else return false;
   await page.waitForFunction((v) => document.querySelector("main[data-phase]")?.getAttribute("data-version") !== v, version, {

@@ -1,6 +1,7 @@
 // App state: one connection to one room, the latest view and short notices.
 
 import { useCallback, useEffect, useRef, useState } from "preact/hooks";
+import { ruleSection, type RuleSection } from "../lib/help";
 import type { ToastItem } from "../components/Toast";
 import { eventText } from "../lib/events";
 import { playSound, soundFor } from "../lib/sound";
@@ -13,6 +14,7 @@ import { t } from "../texts/de";
 export const sessions = new SessionStore(window.localStorage);
 
 const TOAST_MS = 2500;
+const TOAST_RULE_MS = 5000;
 /** E-47: a device in the background disconnects after this long, so it does not keep the server busy. */
 export const BACKGROUND_PAUSE_MS = 2 * 60_000;
 
@@ -33,7 +35,7 @@ export interface Game {
   home(): void;
   /** Reconnect after an idle pause (E-47). */
   resume(): void;
-  notify(text: string, kind?: ToastItem["kind"]): void;
+  notify(text: string, kind?: ToastItem["kind"], rule?: RuleSection): void;
 }
 
 export interface JoinOptions {
@@ -53,10 +55,11 @@ export function useGame(): Game {
   const viewRef = useRef<View | null>(null);
   const nextId = useRef(1);
 
-  const notify = useCallback((text: string, kind: ToastItem["kind"] = "info") => {
+  const notify = useCallback((text: string, kind: ToastItem["kind"] = "info", rule?: RuleSection) => {
     const id = nextId.current++;
-    setToasts((items) => [...items.slice(-1), { id, text, kind }]);
-    window.setTimeout(() => setToasts((items) => items.filter((i) => i.id !== id)), TOAST_MS);
+    setToasts((items) => [...items.slice(-1), { id, text, kind, rule }]);
+    // A hint with a link to the rules stays long enough to reach it (E-56).
+    window.setTimeout(() => setToasts((items) => items.filter((i) => i.id !== id)), rule ? TOAST_RULE_MS : TOAST_MS);
   }, []);
 
   const join = useCallback(
@@ -92,7 +95,7 @@ export function useGame(): Game {
           },
           onError: (error) => {
             if (conn.status === "beendet") setFatal(error);
-            else if (error.code !== "veraltet" && error.code !== "pausiert") notify(error.text || t.errors.generic, "fehler");
+            else if (error.code !== "veraltet" && error.code !== "pausiert") notify(error.text || t.errors.generic, "fehler", ruleSection(error.regel) ?? undefined);
           },
           onStatus: setStatus,
         },

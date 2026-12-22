@@ -40,6 +40,7 @@ async function phone(browser: Browser, width?: number, motion?: "an" | "aus", de
 }
 
 let plays = 0;
+let whyShown = false; // E-56: a tap on a blocked card explained once
 
 /** Deterministic pseudo-random choices, so a failing run can be repeated. */
 let seed = 7;
@@ -110,13 +111,23 @@ async function step(player: Player): Promise<boolean> {
     case "entscheiden": {
       await shot(player, "4-entscheiden");
       const sitOut = page.getByTestId("aussetzen");
-      if ((await sitOut.isEnabled()) && random() < 0.3) await sitOut.click();
+      if ((await sitOut.getAttribute("aria-disabled")) !== "true" && random() < 0.3) await sitOut.click();
       else await page.getByTestId("mitspielen").click();
       break;
     }
     case "stiche": {
+      // E-56: a blocked card answers a tap with the reason and a way into the rules.
+      const blocked = page.locator("[data-testid=hand] button.sf-card[aria-disabled=true]");
+      if (!whyShown && (await blocked.count()) > 0) {
+        whyShown = true;
+        await blocked.first().click({ force: true }); // aria-disabled: Playwright would wait for "enabled"
+        await expect(page.getByTestId("hinweis").last()).toContainText("bedienen");
+        await expect(page.getByTestId("hinweis-regel")).toBeVisible();
+        await page.waitForTimeout(400); // let the hint fade in for the screenshot
+        await shot(player, "5c-warum");
+      }
       // E-28: all three ways to play a card – button, swipe up, tap twice.
-      const card = page.locator("[data-testid=hand] button.sf-card:not([disabled])").first();
+      const card = page.locator("[data-testid=hand] button.sf-card:not([aria-disabled=true])").first();
       const way = plays++ % 3;
       // The whole hand must be visible without scrolling (phones 390 x 844 and 360 x 740).
       const overflow = await page.evaluate(() => {

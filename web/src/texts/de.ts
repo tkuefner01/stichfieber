@@ -120,6 +120,7 @@ export const t = {
     out: "setzt aus",
     tricks: (n: number) => `${n} ${n === 1 ? "Stich" : "Stiche"}`,
     board: "Spielfeld",
+    boardToggle: "Mitspieler",
     showBoard: "Mitspieler zeigen",
     hideBoard: "Mitspieler ausblenden",
     trickWon: (name: string) => `${name} sticht!`,
@@ -246,6 +247,13 @@ export const t = {
 
   errors: {
     generic: "Da ist etwas schiefgegangen.",
+  },
+
+  /** Why a move is not allowed, with a way into the rules (E-56). */
+  help: {
+    mustFollow: (suit: string) => `Du musst ${suit} bedienen – du hast noch ${suit} auf der Hand.`,
+    seeRule: "Regel ansehen",
+    why: "Warum?",
   },
 
   // Landing page under / (E-52)

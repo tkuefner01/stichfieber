@@ -382,7 +382,8 @@ button.sf-trumpf:focus-visible {
   text-decoration-thickness: 1.5px;
   text-underline-offset: 4px;
 }
-.sf-btn:disabled {
+.sf-btn:disabled,
+.sf-btn[aria-disabled="true"] {
   opacity: 0.45;
   cursor: default;
 }
@@ -1319,4 +1320,39 @@ html:not([data-rolle="tisch"]) .sf-toasts {
   width: auto;
   transform: none;
   align-items: flex-start;
+}
+
+/* ---------------------------------------------------------------- why hints (E-56) */
+.regel-link {
+  display: inline;
+  margin-left: 0.4em;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+/* Enlarge the touch target without moving the text */
+.regel-link {
+  position: relative;
+}
+.regel-link::after {
+  content: "";
+  position: absolute;
+  inset: -10px -6px;
+}
+.sf-toast:has(.regel-link) {
+  pointer-events: auto;
+}
+.umschalter .pfeil {
+  display: inline-block;
+  margin-left: 0.3em;
+  transition: transform 0.15s ease;
+}
+.umschalter[aria-expanded="true"] .pfeil {
+  transform: rotate(180deg);
 }

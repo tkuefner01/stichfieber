@@ -1,5 +1,7 @@
 /** Help in the game (E-56): which part of the rules fits the moment, and why a move is not allowed. */
-import type { Phase } from "../net/protocol";
+import type { CardCode, Phase, View } from "../net/protocol";
+import { t } from "../texts/de";
+import { parseCard } from "./cards";
 
 export type RuleSection = "ziel" | "ablauf" | "tauschen" | "aussetzen" | "stiche" | "wertung" | "karten" | "zeichen";
 
@@ -35,6 +37,18 @@ export function ruleSection(rule: string | null | undefined): RuleSection | null
   if (n <= 13) return "wertung";
   if (n === 14) return "ziel";
   return "ablauf";
+}
+
+/**
+ * Why a card in the hand cannot be played (R-02): the led suit must be followed.
+ * Uses only the open trick; the server decided which cards are playable.
+ */
+export function blockedCardText(view: Pick<View, "stich">, code: CardCode): string | null {
+  const led = view.stich[0];
+  if (!led) return null;
+  const suit = parseCard(led.karte).suit;
+  if (parseCard(code).suit === suit) return null;
+  return t.help.mustFollow(t.suits[suit]);
 }
 
 const OPEN_EVENT = "sf-regeln";
