@@ -43,10 +43,33 @@ def test_tokens_are_stored_hashed(client: TestClient, store) -> None:  # type: i
     assert data["token"] not in str(saved)
 
 
-def test_root_redirects_to_game(client: TestClient) -> None:
-    response = client.get("/", follow_redirects=False)
-    assert response.status_code == 307
-    assert response.headers["location"] == "/spiel/"
+def test_root_redirects_to_game_without_web_build() -> None:
+    from server.app import create_app
+    from server.config import Settings
+
+    app = create_app(background=False, settings=Settings(None, None), web_dist=None)
+    with TestClient(app) as client:
+        response = client.get("/", follow_redirects=False)
+        assert response.status_code == 307
+        assert response.headers["location"] == "/spiel/"
+
+
+def test_landing_page_is_served(tmp_path) -> None:  # type: ignore[no-untyped-def]
+    # E-52: /, /impressum and /datenschutz deliver the landing page; the game stays under /spiel/.
+    from server.app import create_app
+    from server.config import Settings
+
+    (tmp_path / "index.html").write_text("<!doctype html><title>Spiel</title>")
+    (tmp_path / "landing.html").write_text("<!doctype html><title>Landing</title>")
+    app = create_app(background=False, settings=Settings(None, None), web_dist=tmp_path)
+    with TestClient(app) as client:
+        for path in ["/", "/impressum", "/datenschutz"]:
+            response = client.get(path, follow_redirects=False)
+            assert response.status_code == 200, path
+            assert "Landing" in response.text
+            assert response.headers["content-type"].startswith("text/html")
+        assert "Spiel" in client.get("/spiel/").text
+        assert client.get("/api/status").status_code == 200
 
 
 def test_web_app_is_served(tmp_path) -> None:  # type: ignore[no-untyped-def]

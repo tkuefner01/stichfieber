@@ -26,6 +26,9 @@ if [[ "$ACCOUNT" == *@reinhardtautomobile.de ]]; then
   exit 1
 fi
 
+# E-52: the imprint must be complete before the site goes public.
+node web/scripts/check-impressum.mjs || exit 1
+
 TAG="$(git rev-parse --short HEAD)"
 if [[ -n "$(git status --porcelain -- engine server web Dockerfile pyproject.toml uv.lock)" ]]; then
   TAG="${TAG}-lokal"
@@ -44,5 +47,5 @@ gcloud builds submit \
   .
 
 URL="$(gcloud run services describe stichfieber --region="$REGION" --format='value(status.url)')"
-echo "Ausgerollt: $URL/spiel/"
+echo "Ausgerollt: $URL/ (Spiel: $URL/spiel/)"
 curl -fsS "$URL/api/status" && echo

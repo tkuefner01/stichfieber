@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
-from fastapi.responses import JSONResponse, RedirectResponse
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import ValidationError
 
@@ -174,9 +174,17 @@ def create_app(
             if client is not None:
                 await manager.disconnect(client)
 
+    # E-52: landing page, imprint and privacy policy share one page from the web build;
+    # without a build (tests, API only) / still leads to the game (E-27).
+    landing = web_dist / "landing.html" if web_dist is not None else None
+
     @app.get("/", include_in_schema=False)
-    async def root() -> RedirectResponse:
-        return RedirectResponse("/spiel/")  # E-27: landing page comes later
+    @app.get("/impressum", include_in_schema=False)
+    @app.get("/datenschutz", include_in_schema=False)
+    async def landing_page() -> Response:
+        if landing is not None and landing.is_file():
+            return FileResponse(landing, media_type="text/html")
+        return RedirectResponse("/spiel/")
 
     if web_dist is not None and web_dist.is_dir():
         app.mount("/spiel", StaticFiles(directory=web_dist, html=True), name="spiel")
