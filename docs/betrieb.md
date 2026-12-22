@@ -122,8 +122,8 @@ Prüfen nach dem ersten Ausrollen:
    ```bash
    gcloud domains verify stichfieber.de
    ```
-   Bei Strato unter „Domains → Verwaltung → DNS“ für stichfieber.de einen TXT-Eintrag mit dem angezeigten Wert anlegen, dann in der Search Console „Bestätigen“.
-2. Zuordnungen anlegen:
+   Bei Strato in der DNS-Verwaltung von stichfieber.de einen Record anlegen: Typ `TXT`, Präfix **leer** (= die Domain selbst), Wert `google-site-verification=…` per „Copy“ übernehmen. Die SPF-Auswahl nicht ändern. Dann in der Search Console „Verify“. Der TXT-Eintrag bleibt dauerhaft stehen.
+2. Zuordnungen anlegen (braucht einmalig `gcloud components install beta`; die GA-Befehle lehnen Domain-Mappings für Cloud Run ab):
    ```bash
    gcloud beta run domain-mappings create --service=stichfieber --domain=stichfieber.de --region=europe-west1
    gcloud beta run domain-mappings create --service=stichfieber --domain=www.stichfieber.de --region=europe-west1
@@ -131,8 +131,9 @@ Prüfen nach dem ersten Ausrollen:
    ```
    `describe` nennt die nötigen DNS-Einträge.
 3. Bei Strato eintragen:
-   - stichfieber.de: die von Google genannten **A**- (4 Adressen) und **AAAA**-Einträge (4 Adressen). Vorhandene A/AAAA-Einträge von Strato ersetzen.
-   - www: bei Strato die Subdomain `www` anlegen und als **CNAME** auf `ghs.googlehosted.com.` setzen.
+   - stichfieber.de (Präfix leer): **A** `216.239.32.21` und **AAAA** `2001:4860:4802:32::15` statt der Strato-Adressen. Google nennt je vier Adressen (`…32/34/36/38…`); Strato übernimmt nur eine pro Typ, das reicht.
+   - www: neuer Record Typ **CNAME**, Präfix `www`, Wert `ghs.googlehosted.com`. Ohne eigenen Eintrag leitet Strato www stillschweigend auf die Strato-Adresse.
+   - MX (`smtpin.rzone.de`) und SPF bleiben, damit Mail an die Domain weiter bei Strato ankommt.
 4. Warten, bis DNS greift und Google das Zertifikat ausgestellt hat (Minuten bis einige Stunden). Stand prüfen mit dem `describe`-Befehl oben.
 
 Domain-Mappings sind bei Cloud Run als Vorschau gekennzeichnet; europe-west1 unterstützt sie.
