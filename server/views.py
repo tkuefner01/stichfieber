@@ -24,8 +24,9 @@ def _players(room: Room) -> list[dict[str, Any]]:
         entry: dict[str, Any] = {
             "id": member.id,
             "spitzname": member.nickname,
-            "verbunden": member.connected,
+            "verbunden": member.connected or member.computer,
             "sitz": seat if game else None,
+            "computer": member.computer,
         }
         if game is not None:
             p = game.players[seat]
@@ -78,7 +79,7 @@ def public_view(room: Room, now: float) -> View:
         "tisch_verbunden": room.table_connected,
         "punkte_regel": None,
     }
-    if room.deadline is not None:
+    if room.deadline is not None and not room.computer_to_act:
         view["frist"] = max(0, round(room.deadline - now))
     if room.last_trick is not None:
         view["letzter_stich"] = {
@@ -144,6 +145,7 @@ def _host_actions(room: Room) -> dict[str, bool]:
     phase = room.phase
     return {
         "start": phase == "lobby" and MIN_PLAYERS <= len(room.members) <= MAX_PLAYERS,
+        "computer": phase == "lobby" and len(room.members) < MAX_PLAYERS,
         "weiter": phase == Phase.WERTUNG.value,
         "neues_spiel": phase == Phase.ENDE.value,
     }

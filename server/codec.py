@@ -110,7 +110,13 @@ def room_to_json(room: Room) -> JSON:
         "host_token_hash": room.host_token_hash,
         "host_member_id": room.host_member_id,
         "members": [
-            {"id": m.id, "nickname": m.nickname, "token_hash": m.token_hash} for m in room.members
+            {
+                "id": m.id,
+                "nickname": m.nickname,
+                "token_hash": m.token_hash,
+                "computer": m.computer,
+            }
+            for m in room.members
         ],
         "game": state_to_json(room.game) if room.game else None,
         "version": room.version,
@@ -132,7 +138,12 @@ def room_from_json(data: JSON) -> Room:
         host_token_hash=data["host_token_hash"],
         host_member_id=data["host_member_id"],
         members=[
-            Member(id=m["id"], nickname=m["nickname"], token_hash=m["token_hash"])
+            Member(
+                id=m["id"],
+                nickname=m["nickname"],
+                token_hash=m["token_hash"],
+                computer=bool(m.get("computer", False)),
+            )
             for m in data["members"]
         ],
         game=state_from_json(data["game"]) if data["game"] else None,

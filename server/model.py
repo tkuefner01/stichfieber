@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections import deque
 from dataclasses import dataclass, field
 
-from engine.state import GameState
+from engine.state import GameState, Phase
 
 MAX_REMEMBERED_ACTIONS = 200
 
@@ -14,8 +14,9 @@ MAX_REMEMBERED_ACTIONS = 200
 class Member:
     id: str
     nickname: str
-    token_hash: str
+    token_hash: str  # empty for computer opponents: nobody can take their seat
     connected: bool = False  # runtime only, stored as False
+    computer: bool = False  # computer opponent (E-41)
 
 
 @dataclass
@@ -44,6 +45,14 @@ class Room:
     @property
     def phase(self) -> str:
         return "lobby" if self.game is None else self.game.phase.value
+
+    @property
+    def computer_to_act(self) -> bool:
+        """A computer opponent is to act (E-43: short delay, no countdown)."""
+        game = self.game
+        if game is None or game.to_act is None or game.phase in (Phase.WERTUNG, Phase.ENDE):
+            return False
+        return self.members[game.to_act].computer
 
     def member(self, member_id: str) -> Member | None:
         return next((m for m in self.members if m.id == member_id), None)

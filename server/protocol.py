@@ -47,6 +47,7 @@ class Aktion(_Strict):
     art: Literal[
         "reihenfolge",
         "entfernen",
+        "computer_hinzufuegen",
         "start",
         "trumpf",
         "tauschen",

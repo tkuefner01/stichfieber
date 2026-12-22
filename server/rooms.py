@@ -15,6 +15,7 @@ from dataclasses import dataclass, field
 from typing import Any, Protocol
 
 from engine.actions import Action, Continue
+from engine.bot import SeatKnowledge, bot_action
 from engine.defaults import default_action
 from engine.events import Event, TrickWon
 from engine.game import apply, new_game
@@ -40,10 +41,20 @@ log = logging.getLogger("stichfieber.rooms")
 
 TURN_SECONDS = 60.0  # R-15
 CONTINUE_SECONDS = 60.0  # E-19
+COMPUTER_SECONDS = 1.5  # E-43
+COMPUTER_AFTER_TRICK_SECONDS = 2.5  # E-43: let the trick winner banner (E-40) finish
 ROOM_TTL_SECONDS = 12 * 3600.0  # Konzept Abschnitt 8
 
 TIMED_PHASES = {Phase.TRUMPF, Phase.TAUSCHEN, Phase.ENTSCHEIDEN, Phase.STICHE}
-HOST_ACTIONS = {"reihenfolge", "entfernen", "start", "neues_spiel", "schliessen", "weiter"}
+HOST_ACTIONS = {
+    "reihenfolge",
+    "entfernen",
+    "computer_hinzufuegen",
+    "start",
+    "neues_spiel",
+    "schliessen",
+    "weiter",
+}
 
 
 class Connection(Protocol):
@@ -94,12 +105,16 @@ class RoomManager:
         rng: random.Random | None = None,
         turn_seconds: float = TURN_SECONDS,
         continue_seconds: float = CONTINUE_SECONDS,
+        computer_seconds: float = COMPUTER_SECONDS,
+        computer_after_trick_seconds: float = COMPUTER_AFTER_TRICK_SECONDS,
     ) -> None:
         self.store = store
         self.clock = clock
         self.rng = rng if rng is not None else secrets.SystemRandom()  # E-20
         self.turn_seconds = turn_seconds
         self.continue_seconds = continue_seconds
+        self.computer_seconds = computer_seconds
+        self.computer_after_trick_seconds = computer_after_trick_seconds
         self.rooms: dict[str, Room] = {}
         self.clients: dict[str, list[Client]] = {}
         self._locks: dict[str, asyncio.Lock] = {}
@@ -117,6 +132,10 @@ class RoomManager:
         game = room.game
         if game is None:
             room.deadline = None
+        elif room.computer_to_act:
+            after_trick = game.phase is Phase.STICHE and not game.trick and game.tricks_played
+            delay = self.computer_after_trick_seconds if after_trick else self.computer_seconds
+            room.deadline = self.clock() + delay
         elif game.phase in TIMED_PHASES:
             room.deadline = self.clock() + self.turn_seconds
         elif game.phase is Phase.WERTUNG:
@@ -149,7 +168,7 @@ class RoomManager:
         clients = self.clients.get(room.code, [])
         online = {c.member_id for c in clients if c.member_id}
         for member in room.members:
-            member.connected = member.id in online
+            member.connected = member.computer or member.id in online
         room.table_connected = any(c.role == "tisch" for c in clients)
 
     # ----------------------------------------------------------------- rooms
@@ -317,6 +336,9 @@ class RoomManager:
             if art == "entfernen":
                 removed = self._remove(room, parse_member(aktion.daten))
                 return _Outcome(log=entry, removed=removed)
+            if art == "computer_hinzufuegen":
+                self._add_computer(room)
+                return _Outcome(log=entry)
             if art == "start":
                 return _Outcome(events=self._start(room), log=entry)
             if art == "neues_spiel":
@@ -355,6 +377,18 @@ class RoomManager:
             raise ActionError("spieler_unbekannt")
         room.members.remove(member)
         return member_id
+
+    def _add_computer(self, room: Room) -> None:
+        """Add a computer opponent with a free name (E-41)."""
+        if room.game is not None:
+            raise ActionError("falsche_phase")
+        if len(room.members) >= MAX_PLAYERS:
+            raise ActionError("raum_voll")
+        taken = {m.nickname.casefold() for m in room.members}
+        names = [n.strip() for n in text("computer_namen").split(",")]
+        names += [f"Computer {i}" for i in range(1, MAX_PLAYERS + 1)]
+        name = next(n for n in names if n.casefold() not in taken)
+        room.members.append(Member(new_member_id(), name, "", computer=True))
 
     def _start(self, room: Room) -> list[Event]:
         if room.game is not None:
@@ -409,6 +443,9 @@ class RoomManager:
                 if room.deadline is None or room.deadline > now or room.game is None:
                     continue
                 game = room.game
+                if room.computer_to_act:
+                    await self._computer_move(room)
+                    continue
                 action = Continue() if game.phase is Phase.WERTUNG else default_action(game)
                 if action is None:
                     room.deadline = None
@@ -417,3 +454,13 @@ class RoomManager:
                 outcome = _Outcome(events=self._apply(room, action), log=entry)
                 log.info("default move room=%s seat=%s", room.code, game.to_act)
                 await self._commit(room, outcome, standard=True)
+
+    async def _computer_move(self, room: Room) -> None:
+        """The computer opponent to act makes its move (E-41 to E-43)."""
+        game = room.game
+        assert game is not None and game.to_act is not None
+        seat = game.to_act
+        action = bot_action(SeatKnowledge.from_state(game, seat), self.rng)
+        entry = {"art": "computer", "spieler": room.members[seat].id, "daten": repr(action)}
+        outcome = _Outcome(events=self._apply(room, action), log=entry)
+        await self._commit(room, outcome, standard=False)

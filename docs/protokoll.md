@@ -29,8 +29,8 @@ Raumcodes bestehen aus 4 Zeichen aus `ABCDEFGHJKLMNPQRSTUVWXYZ23456789` (ohne O,
 | --- | --- | --- | --- |
 | `reihenfolge` | `{"spieler": [spieler_id, …]}` (alle Spieler, neue Sitzreihenfolge) | Gastgeber | Lobby |
 | `entfernen` | `{"spieler": spieler_id}` (auch Computer) | Gastgeber | Lobby |
-| `computer_hinzufuegen` | `{}` | Gastgeber | Lobby, unter 5 Spielern (E-41) |
-| `start` | `{}` | Gastgeber | Lobby, 3–5 Spieler, mindestens ein Mensch (E-41) |
+| `computer_hinzufuegen` | `{}` (der Server wählt einen freien Namen) | Gastgeber | Lobby, unter 5 Spielern (E-41) |
+| `start` | `{}` | Gastgeber | Lobby, 3–5 Spieler (Menschen und Computer) |
 | `trumpf` | `{"farbe": "X" \| "P" \| "H" \| "K"}` | erster Spieler | TRUMPF |
 | `tauschen` | `{"karten": [code, …]}` (0–3 Karten) | Spieler am Zug | TAUSCHEN |
 | `entscheiden` | `{"mitspielen": true \| false}` | Spieler am Zug | ENTSCHEIDEN |
@@ -66,7 +66,7 @@ Jede Aktion wird höchstens einmal ausgeführt: Kommt dieselbe `id` erneut an, a
 | `punkte_regel` | Wertung der laufenden Runde, sobald Trumpf feststeht: `{"stich": -1 \| -2, "ohne_stich": 3 \| 5 \| 6 \| 10}`, sonst null |
 | `ich` | nur für Spieler: `spieler_id`, `sitz`, `hand` (Codes), `erlaubt` |
 
-| `gastgeber_aktionen` | nur für den Gastgeber (Handy oder Tablet): `start`, `weiter`, `neues_spiel` (bool) |
+| `gastgeber_aktionen` | nur für den Gastgeber (Handy oder Tablet): `start`, `computer` (Computer hinzufügen möglich), `weiter`, `neues_spiel` (bool) |
 
 `erlaubt` beschreibt, welchen Spielzug der Spieler jetzt machen darf: `trumpf` (bool), `tauschen_max` (Zahl oder null), `entscheiden` (`{"aussetzen": bool, "regel": "R-10" \| null}` oder null), `karten` (erlaubte Codes oder null).
 
@@ -82,7 +82,7 @@ Fremde Hände, die verdeckten Karten des Ansagers (auch für ihn selbst bis zur 
 | `raum_unbekannt`, `token_ungueltig`, `raum_voll`, `spiel_laeuft` | – | Beitritt nicht möglich |
 | `spitzname_vergeben` | – | Spitzname im Raum schon vergeben |
 | `entfernt`, `raum_geschlossen` | – | Gastgeber hat den Spieler entfernt bzw. den Raum geschlossen; die Verbindung wird beendet |
-| `nur_gastgeber`, `nur_spieler`, `spieleranzahl`, `spieler_unbekannt`, `kein_mensch` | – | Aktion für diese Rolle oder Spielerzahl nicht möglich |
+| `nur_gastgeber`, `nur_spieler`, `spieleranzahl`, `spieler_unbekannt` | – | Aktion für diese Rolle oder Spielerzahl nicht möglich |
 | `nicht_am_zug`, `falsche_phase`, `karte_nicht_auf_hand` | – | Aktion zur falschen Zeit oder mit fremder Karte |
 | `muss_bedienen` | R-02 | Farbe muss bedient werden |
 | `zu_viele_karten`, `doppelte_karte` | R-05 | Tausch höchstens 3 verschiedene Karten von der Hand |

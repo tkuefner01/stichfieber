@@ -20,5 +20,6 @@
   "zu_viele_karten": "Du darfst höchstens 3 Karten tauschen.",
   "doppelte_karte": "Jede Karte kann nur einmal getauscht werden.",
   "stock_leer": "Im Stock liegen nicht mehr genug Karten.",
-  "aussetzen_verboten": "Du darfst in dieser Runde nicht aussetzen."
+  "aussetzen_verboten": "Du darfst in dieser Runde nicht aussetzen.",
+  "computer_namen": "Kalle,Rosi,Fritz,Hilde,Otto,Erna,Kuno"
 }
