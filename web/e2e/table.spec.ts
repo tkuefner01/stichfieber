@@ -58,7 +58,8 @@ async function move(page: Page): Promise<boolean> {
 
 /** Name, tricks, points and new total of every row of the scoring table. */
 function scores(page: Page): Promise<string[][]> {
-  return page.locator("[data-testid=wertung] tbody tr").evaluateAll((rows) =>
+  // E-56: the open explanation rows on the table are not part of the comparison.
+  return page.locator("[data-testid=wertung] tbody tr:not(.rechenweg)").evaluateAll((rows) =>
     rows.map((row) => {
       const cells = [...row.querySelectorAll("td")].slice(0, 3).map((td) => td.textContent ?? "");
       return [...cells, row.querySelector(".sf-fieber .stand")?.textContent ?? ""];
@@ -124,6 +125,7 @@ test("Tablet als Tisch mit drei Handys, eines von außerhalb", async ({ browser,
       const onTable = await scores(tablet);
       const onPhone = await scores(anna!);
       expect(onTable).toEqual(onPhone);
+      await expect(tablet.getByTestId("rechenweg").first()).toHaveText(/Stich|ausgesetzt/); // E-56: open on the table
       await shot(tablet, "6-wertung");
       if (second) {
         await expect(second.getByTestId("wertung")).toBeVisible();
