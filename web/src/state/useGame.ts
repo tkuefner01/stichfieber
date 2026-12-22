@@ -29,6 +29,8 @@ export interface Game {
   join(room: string, options?: JoinOptions): void;
   act(art: ActionKind, daten?: Record<string, unknown>): void;
   leave(): void;
+  /** Back to the start page; the session stays, so "Zurück in Raum …" reconnects (E-51). */
+  home(): void;
   /** Reconnect after an idle pause (E-47). */
   resume(): void;
   notify(text: string, kind?: ToastItem["kind"]): void;
@@ -106,16 +108,21 @@ export function useGame(): Game {
     connection.current?.act(art, daten);
   }, []);
 
-  const leave = useCallback(() => {
-    connection.current?.close();
-    connection.current = null;
-    if (room) sessions.forget(room);
-    setRoom(null);
-    setView(null);
-    setStatus(null);
-    setFatal(null);
-    history.replaceState(null, "", location.pathname);
-  }, [room]);
+  const disconnect = useCallback(
+    (forget: boolean) => {
+      connection.current?.close();
+      connection.current = null;
+      if (room && forget) sessions.forget(room);
+      setRoom(null);
+      setView(null);
+      setStatus(null);
+      setFatal(null);
+      history.replaceState(null, "", location.pathname);
+    },
+    [room],
+  );
+  const leave = useCallback(() => disconnect(true), [disconnect]);
+  const home = useCallback(() => disconnect(false), [disconnect]);
 
   const resume = useCallback(() => connection.current?.resume(), []);
 
@@ -144,7 +151,7 @@ export function useGame(): Game {
   // Only while connected: a paused device may sleep (E-47).
   useWakeLock(status === "verbunden" && view !== null && (view.phase !== "lobby" || role === "tisch"));
 
-  return { room, status, view, receivedAt, fatal, toasts, role, join, act, leave, resume, notify };
+  return { room, status, view, receivedAt, fatal, toasts, role, join, act, leave, home, resume, notify };
 }
 
 /** Keep the screen on during a game where supported (needs HTTPS, E-25). */

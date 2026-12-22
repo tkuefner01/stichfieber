@@ -4,7 +4,7 @@ import { Gallery } from "./gallery";
 import { playSound } from "./lib/sound";
 import type { Phase } from "./net/protocol";
 import { motionEnabled } from "./settings/settings";
-import { GearButton, SettingsSheet, type GameAction } from "./settings/SettingsSheet";
+import { GearButton, HomeButton, SettingsSheet, type GameAction } from "./settings/SettingsSheet";
 import { End } from "./screens/End";
 import { GameScreen } from "./screens/Game";
 import { Lobby } from "./screens/Lobby";
@@ -63,7 +63,7 @@ export function App() {
       <Start
         initialCode={game.fatal ? "" : urlRoom}
         error={game.fatal?.text ?? null}
-        resume={resume?.token ? resume : null}
+        resume={resume?.token || resume?.role === "tisch" ? resume : null}
         onJoin={game.join}
       />
     );
@@ -102,6 +102,7 @@ export function App() {
         </div>
       )}
       {screen}
+      {game.role === "tisch" && game.room !== null && <HomeButton onClick={game.home} />}
       <GearButton onClick={() => setSettingsOpen(true)} />
       {settingsOpen && (
         <SettingsSheet onClose={() => setSettingsOpen(false)} onSoundTest={() => playSound("dran")} actions={gameActions(game)} />
