@@ -59,6 +59,7 @@ uv run pytest -m slow                     # 10.000 Zufallspartien je Spielerzahl
 uv run ruff check . && uv run ruff format --check .   # Lint und Format
 uv run mypy                               # Typprüfung von engine/ und server/ (strict)
 uv run python scripts/simulate.py --games 10000       # Simulation mit Balancing-Statistik
+uv run python scripts/simulate.py --games 2000 --bots 1   # Gewinnquote des Computergegners (engine/bot.py, E-41 bis E-43)
 
 scripts/firestore-emulator.sh             # Firestore-Emulator auf localhost:8080 (braucht Java + gcloud aus Homebrew)
 FIRESTORE_EMULATOR_HOST=localhost:8080 uv run pytest  # inkl. Firestore-Tests (sonst übersprungen)

@@ -14,13 +14,15 @@ export function PlayerList({ players, hostId, meId, canEdit, onMove, onRemove }:
   return (
     <ol class="sf-players" data-testid="spielerliste">
       {players.map((p, i) => (
-        <li key={p.id}>
+        <li key={p.id} data-computer={p.computer ? "ja" : undefined}>
           <span class="nr">{i + 1}</span>
           <span class={p.verbunden ? "sf-dot" : "sf-dot aus"} aria-hidden="true" />
           <span class="wer">
             {p.spitzname}{" "}
             <small>
-              {[p.id === meId ? t.lobby.you : "", p.id === hostId ? t.lobby.host : ""].filter(Boolean).join(", ")}
+              {[p.id === meId ? t.lobby.you : "", p.id === hostId ? t.lobby.host : "", p.computer ? t.lobby.computer : ""]
+                .filter(Boolean)
+                .join(", ")}
             </small>
           </span>
           {canEdit && (

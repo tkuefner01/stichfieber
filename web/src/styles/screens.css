@@ -189,6 +189,17 @@
   color: var(--ink-muted);
   margin-bottom: 4px;
 }
+/* One line only: a wrapped sub-line pushes the hand off small phones. */
+.unterzeile > span {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.unterzeile .umschalter {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
 .umschalter {
   flex: none;
   border: 0;

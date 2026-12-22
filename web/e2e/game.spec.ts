@@ -119,6 +119,7 @@ async function step(player: Player): Promise<boolean> {
         const hand = document.querySelector("[data-testid=hand]")!.getBoundingClientRect();
         return Math.round(hand.bottom - innerHeight);
       });
+      if (overflow > 0) await page.screenshot({ path: `${SHOTS}/ueberlauf-${player.name}.png` });
       expect(overflow, `${player.name}: Hand ragt ${overflow}px unter den Bildschirm`).toBeLessThanOrEqual(0);
       if (way === 0) {
         await card.click();
@@ -219,4 +220,43 @@ test("4 Handys spielen eine ganze Partie", async ({ browser }) => {
   for (const label of ["2-trumpf", "5-stiche", "5b-letzter-stich", "6-wertung", "7-ende"]) {
     expect([...players].some((p) => p.shots.has(label)), label).toBe(true);
   }
+});
+
+test("Allein gegen zwei Computer bis zur Wertung", async ({ browser }) => {
+  // E-41 to E-43: the host adds computers in the lobby; they think briefly and play.
+  const page = await phone(browser);
+  const player: Player = { name: "Solo", page, host: true, shots: new Set() };
+  await page.goto("/spiel/");
+  await page.fill("input[name=spitzname]", "Solo");
+  await page.getByTestId("erstellen").click();
+  await expect(page.getByTestId("raumcode")).toBeVisible();
+
+  await page.getByTestId("computer-hinzufuegen").click();
+  await page.getByTestId("computer-hinzufuegen").click();
+  const rows = page.locator("[data-testid=spielerliste] li");
+  await expect(rows).toHaveCount(3);
+  await expect(page.locator("[data-testid=spielerliste] li[data-computer=ja]")).toHaveCount(2);
+  await expect(rows.nth(1)).toContainText("Computer");
+  await player.page.screenshot({ path: `${SHOTS}/1-lobby-computer.png` });
+  await page.getByTestId("start").click();
+
+  let thinking = false;
+  for (let tick = 0; ; tick++) {
+    expect(tick, "Wertung kommt nicht").toBeLessThan(5_000);
+    const main = page.locator("main[data-phase]");
+    if ((await main.getAttribute("data-phase").catch(() => null)) === "wertung" && (await page.getByTestId("wertung").isVisible())) break;
+    if (!thinking) {
+      const status = await page.getByTestId("status").textContent().catch(() => "");
+      if (status?.includes("überlegt")) {
+        thinking = true;
+        await expect(page.locator(".sf-countdown")).toHaveCount(0);
+        await page.screenshot({ path: `${SHOTS}/2-computer-ueberlegt.png` });
+      }
+    }
+    await step(player);
+    await page.waitForTimeout(100);
+  }
+  expect(thinking, "Statuszeile zeigt „überlegt …“").toBe(true);
+  await expect(page.getByTestId("wertung")).toContainText("Computer");
+  expect(pageErrors, "Seitenfehler").toEqual([]);
 });

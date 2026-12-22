@@ -48,6 +48,7 @@ export function lastTrickText(
 
 export function playerNote(p: PlayerInfo, view: View): string {
   const parts: string[] = [];
+  if (p.computer) parts.push(t.game.computer);
   if (p.aktiv === false) parts.push(t.game.out);
   else if (view.phase === "stiche" || view.phase === "wertung")
     parts.push(t.game.tricks(p.stiche ?? 0));

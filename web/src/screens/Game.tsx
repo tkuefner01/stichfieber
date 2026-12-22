@@ -24,6 +24,7 @@ export function statusText(view: View, meSeat: number | null): string {
   if (view.am_zug === null) return "";
   if (view.am_zug === meSeat) return t.game.yourTurn;
   const name = nameOfSeat(view, view.am_zug, meSeat);
+  if (view.spieler.find((p) => p.sitz === view.am_zug)?.computer) return t.game.thinking(name);
   switch (view.phase) {
     case "trumpf":
       return t.game.trumpWait(name);
@@ -88,7 +89,7 @@ function MeHeader({ view, player, boardShown, toggleBoard }: { view: View; playe
     <header class="ich-kopf" data-stufe={feverLevel(points)} data-sitz={player?.sitz}>
       <h1 class="ich-name">{player?.spitzname ?? ""}</h1>
       <div class="unterzeile">
-        <span>{parts.join(", ")}</span>
+        <span title={parts.join(", ")}>{parts.join(", ")}</span>
         <button type="button" class="umschalter" onClick={toggleBoard} aria-expanded={boardShown} data-testid="spielfeld-schalter">
           {boardShown ? t.game.hideBoard : t.game.showBoard}
         </button>

@@ -91,12 +91,16 @@ export const t = {
     remove: "entfernen",
     removeConfirm: (name: string) => `${name} wirklich entfernen?`,
     order: "Die Reihenfolge ist die Sitzordnung am Tisch.",
+    addComputer: "Computer hinzufügen",
+    computer: "Computer",
   },
 
   game: {
     round: (n: number) => `Runde ${n}`,
     yourTurn: "Du bist dran!",
     waiting: (name: string) => `${name} ist dran …`,
+    thinking: (name: string) => `${name} überlegt …`,
+    computer: "Computer",
     dealer: "Geber",
     first: "Erster",
     out: "setzt aus",

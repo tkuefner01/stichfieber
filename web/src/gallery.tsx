@@ -50,6 +50,7 @@ const players: PlayerInfo[] = [
     id: "d",
     spitzname: "Dieter",
     verbunden: true,
+    computer: true,
     sitz: 3,
     punkte: 7,
     aktiv: true,

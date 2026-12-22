@@ -99,8 +99,13 @@ export function LobbyPlayers({ view, game }: { view: View; game: Game }) {
         meId={meId}
         canEdit={isHost}
         onMove={move}
-        onRemove={setRemoving}
+        onRemove={(p) => (p.computer ? game.act("entfernen", { spieler: p.id }) : setRemoving(p))}
       />
+      {view.gastgeber_aktionen?.computer && (
+        <Button onClick={() => game.act("computer_hinzufuegen")} testId="computer-hinzufuegen">
+          {t.lobby.addComputer}
+        </Button>
+      )}
       {isHost && count > 1 && <p class="klein">{t.lobby.order}</p>}
       {removing && (
         <div class="nachfrage" role="alertdialog">

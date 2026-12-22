@@ -31,7 +31,10 @@ export function Scoring({ view, game }: { view: View; game: Game }) {
             const row = result?.sitze.find((s) => s.sitz === p.sitz);
             return (
               <tr key={p.id} class={p.sitz === meSeat ? "ich" : ""}>
-                <td class="name">{p.spitzname}</td>
+                <td class="name">
+                  {p.spitzname}
+                  {p.computer && <small> {t.game.computer}</small>}
+                </td>
                 <td>{row?.aktiv ? row.stiche : <span class="klein">{t.scoring.sat}</span>}</td>
                 <td class={row && row.punkte < 0 ? "minus" : row && row.punkte > 0 ? "plus" : ""}>
                   {row ? signed(row.punkte) : ""}

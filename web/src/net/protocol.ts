@@ -9,6 +9,7 @@ export interface PlayerInfo {
   spitzname: string;
   verbunden: boolean;
   sitz: number | null;
+  computer?: boolean;
   punkte?: number;
   aussetzen_in_folge?: number;
   karten?: number;
@@ -57,7 +58,7 @@ export interface View {
   tisch_verbunden: boolean;
   punkte_regel: { stich: number; ohne_stich: number } | null;
   ich?: { spieler_id: string; sitz: number | null; hand: CardCode[]; erlaubt: Allowed | null };
-  gastgeber_aktionen?: { start: boolean; weiter: boolean; neues_spiel: boolean };
+  gastgeber_aktionen?: { start: boolean; computer?: boolean; weiter: boolean; neues_spiel: boolean };
 }
 
 export interface Welcome {
@@ -90,6 +91,7 @@ export type ServerMessage = View | Welcome | GameEvent | ErrorMessage | { typ: "
 export type ActionKind =
   | "reihenfolge"
   | "entfernen"
+  | "computer_hinzufuegen"
   | "start"
   | "trumpf"
   | "tauschen"

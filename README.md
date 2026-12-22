@@ -41,7 +41,7 @@ Alle Bausteine zum Ansehen: `/spiel/#galerie`. Screenshots des e2e-Tests je Phas
    (macOS fragt beim ersten Mal, ob eingehende Verbindungen erlaubt sind: „Erlauben“.)
 3. IP-Adresse des Macs: `ipconfig getifaddr en0`
 4. Auf einem Handy `http://<IP>:8000/spiel/` öffnen, Spitznamen eingeben, „Raum erstellen“.
-5. Die anderen öffnen den angezeigten Link oder geben den Raumcode ein. Der Gastgeber startet das Spiel.
+5. Die anderen öffnen den angezeigten Link oder geben den Raumcode ein. Fehlen Mitspieler, fügt der Gastgeber in der Lobby Computergegner hinzu (auch allein gegen 2 bis 4 Computer). Der Gastgeber startet das Spiel.
 
 **Mit Tablet als Tisch:** Auf dem Tablet (quer) `http://<IP>:8000/spiel/` öffnen, „Als Tisch öffnen (Tablet)“ → „Neuen Raum anlegen“. Die Handys scannen den QR-Code, das Tablet startet das Spiel und führt durch die Wertung. Ein Tablet kann auch per Raumcode zu einem laufenden Raum dazukommen („Als Tisch dazukommen“); es zeigt dann nur an. Mit Tablet blenden die Handys ihr Spielfeld standardmäßig aus, und die gemeinsamen Klänge kommen vom Tablet.
 
