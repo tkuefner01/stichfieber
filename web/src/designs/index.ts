@@ -2,6 +2,7 @@
 // src/styles/designs/ (rules only below [data-design=…]) and its name in texts/de.ts.
 
 import { FIEBERGLAS } from "./fieberglas";
+import { NACHTRUNDE } from "./nachtrunde";
 import { STICHFIEBER } from "./stichfieber";
 import type { Design, DesignId } from "./types";
 
@@ -10,6 +11,7 @@ export type { Design, DesignId, TablePlace } from "./types";
 export const DESIGNS: Partial<Record<DesignId, Design>> & { stichfieber: Design } = {
   stichfieber: STICHFIEBER,
   fieberglas: FIEBERGLAS,
+  nachtrunde: NACHTRUNDE,
 };
 
 export const DEFAULT_DESIGN: DesignId = "stichfieber";

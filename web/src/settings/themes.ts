@@ -2,7 +2,17 @@
 // trump indicator keep the colours of their design in every theme. Each design (E-49, src/designs/)
 // brings its own themes.
 
-export type ThemeId = "creme" | "dunkel" | "filztisch" | "nacht" | "abendlicht" | "tageslicht";
+export type ThemeId =
+  | "creme"
+  | "dunkel"
+  | "filztisch"
+  | "nacht"
+  | "abendlicht"
+  | "tageslicht"
+  | "nachtrunde"
+  | "morgen"
+  | "blaustunde"
+  | "weinrot";
 
 export interface Theme {
   id: ThemeId;

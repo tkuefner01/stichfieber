@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DESIGNS } from "../../src/designs";
-import { barFill, feverTier, tubePosition } from "../../src/lib/fever";
+import { barFill, feverTier, scalePosition, tubePosition } from "../../src/lib/fever";
 import { FELT } from "../../src/lib/table";
 
 describe("fever glass (E-49)", () => {
@@ -17,6 +17,14 @@ describe("fever glass (E-49)", () => {
     expect(tubePosition(-3)).toBe(96);
   });
 
+  it("puts the Nachtrunde marker from ice (left) to hot (right) (E-54)", () => {
+    expect(scalePosition(0)).toBe(4);
+    expect(scalePosition(20)).toBe(96);
+    expect(scalePosition(10)).toBe(50);
+    expect(scalePosition(27)).toBe(96); // overheated stays at the hot end, the chip shows 27
+    expect(scalePosition(-2)).toBe(4);
+  });
+
   it("fills a seat bar by 25 points, at least 8 %", () => {
     expect(barFill(0)).toBe(8);
     expect(barFill(25)).toBe(100);
@@ -31,6 +39,7 @@ const AREA = { w: 1024 - 36, h: 768 - 56 - 18 };
 const SIZES = {
   stichfieber: { seat: { w: 235, h: 120 }, card: { w: 85, h: 131 } },
   fieberglas: { seat: { w: 172, h: 64 }, card: { w: 85, h: 131 } },
+  nachtrunde: { seat: { w: 172, h: 64 }, card: { w: 85, h: 131 } },
 };
 
 function insideOval(p: { x: number; y: number }): number {

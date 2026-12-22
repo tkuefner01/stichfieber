@@ -63,3 +63,11 @@ export function tubePosition(points: number): number {
 export function barFill(points: number): number {
   return Math.min(Math.max((points / 25) * 100, 8), 100);
 }
+
+// ---- Design "Nachtrunde" (E-54): scale with the ice crystal on the left.
+
+/** Marker on the scale in percent from the left: 0 points (ice) left, 20 and above right. */
+export function scalePosition(points: number): number {
+  const clamped = Math.min(Math.max(points, 0), SCALE_MAX);
+  return Math.round((4 + (clamped / SCALE_MAX) * 92) * 100) / 100;
+}

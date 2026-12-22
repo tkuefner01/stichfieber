@@ -1,4 +1,4 @@
-import { barFill, feverTier, isOverheated, segments, tubePosition } from "../lib/fever";
+import { barFill, feverTier, isOverheated, scalePosition, segments, tubePosition } from "../lib/fever";
 import { useDesign } from "../settings/settings";
 import { points as formatPoints, t } from "../texts/de";
 
@@ -13,7 +13,8 @@ const LABELS = new Set([20, 15, 9, 3, 1]);
 
 /** Fieberthermometer: 20 .. 1 plus the goal 0; E-23 for more than 20 points. Design variants: E-49. */
 export function Thermometer(props: ThermometerProps) {
-  return useDesign().fever === "roehre" ? <FeverGlass {...props} /> : <Segments {...props} />;
+  const fever = useDesign().fever;
+  return fever === "segmente" ? <Segments {...props} /> : <FeverGlass {...props} scale={fever === "skala"} />;
 }
 
 function Segments({ points, mini = false, compact = false, showNumber = true }: ThermometerProps) {
@@ -54,8 +55,9 @@ function Segments({ points, mini = false, compact = false, showNumber = true }: 
   );
 }
 
-/** Fieberglas: a score chip; with a thin tube (own score) or a bar (tablet seat) unless mini. */
-function FeverGlass({ points, mini = false, showNumber = true }: ThermometerProps) {
+/** Fieberglas: a score chip; with a thin tube (own score) or a bar (tablet seat) unless mini.
+ *  Nachtrunde (scale): the same parts, the crystal on the left and the marker moving right. */
+function FeverGlass({ points, mini = false, showNumber = true, scale = false }: ThermometerProps & { scale?: boolean }) {
   const tier = feverTier(points);
   const chip = (
     <span class="fg-chip" data-stufe={tier} data-testid="punkte">
@@ -65,14 +67,15 @@ function FeverGlass({ points, mini = false, showNumber = true }: ThermometerProp
   );
   if (mini) {
     return (
-      <div class="sf-fieber mini fg" role="img" aria-label={t.thermo.label(points)}>
+      <div class={scale ? "sf-fieber mini fg skala" : "sf-fieber mini fg"} role="img" aria-label={t.thermo.label(points)}>
         {chip}
       </div>
     );
   }
-  const style = { "--pos": `${tubePosition(points)}%`, "--fill": `${barFill(points)}%` } as Record<string, string>;
+  const pos = scale ? scalePosition(points) : tubePosition(points);
+  const style = { "--pos": `${pos}%`, "--fill": `${barFill(points)}%` } as Record<string, string>;
   return (
-    <div class="sf-fieber fg" data-stufe={tier}>
+    <div class={scale ? "sf-fieber fg skala" : "sf-fieber fg"} data-stufe={tier}>
       <div class="fg-roehre" role="img" aria-label={t.thermo.label(points)} style={style}>
         <span class="fuellung" />
         <span class="marke" />
