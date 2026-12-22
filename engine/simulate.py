@@ -4,14 +4,19 @@ from __future__ import annotations
 
 import random
 from collections import Counter
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 
 from engine.actions import Action, Continue, Decide
+from engine.bot import SeatKnowledge, bot_action
 from engine.cards import Suit
+from engine.defaults import default_action
 from engine.events import RoundScored
 from engine.game import apply, current_actions, new_game
 from engine.invariants import check_transition
-from engine.state import Phase
+from engine.state import GameState, Phase
+
+Strategy = Callable[[GameState, list[Action], random.Random], Action]
 
 
 @dataclass(frozen=True, slots=True)
@@ -36,6 +41,28 @@ def _choose(actions: list[Action], rng: random.Random, sit_out_probability: floa
     return rng.choice(actions)
 
 
+def random_strategy(sit_out_probability: float = 0.3) -> Strategy:
+    """Random legal moves; sits out with the given probability where allowed."""
+
+    def choose(state: GameState, actions: list[Action], rng: random.Random) -> Action:
+        return _choose(actions, rng, sit_out_probability)
+
+    return choose
+
+
+def default_strategy(state: GameState, actions: list[Action], rng: random.Random) -> Action:
+    """Always the default move of R-15."""
+    action = default_action(state)
+    assert action is not None
+    return action
+
+
+def bot_strategy(state: GameState, actions: list[Action], rng: random.Random) -> Action:
+    """The computer opponent (E-41), seeing only its own seat (E-42)."""
+    assert state.to_act is not None
+    return bot_action(SeatKnowledge.from_state(state, state.to_act), rng)
+
+
 def play_random_game(
     num_players: int,
     rng: random.Random,
@@ -44,12 +71,29 @@ def play_random_game(
     check_invariants: bool = True,
 ) -> GameStats:
     """Play one game with random legal moves; raises on any rule or invariant error."""
+    strategies = [random_strategy(sit_out_probability)] * num_players
+    return play_game(strategies, rng, max_rounds, check_invariants)
+
+
+def play_game(
+    strategies: Sequence[Strategy],
+    rng: random.Random,
+    max_rounds: int = 1000,
+    check_invariants: bool = True,
+) -> GameStats:
+    """Play one game with one strategy per seat; raises on any rule or invariant error."""
+    num_players = len(strategies)
     state, _ = new_game(num_players, rng)
     first_dealer = state.dealer
     rounds = sit_outs = decisions = all_out = 0
     trumps: Counter[Suit] = Counter()
     while state.phase is not Phase.ENDE and rounds < max_rounds:
-        action = _choose(current_actions(state), rng, sit_out_probability)
+        actions = current_actions(state)
+        if state.phase is Phase.WERTUNG:
+            action: Action = Continue()
+        else:
+            assert state.to_act is not None
+            action = strategies[state.to_act](state, actions, rng)
         new_state, events = apply(state, action, rng)
         if check_invariants:
             check_transition(state, new_state)
@@ -89,9 +133,14 @@ class Summary:
     decisions: int = 0
     trump_rounds: Counter[Suit] = field(default_factory=Counter)
     all_others_out_rounds: int = 0
+    bots: int = 0  # seats 0 .. bots-1 are computer opponents
+    bot_wins: float = 0.0  # shared wins count in parts
 
     def add(self, stats: GameStats) -> None:
         self.games += 1
+        for seat in stats.winners:
+            if seat < self.bots:
+                self.bot_wins += 1 / len(stats.winners)
         self.rounds.append(stats.rounds)
         if not stats.finished:
             self.unfinished += 1
@@ -114,6 +163,7 @@ class Summary:
         self.decisions += other.decisions
         self.trump_rounds.update(other.trump_rounds)
         self.all_others_out_rounds += other.all_others_out_rounds
+        self.bot_wins += other.bot_wins
 
 
 def run_simulation(
@@ -123,11 +173,17 @@ def run_simulation(
     max_rounds: int = 1000,
     sit_out_probability: float = 0.3,
     check_invariants: bool = True,
+    bots: int = 0,
+    others: str = "zufall",
 ) -> Summary:
+    """``bots`` seats play as computer; the others play randomly or by default move."""
+    bots = max(0, min(bots, num_players))
     rng = random.Random(seed)
-    summary = Summary(num_players)
+    summary = Summary(num_players, bots=bots)
+    other: Strategy = (
+        default_strategy if others == "standard" else random_strategy(sit_out_probability)
+    )
+    strategies = [bot_strategy] * bots + [other] * (num_players - bots)
     for _ in range(games):
-        summary.add(
-            play_random_game(num_players, rng, max_rounds, sit_out_probability, check_invariants)
-        )
+        summary.add(play_game(strategies, rng, max_rounds, check_invariants))
     return summary

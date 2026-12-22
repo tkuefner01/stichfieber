@@ -1,6 +1,7 @@
 """Run random games per player count and print balancing statistics.
 
 Usage: uv run python scripts/simulate.py --games 10000 [--players 3 4 5] [--seed 1]
+       [--bots K [--others zufall|standard]]   K Plätze spielen als Computer (E-41)
 """
 
 from __future__ import annotations
@@ -20,9 +21,9 @@ from engine.simulate import Summary, run_simulation
 BATCH = 100
 
 
-def _batch(args: tuple[int, int, int, int, float, bool]) -> Summary:
-    num_players, games, seed, max_rounds, p_sit_out, check = args
-    return run_simulation(num_players, games, seed, max_rounds, p_sit_out, check)
+def _batch(args: tuple[int, int, int, int, float, bool, int, str]) -> Summary:
+    num_players, games, seed, max_rounds, p_sit_out, check, bots, others = args
+    return run_simulation(num_players, games, seed, max_rounds, p_sit_out, check, bots, others)
 
 
 def simulate_parallel(
@@ -33,6 +34,8 @@ def simulate_parallel(
     sit_out_probability: float = 0.3,
     check_invariants: bool = True,
     workers: int | None = None,
+    bots: int = 0,
+    others: str = "zufall",
 ) -> Summary:
     """Split ``games`` into batches with derived seeds and run them in worker processes."""
     jobs = []
@@ -40,9 +43,18 @@ def simulate_parallel(
         size = min(BATCH, games - start)
         batch_seed = seed * 1_000_003 + num_players * 10_007 + i
         jobs.append(
-            (num_players, size, batch_seed, max_rounds, sit_out_probability, check_invariants)
+            (
+                num_players,
+                size,
+                batch_seed,
+                max_rounds,
+                sit_out_probability,
+                check_invariants,
+                bots,
+                others,
+            )
         )
-    total = Summary(num_players)
+    total = Summary(num_players, bots=max(0, min(bots, num_players)))
     with ProcessPoolExecutor(max_workers=workers) as pool:
         for part in pool.map(_batch, jobs):
             total.merge(part)
@@ -75,6 +87,12 @@ def report(summary: Summary, seconds: float) -> str:
             f"{off}: {summary.wins_by_seat_offset[off] / max(finished, 1):.1%}" for off in range(n)
         ),
     ]
+    if summary.bots:
+        bots = summary.bots
+        lines.append(
+            f"  Computer auf {bots} von {n} Plätzen: {summary.bot_wins / max(finished, 1):.1%} "
+            f"der Siege (Anteil der Plätze {bots / n:.1%})"
+        )
     return "\n".join(lines)
 
 
@@ -87,6 +105,10 @@ def main() -> int:
     parser.add_argument("--sit-out", type=float, default=0.3, help="Aussetz-Wahrscheinlichkeit")
     parser.add_argument("--no-check", action="store_true", help="Invarianten nicht prüfen")
     parser.add_argument("--workers", type=int, default=None)
+    parser.add_argument("--bots", type=int, default=0, help="Plätze, die als Computer spielen")
+    parser.add_argument(
+        "--others", choices=["zufall", "standard"], default="zufall", help="übrige Plätze"
+    )
     args = parser.parse_args()
     for n in args.players:
         start = time.perf_counter()
@@ -98,6 +120,8 @@ def main() -> int:
             args.sit_out,
             not args.no_check,
             args.workers,
+            args.bots,
+            args.others,
         )
         print(report(summary, time.perf_counter() - start), flush=True)
     return 0
