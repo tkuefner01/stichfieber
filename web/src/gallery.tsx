@@ -11,6 +11,7 @@ import { Thermometer } from "./components/Thermometer";
 import { Toasts } from "./components/Toast";
 import { TrumpIndicator } from "./components/TrumpIndicator";
 import type { PlayerInfo, View } from "./net/protocol";
+import { End } from "./screens/End";
 import { TableGame } from "./screens/TableGame";
 import { updateSettings, useSettings } from "./settings/settings";
 import type { Game } from "./state/useGame";
@@ -60,6 +61,9 @@ const players: PlayerInfo[] = [
     geber: true,
   },
 ];
+
+/** The end screen in the gallery only shows; its buttons do nothing. */
+const galleryGame = { receivedAt: Date.now(), act: () => {}, leave: () => {} } as unknown as Game;
 
 export const sampleView: View = {
   typ: "sicht",
@@ -307,6 +311,11 @@ export function Gallery() {
       </Section>
       <Section title="Tisch (Tablet quer)">
         <TablePreview />
+      </Section>
+      <Section title="Ende: Podest (E-55)">
+        <div class="galerie-ende">
+          <End view={{ ...sampleView, phase: "ende", sieger: [1], spieler: [...players, EXTRA] }} game={galleryGame} />
+        </div>
       </Section>
       <Section title="Knöpfe und Countdown">
         <Button kind="primaer">Spiel starten</Button>

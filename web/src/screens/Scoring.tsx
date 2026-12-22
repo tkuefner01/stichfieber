@@ -1,5 +1,6 @@
 import { Button } from "../components/Button";
 import { Countdown } from "../components/Countdown";
+import { PlayerIcon, StatusIcon } from "../components/StatusIcon";
 import { Thermometer } from "../components/Thermometer";
 import { TrumpIndicator } from "../components/TrumpIndicator";
 import type { View } from "../net/protocol";
@@ -33,9 +34,9 @@ export function Scoring({ view, game }: { view: View; game: Game }) {
               <tr key={p.id} class={p.sitz === meSeat ? "ich" : ""}>
                 <td class="name">
                   {p.spitzname}
-                  {(p.computer || p.vertreten) && <small> {p.computer ? t.game.computer : t.game.standingIn}</small>}
+                  <PlayerIcon player={p} />
                 </td>
-                <td>{row?.aktiv ? row.stiche : <span class="klein">{t.scoring.sat}</span>}</td>
+                <td>{row?.aktiv ? row.stiche : <StatusIcon kind="ausgesetzt" />}</td>
                 <td class={row && row.punkte < 0 ? "minus" : row && row.punkte > 0 ? "plus" : ""}>
                   {row ? signed(row.punkte) : ""}
                 </td>

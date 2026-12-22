@@ -7,7 +7,8 @@ import type { Play, PlayerInfo, View } from "../net/protocol";
 import { t } from "../texts/de";
 import { Card } from "./Card";
 import { Thermometer } from "./Thermometer";
-import { TrumpIndicator } from "./TrumpIndicator";
+import { PlayerIcon } from "./StatusIcon";
+import { TrumpChip, TrumpWatermark } from "./TrumpIndicator";
 
 interface BoardProps {
   view: View;
@@ -48,8 +49,6 @@ export function lastTrickText(
 
 export function playerNote(p: PlayerInfo, view: View): string {
   const parts: string[] = [];
-  if (p.computer) parts.push(t.game.computer);
-  else if (p.vertreten) parts.push(t.game.standingIn);
   if (p.aktiv === false) parts.push(t.game.out);
   else if (view.phase === "stiche" || view.phase === "wertung")
     parts.push(t.game.tricks(p.stiche ?? 0));
@@ -109,8 +108,9 @@ export function CompactBoard({ view, meSeat, showPlayers = true }: BoardProps) {
     >
       {(view.trumpf || trickShown) && (
         <div class="filz sf-filz">
+          {view.trumpf && <TrumpWatermark suit={view.trumpf} />}
           <div class="kopf">
-            {view.trumpf && <TrumpIndicator suit={view.trumpf} small />}
+            {view.trumpf && <TrumpChip suit={view.trumpf} rule={view.punkte_regel} ruleMode="tippen" />}
             {/* While the next trick is running, the last one stays visible in this line. */}
             {last && !showLast ? (
               <LastTrickLine
@@ -161,6 +161,7 @@ export function CompactBoard({ view, meSeat, showPlayers = true }: BoardProps) {
                     {p.spitzname}
                     {!p.verbunden && " ⚡"}
                   </b>
+                  <PlayerIcon player={p} />
                   <small>{playerNote(p, view)}</small>
                 </span>
                 <Thermometer points={p.punkte ?? 20} mini />

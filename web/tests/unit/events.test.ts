@@ -32,9 +32,9 @@ describe("eventText", () => {
     expect(eventText(ev("karte_gespielt", { sitz: 0, karte: "H-A" }), view, 1)).toBeNull();
   });
 
-  it("names the trick winner", () => {
-    expect(eventText(ev("stich_gewonnen", { sitz: 1, karten: [] }), view, 1)).toBe("Dein Stich!");
-    expect(eventText(ev("stich_gewonnen", { sitz: 0, karten: [] }), view, 1)).toBe("Stich an Anna.");
+  it("leaves the trick winner to the status line (E-55)", () => {
+    expect(eventText(ev("stich_gewonnen", { sitz: 1, karten: [] }), view, 1)).toBeNull();
+    expect(eventText(ev("stich_gewonnen", { sitz: 0, karten: [] }), view, 1)).toBeNull();
   });
 
   it("announces trump with its German name", () => {

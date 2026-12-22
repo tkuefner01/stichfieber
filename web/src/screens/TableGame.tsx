@@ -3,8 +3,9 @@ import { Card } from "../components/Card";
 import { LastTrickLine, playerNote, trickWinnerText } from "../components/CompactBoard";
 import { Countdown } from "../components/Countdown";
 import { QrCode } from "../components/QrCode";
+import { PlayerIcon } from "../components/StatusIcon";
 import { Thermometer } from "../components/Thermometer";
-import { TrumpIndicator } from "../components/TrumpIndicator";
+import { TrumpChip, TrumpWatermark } from "../components/TrumpIndicator";
 import { boxOf, flyCopy, type Box } from "../lib/motion";
 import type { Point } from "../lib/table";
 import { useTrickAway } from "../lib/trickAway";
@@ -12,7 +13,7 @@ import type { Play, PlayerInfo, View } from "../net/protocol";
 import { useDesign } from "../settings/settings";
 import type { Game } from "../state/useGame";
 import { t } from "../texts/de";
-import { deadlineOf, statusText } from "./Game";
+import { deadlineOf, statusParts, TurnStatus } from "./Game";
 import { joinLink } from "./Lobby";
 
 const pct = (p: { x: number; y: number }) => ({ left: `${p.x}%`, top: `${p.y}%` });
@@ -49,7 +50,7 @@ export function TableGame({ view, game }: { view: View; game: Game }) {
   );
   const showLast = view.stich.length === 0 && last !== null && away !== lastKey;
   const plays = showLast ? last.karten : view.stich;
-  const status = statusText(view, null);
+  const status = statusParts(view, null);
   // Seats are numbered in play order; the list index is the seat number.
   const indexOf = (seat: number) => view.spieler.findIndex((p) => p.sitz === seat);
 
@@ -58,11 +59,11 @@ export function TableGame({ view, game }: { view: View; game: Game }) {
       <header class="tisch-kopf">
         <div class="links">
           <h2>{view.runde ? t.table.round(view.runde) : t.appName}</h2>
-          {view.trumpf && <TrumpIndicator suit={view.trumpf} rule={view.punkte_regel} />}
+          {view.trumpf && <TrumpChip suit={view.trumpf} rule={view.punkte_regel} ruleMode="unter" />}
         </div>
         <div class="mitte">
           <div class="status" data-testid="status" aria-live="polite">
-            <span>{status}</span>
+            <TurnStatus parts={status} />
             {deadline !== null && view.am_zug !== null && <Countdown key={deadline} deadline={deadline} />}
           </div>
           {last && !showLast && <LastTrickLine plays={last.karten} winner={last.gewinner} view={view} meSeat={null} />}
@@ -75,6 +76,7 @@ export function TableGame({ view, game }: { view: View; game: Game }) {
 
       <section class="tischflaeche" data-testid="tisch" ref={area}>
         <div class="oval">
+          {view.trumpf && <TrumpWatermark suit={view.trumpf} />}
           {plays.length === 0 && view.phase === "stiche" && <span class="leer">{t.table.trickEmpty}</span>}
           {showLast && (
             <span class="stich-sieger" data-testid="stich-sieger">
@@ -130,6 +132,7 @@ function Seat({ player, view, style }: { player: PlayerInfo; view: View; style: 
     <div class={classes.join(" ")} style={style} data-sitz={player.sitz} data-testid="platz">
       <div class="name">
         <b>{player.spitzname}</b>
+        <PlayerIcon player={player} />
       </div>
       <small>
         {playerNote(player, view)}

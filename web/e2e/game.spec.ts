@@ -246,6 +246,13 @@ test("4 Handys spielen eine ganze Partie", async ({ browser }) => {
   const winnerTexts = await Promise.all(players.map((p) => p.page.getByTestId("sieger").textContent()));
   console.log("Sieger:", winnerTexts.join(" | "));
   expect(winnerTexts.every((text) => text && text.length > 0)).toBe(true);
+  // E-55: every player has a place on the podium (ranks 1-3) or in the list below; gold is always awarded.
+  const endPage = players[0]!.page;
+  await expect(endPage.locator("[data-testid=podest] li[data-rang='1']").first()).toBeVisible();
+  const onPodium = await endPage.locator("[data-testid=podest] > li[data-rang]").count();
+  const inList = await endPage.locator(".rangliste > li").count();
+  expect(onPodium, "Podest").toBeGreaterThanOrEqual(Math.min(3, players.length) - 1);
+  expect(onPodium + inList, "Plätze").toBe(players.length);
   for (const label of ["2-trumpf", "5-stiche", "5b-letzter-stich", "6-wertung", "7-ende"]) {
     expect([...players].some((p) => p.shots.has(label)), label).toBe(true);
   }
@@ -265,7 +272,7 @@ test("Allein gegen zwei Computer bis zur Wertung", async ({ browser }) => {
   const rows = page.locator("[data-testid=spielerliste] li");
   await expect(rows).toHaveCount(3);
   await expect(page.locator("[data-testid=spielerliste] li[data-computer=ja]")).toHaveCount(2);
-  await expect(rows.nth(1)).toContainText("Computer");
+  await expect(rows.nth(1).locator("[data-status=computer]")).toHaveAttribute("aria-label", "Computer"); // E-55: icon
   await player.page.screenshot({ path: `${SHOTS}/1-lobby-computer.png` });
   await page.getByTestId("start").click();
 
@@ -307,6 +314,6 @@ test("Allein gegen zwei Computer bis zur Wertung", async ({ browser }) => {
   }
   expect(thinking, "Statuszeile zeigt „überlegt …“").toBe(true);
   expect(leftOnce, "Spieler hat das Spiel einmal verlassen").toBe(true);
-  await expect(page.getByTestId("wertung")).toContainText("Computer");
+  await expect(page.getByTestId("wertung").locator("[data-status=computer]").first()).toBeVisible(); // E-55: icon
   expect(pageErrors, "Seitenfehler").toEqual([]);
 });

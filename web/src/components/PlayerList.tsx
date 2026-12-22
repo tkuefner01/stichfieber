@@ -1,5 +1,6 @@
 import type { PlayerInfo } from "../net/protocol";
 import { t } from "../texts/de";
+import { PlayerIcon } from "./StatusIcon";
 
 interface PlayerListProps {
   players: PlayerInfo[];
@@ -18,9 +19,9 @@ export function PlayerList({ players, hostId, meId, canEdit, onMove, onRemove }:
           <span class="nr">{i + 1}</span>
           <span class={p.verbunden ? "sf-dot" : "sf-dot aus"} aria-hidden="true" />
           <span class="wer">
-            {p.spitzname}{" "}
+            {p.spitzname} <PlayerIcon player={p} />{" "}
             <small>
-              {[p.id === meId ? t.lobby.you : "", p.id === hostId ? t.lobby.host : "", p.computer ? t.lobby.computer : "", p.vertreten ? t.lobby.standingIn : ""]
+              {[p.id === meId ? t.lobby.you : "", p.id === hostId ? t.lobby.host : ""]
                 .filter(Boolean)
                 .join(", ")}
             </small>

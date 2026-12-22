@@ -99,8 +99,15 @@ export const t = {
   game: {
     round: (n: number) => `Runde ${n}`,
     yourTurn: "Du bist dran!",
-    waiting: (name: string) => `${name} ist dran …`,
-    thinking: (name: string) => `${name} überlegt …`,
+    skipPause: "Weiter zur Wertung",
+    // E-55: the status line puts the name in front, bold; these are the words after it
+    thinkingRest: "überlegt …",
+    trumpWaitRest: "sagt Trumpf an …",
+    exchangeWaitRest: "tauscht …",
+    playWaitRest: "spielt …",
+    waitingRest: "ist dran …",
+    trickTaken: "sticht",
+    trickTakenLeads: "sticht · spielt aus …",
     standIn: (name: string) => `Computer spielt für ${name} …`,
     standInMe: "Der Computer spielt für dich.",
     standInMeStatus: "Computer spielt für dich …",
@@ -132,12 +139,10 @@ export const t = {
       max === 0 ? "Der Stock ist leer." : `Bis zu ${max} ${max === 1 ? "Karte" : "Karten"} tauschen`,
     exchange: (n: number) => (n === 0 ? "Behalten" : `${n} ${n === 1 ? "Karte" : "Karten"} tauschen`),
     exchangeHint: "Tippe die Karten an, die weg sollen.",
-    exchangeWait: (name: string) => `${name} tauscht …`,
 
     decideTitle: "Gehst du mit?",
     play: "Mitspielen",
     sitOut: "Aussetzen",
-    decideWait: (name: string) => `${name} überlegt …`,
     blocked: {
       "R-08": "Als Erster spielst du immer mit.",
       "R-09": "Kreuz ist Trumpf: alle spielen mit.",
@@ -145,10 +150,8 @@ export const t = {
       "R-11": "Unter 3 Punkten darfst du nicht aussetzen.",
     } as Record<string, string>,
 
-    trumpWait: (name: string) => `${name} sagt Trumpf an …`,
     playHint: "Antippen oder hochwischen",
     playCard: (card: string) => `${card} spielen`,
-    playWait: (name: string) => `${name} spielt …`,
     countdown: (s: number) => `${s} s`,
   },
 
@@ -171,6 +174,8 @@ export const t = {
     newGame: "Neues Spiel",
     waitHost: (host: string) => `${host} kann ein neues Spiel starten.`,
     leave: "Raum verlassen",
+    place: (rank: number) => `${rank}. Platz`,
+    others: "Weitere Plätze",
   },
 
   events: {
@@ -180,10 +185,8 @@ export const t = {
       n === 0 ? `${name} behält alle Karten.` : `${name} tauscht ${n}.`,
     reshuffled: "Ablage wird neu gemischt.",
     decided: (name: string, plays: boolean) => (plays ? `${name} spielt mit.` : `${name} setzt aus.`),
-    trickWon: (name: string) => `Stich an ${name}.`,
     played: (name: string, card: string) => `${name} spielt ${card}.`,
     withTimeout: (text: string) => `Zeit abgelaufen – ${text}`,
-    trickWonYou: "Dein Stich!",
   },
 
   connection: {

@@ -33,8 +33,7 @@ export function eventText(event: GameEvent, view: View | null, meSeat: number | 
       if (event.standardzug) text = t.events.played(who, cardName(String(d.karte)));
       break;
     case "stich_gewonnen":
-      text = mine ? t.events.trickWonYou : t.events.trickWon(who);
-      break;
+      return null; // E-55: the status line says it ("Otto sticht · spielt aus …")
     default:
       return null;
   }

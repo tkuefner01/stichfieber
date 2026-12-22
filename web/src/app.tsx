@@ -40,7 +40,7 @@ export function App() {
   const game = useGame();
   const [urlRoom] = useState(roomFromUrl);
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const holding = useTrickEndPause(game.view?.phase ?? null, game.view?.version ?? 0);
+  const [holding, skipPause] = useTrickEndPause(game.view?.phase ?? null, game.view?.version ?? 0);
 
   // Coming back with a known seat (reload, link opened again): reconnect right away.
   useEffect(() => {
@@ -78,7 +78,13 @@ export function App() {
   } else if (game.view.phase === "lobby") {
     screen = game.role === "tisch" ? <TableLobby view={game.view} game={game} /> : <Lobby view={game.view} game={game} />;
   } else if (holding) {
-    screen = game.role === "tisch" ? <TableGame view={game.view} game={game} /> : <GameScreen view={game.view} game={game} />;
+    screen = (
+      <>
+        {game.role === "tisch" ? <TableGame view={game.view} game={game} /> : <GameScreen view={game.view} game={game} />}
+        {/* E-55: a tap anywhere ends the pause after the last trick */}
+        <button type="button" class="pause-weiter" aria-label={t.game.skipPause} data-testid="pause-weiter" onClick={skipPause} />
+      </>
+    );
   } else if (game.view.phase === "wertung") {
     screen = <Scoring view={game.view} game={game} />;
   } else if (game.view.phase === "ende") {
@@ -141,13 +147,13 @@ function gameActions(game: Game): GameAction[] {
   return actions;
 }
 
-export const TRICK_END_PAUSE_MS = { motion: 2100, still: 1500 };
+export const TRICK_END_PAUSE_MS = { motion: 3800, still: 3000 }; // E-55
 
 /**
  * After the last trick of a round the game screen stays for a moment, so the last card
  * (and with motion, the trick gliding to its winner) can be seen before the scores.
  */
-function useTrickEndPause(phase: Phase | null, version: number): boolean {
+function useTrickEndPause(phase: Phase | null, version: number): [boolean, () => void] {
   const before = useRef<Phase | null>(phase);
   const until = useRef(0);
   const [, rerender] = useState(0);
@@ -163,5 +169,9 @@ function useTrickEndPause(phase: Phase | null, version: number): boolean {
     const id = window.setTimeout(() => rerender((n) => n + 1), left);
     return () => window.clearTimeout(id);
   }, [version, left > 0]);
-  return left > 0;
+  const skip = () => {
+    until.current = 0;
+    rerender((n) => n + 1);
+  };
+  return [left > 0, skip];
 }

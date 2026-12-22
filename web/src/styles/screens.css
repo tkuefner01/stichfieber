@@ -241,6 +241,17 @@
   color: var(--turn-ink);
   font-size: 26px;
 }
+/* One line only: a wrapped status would push the hand off the screen (E-55) */
+.status .zug {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.status .sf-countdown {
+  flex: none;
+  white-space: nowrap;
+}
 .aktion {
   display: flex;
   flex-direction: column;
@@ -517,6 +528,15 @@ html[data-rolle="tisch"] body {
   padding-right: 108px; /* room for the home and gear buttons */
   min-height: 64px;
 }
+/* E-55: in fullscreen Safari on the iPad puts its close button top left, over the round */
+:fullscreen .tisch-kopf {
+  padding-left: 64px;
+  padding-top: 12px;
+}
+:-webkit-full-screen .tisch-kopf {
+  padding-left: 64px;
+  padding-top: 12px;
+}
 .tisch-kopf .links {
   display: flex;
   align-items: center;
@@ -764,4 +784,211 @@ html[data-rolle="tisch"] .sf-toast {
 }
 .galerie-tisch .tisch {
   height: 700px;
+}
+
+/* ---------- Ende (E-55): Podest mit Medaillen ---------- */
+.podest {
+  --gold: #e8b931;
+  --gold-tief: #a87a12;
+  --silber: #c7d0d9;
+  --silber-tief: #7d8a96;
+  --bronze: #d08a4c;
+  --bronze-tief: #8c5426;
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 10px;
+}
+.podest .stufe {
+  flex: 1 1 0;
+  max-width: 180px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+  animation: sf-podest 0.55s cubic-bezier(0.2, 0.8, 0.3, 1.2) backwards; /* no lasting layer after it */
+  animation-delay: calc((3 - var(--slot)) * 0.3s);
+}
+.podest .name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 800 19px/1.2 var(--font-display);
+}
+.podest .punkte {
+  font: 700 16px/1.2 var(--font-text, var(--font-display));
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+.podest .sockel {
+  width: 100%;
+  margin-top: 6px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px 14px 4px 4px;
+  font: 800 34px/1 var(--font-display);
+  color: rgb(255 255 255 / 85%);
+  text-shadow: 0 1px 2px rgb(0 0 0 / 25%);
+}
+.podest .rang-1 .sockel {
+  height: 112px;
+  background: linear-gradient(180deg, var(--gold), var(--gold-tief));
+  box-shadow: 0 0 40px color-mix(in srgb, var(--gold) 45%, transparent);
+}
+.podest .rang-2 .sockel {
+  height: 78px;
+  background: linear-gradient(180deg, var(--silber), var(--silber-tief));
+}
+.podest .rang-3 .sockel {
+  height: 54px;
+  background: linear-gradient(180deg, var(--bronze), var(--bronze-tief));
+}
+.podest .rang-1 .name {
+  font-size: 22px;
+}
+.sf-medaille {
+  width: 66px;
+  height: 78px;
+  overflow: visible;
+}
+.podest .rang-1 .sf-medaille {
+  width: 84px;
+  height: 99px;
+}
+.sf-medaille .schatten {
+  fill: rgb(0 0 0 / 22%);
+}
+.sf-medaille .glanz {
+  fill: var(--gold);
+  opacity: 0.18;
+  animation: sf-glanz 2.4s ease-in-out 1.2s infinite;
+}
+.sf-medaille .band.links {
+  fill: #2b5fa8;
+}
+.sf-medaille .band.rechts {
+  fill: #c42a2c;
+}
+.sf-medaille .ziffer {
+  font: 800 24px var(--font-display);
+  fill: rgb(0 0 0 / 55%);
+}
+.sf-medaille.rang-1 .scheibe {
+  fill: var(--gold);
+}
+.sf-medaille.rang-1 .rand {
+  fill: none;
+  stroke: var(--gold-tief);
+  stroke-width: 2.5;
+}
+.sf-medaille.rang-2 .scheibe {
+  fill: var(--silber);
+}
+.sf-medaille.rang-2 .rand {
+  fill: none;
+  stroke: var(--silber-tief);
+  stroke-width: 2.5;
+}
+.sf-medaille.rang-3 .scheibe {
+  fill: var(--bronze);
+}
+.sf-medaille.rang-3 .rand {
+  fill: none;
+  stroke: var(--bronze-tief);
+  stroke-width: 2.5;
+}
+.podest .sf-status-icon {
+  color: var(--ink-muted);
+}
+.rangliste .platz-nr {
+  display: inline-block;
+  min-width: 1.6em;
+  color: var(--surface-muted);
+}
+/* A few snowflakes drift down once the podium stands */
+.schneeflocken {
+  position: fixed; /* the viewport, so the flakes never make the page scroll */
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+.schneeflocken span {
+  position: absolute;
+  top: -40px;
+  left: calc(var(--i) * 8.3% + 2%);
+  font-size: calc(14px + (var(--i) * 3px) % 16px);
+  color: var(--kuehl-blau);
+  opacity: 0;
+  animation: sf-flocke 5s linear calc(1.2s + var(--i) * 0.37s) infinite;
+}
+.ende > :not(.schneeflocken) {
+  position: relative;
+  z-index: 1;
+}
+@keyframes sf-podest {
+  from {
+    transform: translateY(60px) scaleY(0.6);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes sf-glanz {
+  0%,
+  100% {
+    opacity: 0.12;
+  }
+  50% {
+    opacity: 0.4;
+  }
+}
+@keyframes sf-flocke {
+  0% {
+    transform: translateY(0) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.7;
+  }
+  100% {
+    transform: translateY(105vh) rotate(200deg);
+    opacity: 0;
+  }
+}
+html[data-motion="aus"] .schneeflocken {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .schneeflocken {
+    display: none;
+  }
+  .podest .stufe,
+  .sf-medaille .glanz {
+    animation: none;
+  }
+}
+html[data-rolle="tisch"] .podest .stufe {
+  max-width: 240px;
+}
+html[data-rolle="tisch"] .podest .rang-1 .sockel {
+  height: 150px;
+}
+html[data-rolle="tisch"] .podest .rang-2 .sockel {
+  height: 104px;
+}
+html[data-rolle="tisch"] .podest .rang-3 .sockel {
+  height: 72px;
+}
+html[data-rolle="tisch"] .podest .name {
+  font-size: 24px;
 }

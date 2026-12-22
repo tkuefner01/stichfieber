@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import { Button } from "../components/Button";
 import { cardName } from "../components/Card";
-import { CompactBoard, nameOfSeat } from "../components/CompactBoard";
+import { CompactBoard } from "../components/CompactBoard";
+import { type StatusParts, statusParts } from "../lib/status";
 import { Countdown } from "../components/Countdown";
 import { Hand } from "../components/Hand";
 import { Thermometer } from "../components/Thermometer";
@@ -20,25 +21,18 @@ export function deadlineOf(view: View, receivedAt: number): number | null {
   return view.frist === null ? null : receivedAt + view.frist * 1000;
 }
 
-export function statusText(view: View, meSeat: number | null): string {
-  if (view.am_zug === null) return "";
-  const actor = view.spieler.find((p) => p.sitz === view.am_zug);
-  if (actor?.vertreten) return view.am_zug === meSeat ? t.game.standInMeStatus : t.game.standIn(actor.spitzname);
-  if (view.am_zug === meSeat) return t.game.yourTurn;
-  const name = nameOfSeat(view, view.am_zug, meSeat);
-  if (view.spieler.find((p) => p.sitz === view.am_zug)?.computer) return t.game.thinking(name);
-  switch (view.phase) {
-    case "trumpf":
-      return t.game.trumpWait(name);
-    case "tauschen":
-      return t.game.exchangeWait(name);
-    case "entscheiden":
-      return t.game.decideWait(name);
-    case "stiche":
-      return t.game.playWait(name);
-    default:
-      return t.game.waiting(name);
-  }
+export { statusParts };
+
+/** The status line on phone and tablet: the name bold, then what happens (E-55). */
+export function TurnStatus({ parts }: { parts: StatusParts }) {
+  if (!parts.name && !parts.rest) return <span />;
+  return (
+    <span class="zug">
+      {parts.name && <b>{parts.name}</b>}
+      {parts.name ? " " : ""}
+      {parts.rest}
+    </span>
+  );
 }
 
 /** The list of the other players: on by default without a table device (E-39); the player's choice wins. */
@@ -159,8 +153,8 @@ export function GameScreen({ view, game }: { view: View; game: Game }) {
       <CompactBoard view={view} meSeat={meSeat} showPlayers={boardShown} />
 
       <section class="mein-stand">
-        <div class={myTurn ? "status dran" : "status"} data-testid="status" aria-live="polite">
-          <span>{statusText(view, meSeat)}</span>
+        <div class={statusParts(view, meSeat).mine ? "status dran" : "status"} data-testid="status" aria-live="polite">
+          <TurnStatus parts={statusParts(view, meSeat)} />
           {deadline !== null && view.phase !== "wertung" && <Countdown key={deadline} deadline={deadline} />}
         </div>
       </section>
