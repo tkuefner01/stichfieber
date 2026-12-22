@@ -21,5 +21,6 @@
   "doppelte_karte": "Jede Karte kann nur einmal getauscht werden.",
   "stock_leer": "Im Stock liegen nicht mehr genug Karten.",
   "aussetzen_verboten": "Du darfst in dieser Runde nicht aussetzen.",
+  "vertreten": "Der Computer spielt gerade für dich. Steig erst wieder ein.",
   "computer_namen": "Kalle,Rosi,Fritz,Hilde,Otto,Erna,Kuno"
 }

@@ -55,6 +55,10 @@ class Aktion(_Strict):
         "karte",
         "weiter",
         "neues_spiel",
+        "abbrechen",
+        "verlassen",
+        "vertreten",
+        "zurueck",
         "schliessen",
     ]
     daten: dict[str, Any] = Field(default_factory=dict)

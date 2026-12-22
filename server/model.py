@@ -17,6 +17,11 @@ class Member:
     token_hash: str  # empty for computer opponents: nobody can take their seat
     connected: bool = False  # runtime only, stored as False
     computer: bool = False  # computer opponent (E-41)
+    away: bool = False  # a human whose seat the computer plays for now (E-45)
+
+    @property
+    def played_by_computer(self) -> bool:
+        return self.computer or self.away
 
 
 @dataclass
@@ -52,7 +57,7 @@ class Room:
         game = self.game
         if game is None or game.to_act is None or game.phase in (Phase.WERTUNG, Phase.ENDE):
             return False
-        return self.members[game.to_act].computer
+        return self.members[game.to_act].played_by_computer
 
     def member(self, member_id: str) -> Member | None:
         return next((m for m in self.members if m.id == member_id), None)

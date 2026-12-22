@@ -27,6 +27,7 @@ def _players(room: Room) -> list[dict[str, Any]]:
             "verbunden": member.connected or member.computer,
             "sitz": seat if game else None,
             "computer": member.computer,
+            "vertreten": member.away,
         }
         if game is not None:
             p = game.players[seat]
@@ -141,13 +142,19 @@ def _allowed(game: GameState, seat: int) -> dict[str, Any]:
     return allowed
 
 
-def _host_actions(room: Room) -> dict[str, bool]:
+def _host_actions(room: Room) -> dict[str, Any]:
     phase = room.phase
     return {
         "start": phase == "lobby" and MIN_PLAYERS <= len(room.members) <= MAX_PLAYERS,
         "computer": phase == "lobby" and len(room.members) < MAX_PLAYERS,
         "weiter": phase == Phase.WERTUNG.value,
         "neues_spiel": phase == Phase.ENDE.value,
+        "abbrechen": room.game is not None,
+        "vertreten": [
+            m.id
+            for m in room.members
+            if room.game is not None and not m.played_by_computer and not m.connected
+        ],
     }
 
 
@@ -161,10 +168,19 @@ def table_view(room: Room, now: float, is_host: bool = False) -> View:
 def player_view(room: Room, member_id: str, now: float) -> View:
     view = public_view(room, now)
     seat = room.seat_of(member_id)
-    me: dict[str, Any] = {"spieler_id": member_id, "sitz": seat, "hand": [], "erlaubt": None}
+    member = room.member(member_id)
+    away = member is not None and member.away
+    me: dict[str, Any] = {
+        "spieler_id": member_id,
+        "sitz": seat,
+        "hand": [],
+        "erlaubt": None,
+        "vertreten": away,
+    }
     if room.game is not None and seat is not None:
         me["hand"] = [card.code for card in room.game.players[seat].hand]
-        me["erlaubt"] = _allowed(room.game, seat)
+        if not away:
+            me["erlaubt"] = _allowed(room.game, seat)
     view["ich"] = me
     if member_id == room.host_member_id:
         view["gastgeber_aktionen"] = _host_actions(room)

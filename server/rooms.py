@@ -52,6 +52,8 @@ HOST_ACTIONS = {
     "computer_hinzufuegen",
     "start",
     "neues_spiel",
+    "abbrechen",
+    "vertreten",
     "schliessen",
     "weiter",
 }
@@ -71,7 +73,14 @@ class Client:
     room_code: str
     role: str  # "spieler" | "tisch"
     member_id: str | None
-    is_host: bool
+    is_host: bool  # tables only: holds the host token; phones are checked by member id
+
+
+def is_host(room: Room, client: Client) -> bool:
+    """Host right now: the host's phone, or a host table when no phone is host (E-46)."""
+    if client.member_id is not None:
+        return client.member_id == room.host_member_id
+    return room.host_member_id is None and client.is_host
 
 
 class ActionError(Exception):
@@ -95,6 +104,7 @@ class _Outcome:
     log: dict[str, Any] = field(default_factory=dict)
     close_reason: str | None = None  # room closed
     removed: str | None = None  # member removed from the lobby
+    table_host_token: str | None = None  # host role passed to the table devices (E-46)
 
 
 class RoomManager:
@@ -148,7 +158,7 @@ class RoomManager:
         if client.member_id is not None and room.member(client.member_id) is not None:
             view = player_view(room, client.member_id, now)
         else:
-            view = table_view(room, now, is_host=client.is_host)
+            view = table_view(room, now, is_host=is_host(room, client))
         return {"typ": "sicht", **view}
 
     async def _send(self, client: Client, message: dict[str, Any]) -> None:
@@ -236,7 +246,7 @@ class RoomManager:
         if room is None:
             raise ActionError("raum_unbekannt")
         async with self._lock(room.code):
-            is_host = token_matches(hallo.gastgeber_token, room.host_token_hash)
+            host_token = token_matches(hallo.gastgeber_token, room.host_token_hash)
             new_member_token: str | None = None
             member: Member | None = None
             if hallo.rolle == "spieler":
@@ -251,9 +261,8 @@ class RoomManager:
                     member, new_member_token = await self._join(room, hallo.spitzname)
                 else:
                     raise ActionError("ungueltig")
-                is_host = is_host or member.id == room.host_member_id
             client = Client(
-                connection, room.code, hallo.rolle, member.id if member else None, is_host
+                connection, room.code, hallo.rolle, member.id if member else None, host_token
             )
             self.clients.setdefault(room.code, []).append(client)
             self._refresh_connected(room)
@@ -262,7 +271,7 @@ class RoomManager:
                 "raum": room.code,
                 "rolle": hallo.rolle,
                 "spieler_id": client.member_id,
-                "gastgeber": is_host,
+                "gastgeber": is_host(room, client),
             }
             if new_member_token is not None:
                 welcome["token"] = new_member_token
@@ -326,7 +335,7 @@ class RoomManager:
         art = aktion.art
         entry: dict[str, Any] = {"art": art, "spieler": client.member_id, "daten": aktion.daten}
         try:
-            if art in HOST_ACTIONS and not client.is_host:
+            if art in HOST_ACTIONS and not is_host(room, client):
                 raise ActionError("nur_gastgeber")
             if art == "schliessen":
                 return _Outcome(log=entry, close_reason="raum_geschlossen")
@@ -341,11 +350,25 @@ class RoomManager:
                 return _Outcome(log=entry)
             if art == "start":
                 return _Outcome(events=self._start(room), log=entry)
-            if art == "neues_spiel":
-                if room.game is None or room.game.phase is not Phase.ENDE:
+            if art in ("neues_spiel", "abbrechen"):  # abbrechen: E-44
+                if room.game is None:
+                    raise ActionError("falsche_phase")
+                if art == "neues_spiel" and room.game.phase is not Phase.ENDE:
                     raise ActionError("falsche_phase")
                 room.game = None
                 room.last_trick = None
+                return _Outcome(log=entry)
+            if art == "verlassen":
+                token = self._leave(room, self._own_member(room, client))
+                return _Outcome(log=entry, table_host_token=token)
+            if art == "vertreten":
+                self._substitute(room, parse_member(aktion.daten))
+                return _Outcome(log=entry)
+            if art == "zurueck":
+                member = self._own_member(room, client)
+                if not member.away:
+                    raise ActionError("falsche_phase")
+                member.away = False
                 return _Outcome(log=entry)
             # game actions
             if room.game is None:
@@ -356,6 +379,8 @@ class RoomManager:
                 seat = room.seat_of(client.member_id) if client.member_id else None
                 if seat is None:
                     raise ActionError("nur_spieler")
+                if room.members[seat].away:
+                    raise ActionError("vertreten")
                 action = to_engine_action(art, aktion.daten, seat)
             return _Outcome(events=self._apply(room, action), log=entry)
         except ValueError as err:  # includes pydantic.ValidationError and bad card codes
@@ -377,6 +402,46 @@ class RoomManager:
             raise ActionError("spieler_unbekannt")
         room.members.remove(member)
         return member_id
+
+    def _own_member(self, room: Room, client: Client) -> Member:
+        member = room.member(client.member_id) if client.member_id else None
+        if member is None:
+            raise ActionError("nur_spieler")
+        return member
+
+    def _leave(self, room: Room, member: Member) -> str | None:
+        """The member hands the seat to the computer (E-45); the host role moves on (E-46).
+
+        Returns the new host token when the table devices become host."""
+        if room.game is None or member.played_by_computer:
+            raise ActionError("falsche_phase")
+        member.away = True
+        if member.id != room.host_member_id:
+            return None
+        tables = [c for c in self.clients.get(room.code, []) if c.role == "tisch"]
+        if tables:
+            token = new_token()
+            room.host_token_hash = hash_token(token)
+            room.host_member_id = None
+            for table in tables:
+                table.is_host = True
+            return token
+        seat = room.members.index(member)
+        order = room.members[seat + 1 :] + room.members[:seat]
+        humans = [m for m in order if not m.played_by_computer]
+        humans.sort(key=lambda m: not m.connected)  # stable: connected first, seat order
+        if humans:
+            room.host_member_id = humans[0].id
+        return None
+
+    def _substitute(self, room: Room, member_id: str) -> None:
+        """The host lets the computer play for a disconnected player (E-45)."""
+        member = room.member(member_id)
+        if member is None or member.played_by_computer:
+            raise ActionError("spieler_unbekannt")
+        if room.game is None or member.connected:
+            raise ActionError("falsche_phase")
+        member.away = True
 
     def _add_computer(self, room: Room) -> None:
         """Add a computer opponent with a free name (E-41)."""
@@ -423,6 +488,11 @@ class RoomManager:
             "zeit": self.clock(),
         }
         await self._save(room, entry)  # store before anybody is notified
+        if outcome.table_host_token is not None:
+            message = {"typ": "gastgeber", "gastgeber_token": outcome.table_host_token}
+            for client in list(self.clients.get(room.code, [])):
+                if client.role == "tisch":
+                    await self._send(client, message)
         if outcome.removed is not None:
             for client in list(self.clients.get(room.code, [])):
                 if client.member_id == outcome.removed:
