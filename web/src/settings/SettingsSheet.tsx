@@ -16,6 +16,25 @@ export function HomeButton({ onClick }: { onClick: () => void }) {
   );
 }
 
+/** Opens the rules (E-56); sits left of the gear. */
+export function HelpButton({ onClick }: { onClick: () => void }) {
+  return (
+    <button type="button" class="einstellungen-knopf hilfe-knopf" onClick={onClick} aria-label={t.rules.open} data-testid="hilfe">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+        <path
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.4"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          d="M9.1 9.2a3 3 0 0 1 5.8 1c0 2-3 2.6-3 4.4"
+        />
+        <circle cx="11.9" cy="18.4" r="1.5" fill="currentColor" />
+      </svg>
+    </button>
+  );
+}
+
 export function GearButton({ onClick }: { onClick: () => void }) {
   return (
     <button type="button" class="einstellungen-knopf" onClick={onClick} aria-label={t.settings.open} data-testid="einstellungen">

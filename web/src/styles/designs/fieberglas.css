@@ -182,6 +182,12 @@
 [data-design="fieberglas"][data-rolle="tisch"] .home-knopf {
   right: 68px;
 }
+[data-design="fieberglas"] .hilfe-knopf {
+  right: calc(max(var(--space-2), calc((100vw - 520px) / 2 + var(--space-2))) + 52px);
+}
+[data-design="fieberglas"][data-rolle="tisch"] .hilfe-knopf {
+  right: 122px;
+}
 
 /* ---------------------------------------------------------------- cards */
 [data-design="fieberglas"] .sf-card {

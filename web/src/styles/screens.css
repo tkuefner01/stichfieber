@@ -451,6 +451,9 @@ html[data-rolle="tisch"] .einstellungen-knopf {
 html[data-rolle="tisch"] .home-knopf {
   right: 64px; /* left of the gear (E-51) */
 }
+html[data-rolle="tisch"] .hilfe-knopf {
+  right: 114px; /* left of the home button (E-56) */
+}
 html[data-rolle="tisch"] body {
   background:
     radial-gradient(90% 80% at 50% 45%, transparent 40%, color-mix(in srgb, var(--shadow) 16%, transparent) 100%),

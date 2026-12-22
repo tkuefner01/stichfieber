@@ -307,6 +307,16 @@ test("Allein gegen zwei Computer bis zur Wertung", async ({ browser }) => {
       await page.screenshot({ path: `${SHOTS}/3-computer-spielt-fuer-mich.png` });
       await page.getByTestId("wieder-einsteigen").click();
       await expect(page.getByTestId("vertreten")).toHaveCount(0);
+      // E-56: the rules open at the part that fits the phase, and close again.
+      const phaseNow = await main.getAttribute("data-phase");
+      await page.getByTestId("hilfe").click();
+      const sheet = page.getByTestId("regelblatt");
+      await expect(sheet).toBeVisible();
+      if (phaseNow === "stiche") await expect(sheet.locator("[data-abschnitt=stiche]")).toHaveAttribute("data-aktiv", "ja");
+      await expect(sheet.locator("[data-abschnitt=stiche]")).toContainText("Bedienpflicht");
+      await page.screenshot({ path: `${SHOTS}/3b-regeln.png` });
+      await page.getByTestId("regeln-schliessen").click();
+      await expect(sheet).toHaveCount(0);
       continue;
     }
     await step(player);

@@ -185,6 +185,12 @@
 [data-design="nachtrunde"][data-rolle="tisch"] .home-knopf {
   right: 68px;
 }
+[data-design="nachtrunde"] .hilfe-knopf {
+  right: calc(max(var(--space-2), calc((100vw - 520px) / 2 + var(--space-2))) + 52px);
+}
+[data-design="nachtrunde"][data-rolle="tisch"] .hilfe-knopf {
+  right: 122px;
+}
 
 /* ---------------------------------------------------------------- cards */
 [data-design="nachtrunde"] .sf-card {

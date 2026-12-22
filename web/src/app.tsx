@@ -1,11 +1,13 @@
-import { useEffect, useRef, useState } from "preact/hooks";
+import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 import { Toasts } from "./components/Toast";
 import { Wordmark } from "./components/Wordmark";
 import { Gallery } from "./gallery";
 import { playSound } from "./lib/sound";
 import type { Phase } from "./net/protocol";
 import { motionEnabled } from "./settings/settings";
-import { GearButton, HomeButton, SettingsSheet, type GameAction } from "./settings/SettingsSheet";
+import { GearButton, HelpButton, HomeButton, SettingsSheet, type GameAction } from "./settings/SettingsSheet";
+import { RulesSheet } from "./components/RulesSheet";
+import { helpSection, onOpenRules, type RuleSection } from "./lib/help";
 import { End } from "./screens/End";
 import { GameScreen } from "./screens/Game";
 import { Lobby } from "./screens/Lobby";
@@ -40,6 +42,10 @@ export function App() {
   const game = useGame();
   const [urlRoom] = useState(roomFromUrl);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [rulesAt, setRulesAt] = useState<RuleSection | null>(null); // E-56: open rules sheet and its section
+  useEffect(() => onOpenRules(setRulesAt), []);
+  // Stable, so a new view from the server does not scroll the open sheet back.
+  const closeRules = useCallback(() => setRulesAt(null), []);
   const [holding, skipPause] = useTrickEndPause(game.view?.phase ?? null, game.view?.version ?? 0);
 
   // Coming back with a known seat (reload, link opened again): reconnect right away.
@@ -110,7 +116,9 @@ export function App() {
       )}
       {screen}
       {game.role === "tisch" && game.room !== null && <HomeButton onClick={game.home} />}
+      <HelpButton onClick={() => setRulesAt(helpSection(game.view?.phase ?? null))} />
       <GearButton onClick={() => setSettingsOpen(true)} />
+      {rulesAt && <RulesSheet section={rulesAt} rule={game.view?.punkte_regel ?? null} onClose={closeRules} />}
       {settingsOpen && (
         <SettingsSheet onClose={() => setSettingsOpen(false)} onSoundTest={() => playSound("dran")} actions={gameActions(game)} />
       )}
