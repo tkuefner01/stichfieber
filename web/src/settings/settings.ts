@@ -1,7 +1,8 @@
-// Device settings (E-29): sound, motion and theme, kept in localStorage.
+// Device settings (E-29): sound, motion, design (E-49) and theme, kept in localStorage.
 
 import { useEffect, useState } from "preact/hooks";
-import { THEMES, type ThemeId } from "./themes";
+import { DEFAULT_DESIGN, DESIGNS, getDesign, type Design, type DesignId } from "../designs";
+import type { Theme, ThemeId } from "./themes";
 
 export type MotionSetting = "system" | "an" | "aus";
 export type ThemeSetting = "system" | ThemeId;
@@ -9,32 +10,35 @@ export type ThemeSetting = "system" | ThemeId;
 export interface Settings {
   sound: boolean;
   motion: MotionSetting;
-  theme: ThemeSetting;
+  design: DesignId;
+  theme: ThemeSetting; // "system" or a theme of the chosen design
 }
 
-export const DEFAULTS: Settings = { sound: true, motion: "system", theme: "system" };
+export const DEFAULTS: Settings = { sound: true, motion: "system", design: DEFAULT_DESIGN, theme: "system" };
 const KEY = "stichfieber:einstellungen";
 
 export function parseSettings(raw: string | null): Settings {
   if (!raw) return { ...DEFAULTS };
   try {
     const data = JSON.parse(raw) as Partial<Record<keyof Settings, unknown>>;
+    const design = typeof data.design === "string" && data.design in DESIGNS ? (data.design as DesignId) : DEFAULTS.design;
+    const themes = getDesign(design).themes;
     return {
       sound: typeof data.sound === "boolean" ? data.sound : DEFAULTS.sound,
       motion: data.motion === "an" || data.motion === "aus" || data.motion === "system" ? data.motion : DEFAULTS.motion,
-      theme:
-        data.theme === "system" || (typeof data.theme === "string" && data.theme in THEMES)
-          ? (data.theme as ThemeSetting)
-          : DEFAULTS.theme,
+      design,
+      theme: typeof data.theme === "string" && data.theme in themes ? (data.theme as ThemeId) : DEFAULTS.theme,
     };
   } catch {
     return { ...DEFAULTS };
   }
 }
 
-export function resolveTheme(setting: ThemeSetting, prefersDark: boolean): ThemeId {
-  if (setting !== "system") return setting;
-  return prefersDark ? "dunkel" : "creme";
+export function resolveTheme(design: Design, setting: ThemeSetting, prefersDark: boolean): Theme {
+  const id = setting !== "system" && design.themes[setting] ? setting : prefersDark ? design.dark : design.light;
+  const theme = design.themes[id];
+  if (!theme) throw new Error(`design ${design.id} lacks theme ${id}`);
+  return theme;
 }
 
 export function resolveMotion(setting: MotionSetting, prefersReduced: boolean): boolean {
@@ -59,8 +63,15 @@ export function motionEnabled(): boolean {
   return resolveMotion(current.motion, reducedQuery?.matches ?? false);
 }
 
+export function currentDesign(): Design {
+  return getDesign(current.design);
+}
+
 export function updateSettings(patch: Partial<Settings>): void {
-  current = { ...current, ...patch };
+  const next = { ...current, ...patch };
+  // Another design has other themes: start with its light/dark pair (E-49).
+  if (next.theme !== "system" && !getDesign(next.design).themes[next.theme]) next.theme = "system";
+  current = next;
   try {
     localStorage.setItem(KEY, JSON.stringify(current));
   } catch {
@@ -70,20 +81,32 @@ export function updateSettings(patch: Partial<Settings>): void {
   listeners.forEach((fn) => fn(current));
 }
 
-/** Write theme tokens and motion flag to <html>; call before the first render. */
+let extraApplied: string[] = [];
+
+/** Write design, theme tokens and motion flag to <html>; call before the first render. */
 export function applySettings(): void {
   if (typeof document === "undefined") return;
   const root = document.documentElement;
-  const theme = THEMES[resolveTheme(current.theme, darkQuery?.matches ?? false)];
+  const design = currentDesign();
+  const theme = resolveTheme(design, current.theme, darkQuery?.matches ?? false);
+  root.dataset.design = design.id;
   root.dataset.theme = theme.id;
   root.dataset.motion = motionEnabled() ? "an" : "aus";
   for (const [name, value] of Object.entries(theme.tokens)) root.style.setProperty(`--${name}`, value);
+  for (const name of extraApplied) root.style.removeProperty(`--${name}`);
+  extraApplied = Object.keys(theme.extra ?? {});
+  for (const [name, value] of Object.entries(theme.extra ?? {})) root.style.setProperty(`--${name}`, value);
   root.style.colorScheme = theme.dark ? "dark" : "light";
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme.tokens.bg);
 }
 
 darkQuery?.addEventListener?.("change", () => current.theme === "system" && applySettings());
 reducedQuery?.addEventListener?.("change", () => current.motion === "system" && applySettings());
+
+/** The design of this device, for component variants (E-49). */
+export function useDesign(): Design {
+  return getDesign(useSettings().design);
+}
 
 export function useSettings(): Settings {
   const [value, setValue] = useState(current);

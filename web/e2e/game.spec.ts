@@ -15,16 +15,20 @@ interface Player {
 
 const pageErrors: string[] = [];
 
-async function phone(browser: Browser, width?: number, motion?: "an" | "aus"): Promise<Page> {
+async function phone(browser: Browser, width?: number, motion?: "an" | "aus", design?: "fieberglas"): Promise<Page> {
   const context = await browser.newContext({
     ...test.info().project.use,
     ...(width ? { viewport: { width, height: 740 } } : {}),
   });
   // E-29: device settings live in localStorage; this phone starts with them preset.
-  if (motion) {
+  if (motion || design) {
     await context.addInitScript(
-      (m) => localStorage.setItem("stichfieber:einstellungen", JSON.stringify({ sound: true, motion: m, theme: "system" })),
-      motion,
+      ([m, d]) =>
+        localStorage.setItem(
+          "stichfieber:einstellungen",
+          JSON.stringify({ sound: true, motion: m ?? "system", theme: "system", design: d ?? "stichfieber" }),
+        ),
+      [motion, design] as const,
     );
   }
   const page = await context.newPage();
@@ -157,7 +161,14 @@ async function step(player: Player): Promise<boolean> {
 
 test("4 Handys spielen eine ganze Partie", async ({ browser }) => {
   // Clara (narrow phone) plays without animations, the others with them.
-  const pages = [await phone(browser), await phone(browser), await phone(browser, 360, "aus"), await phone(browser)];
+  // E-49: Bernd and Dieter (narrow) use the design "Fieberglas"; the hand must fit there too.
+  const pages = [
+    await phone(browser),
+    await phone(browser, undefined, undefined, "fieberglas"),
+    await phone(browser, 360, "aus"),
+    await phone(browser, 360, undefined, "fieberglas"),
+  ];
+
   const players: Player[] = pages.map((page, i) => ({ name: NAMES[i]!, page, host: i === 0, shots: new Set() }));
   const [host, ...guests] = players;
 
@@ -180,9 +191,10 @@ test("4 Handys spielen eine ganze Partie", async ({ browser }) => {
   await expect(clara.locator("html")).toHaveAttribute("data-motion", "aus");
 
   // E-30: two guests pick a theme in the settings sheet; the choice survives the game.
+  // Bernd uses "Fieberglas" (E-49) and picks one of its themes.
   for (const [guest, theme] of [
-    [guests[0]!, "filztisch"],
-    [guests[2]!, "nacht"],
+    [guests[0]!, "tageslicht"],
+    [guests[1]!, "nacht"],
   ] as const) {
     await guest.page.getByTestId("einstellungen").click();
     await guest.page.locator(`[data-theme-wahl=${theme}]`).click();
@@ -191,6 +203,16 @@ test("4 Handys spielen eine ganze Partie", async ({ browser }) => {
     await guest.page.keyboard.press("Escape");
     await expect(guest.page.getByTestId("einstellungen-blatt")).toHaveCount(0);
   }
+  // E-49: the host tries the other design in the sheet and goes back.
+  const designChoice = (id: string) => host!.page.locator(`[role=radiogroup][aria-label="Design"] [data-wert=${id}]`);
+  await host!.page.getByTestId("einstellungen").click();
+  await designChoice("fieberglas").click();
+  await expect(host!.page.locator("html")).toHaveAttribute("data-design", "fieberglas");
+  await expect(host!.page.locator("[data-theme-wahl=abendlicht]")).toBeVisible();
+  await expect(host!.page.locator("[data-theme-wahl=creme]")).toHaveCount(0);
+  await designChoice("stichfieber").click();
+  await expect(host!.page.locator("html")).toHaveAttribute("data-design", "stichfieber");
+  await host!.page.keyboard.press("Escape");
   await expect(host!.page.locator("[data-testid=spielerliste] li")).toHaveCount(4);
   await shot(host!, "1-lobby");
   await host!.page.getByTestId("start").click();
@@ -211,7 +233,8 @@ test("4 Handys spielen eine ganze Partie", async ({ browser }) => {
   }
 
   expect(pageErrors, "Seitenfehler").toEqual([]);
-  await expect(guests[2]!.page.locator("html")).toHaveAttribute("data-theme", "nacht");
+  await expect(guests[1]!.page.locator("html")).toHaveAttribute("data-theme", "nacht");
+  await expect(guests[0]!.page.locator("html")).toHaveAttribute("data-theme", "tageslicht");
 
   // All phones agree on the winner, and the winner has 0 points or less.
   const winnerTexts = await Promise.all(players.map((p) => p.page.getByTestId("sieger").textContent()));

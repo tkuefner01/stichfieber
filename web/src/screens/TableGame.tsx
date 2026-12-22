@@ -6,9 +6,10 @@ import { QrCode } from "../components/QrCode";
 import { Thermometer } from "../components/Thermometer";
 import { TrumpIndicator } from "../components/TrumpIndicator";
 import { boxOf, flyCopy, type Box } from "../lib/motion";
-import { seatPosition, trickOffset } from "../lib/table";
+import type { Point } from "../lib/table";
 import { useTrickAway } from "../lib/trickAway";
 import type { Play, PlayerInfo, View } from "../net/protocol";
+import { useDesign } from "../settings/settings";
 import type { Game } from "../state/useGame";
 import { t } from "../texts/de";
 import { deadlineOf, statusText } from "./Game";
@@ -29,6 +30,7 @@ function seatBox(area: HTMLElement | null, seat: number): Box | undefined {
 /** The tablet during a round (E-32): seats around an oval table, the trick in the middle. */
 export function TableGame({ view, game }: { view: View; game: Game }) {
   const count = view.spieler.length;
+  const places = useDesign().table(count); // E-49: each design has its own table geometry
   const deadline = deadlineOf(view, game.receivedAt);
   const area = useRef<HTMLElement>(null);
   // Cards that appear after the table is on screen fly in; not on first render or reload.
@@ -84,14 +86,14 @@ export function TableGame({ view, game }: { view: View; game: Game }) {
               key={play.karte}
               play={play}
               winner={showLast && play.sitz === last.gewinner}
-              pos={trickOffset(indexOf(play.sitz), count)}
+              pos={places[indexOf(play.sitz)]?.card ?? { x: 50, y: 50 }}
               flyIn={ready.current}
               area={area}
             />
           ))}
         </div>
         {view.spieler.map((p, i) => (
-          <Seat key={p.id} player={p} view={view} style={pct(seatPosition(i, count))} />
+          <Seat key={p.id} player={p} view={view} style={pct(places[i]?.seat ?? { x: 50, y: 50 })} />
         ))}
       </section>
     </main>
@@ -101,7 +103,7 @@ export function TableGame({ view, game }: { view: View; game: Game }) {
 interface TrickCardProps {
   play: Play;
   winner: boolean;
-  pos: { x: number; y: number };
+  pos: Point & { rot?: number };
   flyIn: boolean;
   area: { current: HTMLElement | null };
 }
@@ -116,7 +118,7 @@ function TrickCard({ play, winner, pos, flyIn, area }: TrickCardProps) {
     if (card && from) void flyCopy(card, from, boxOf(card), { hideOriginal: true, ms: 420 });
   }, []);
   return (
-    <figure ref={figure} class={winner ? "stichkarte gewinner" : "stichkarte"} style={pct(pos)} data-sitz-karte={play.sitz}>
+    <figure ref={figure} class={winner ? "stichkarte gewinner" : "stichkarte"} style={{ ...pct(pos), ...(pos.rot !== undefined ? { "--rot": `${pos.rot}deg` } : {}) }} data-sitz-karte={play.sitz}>
       <Card code={play.karte} />
     </figure>
   );

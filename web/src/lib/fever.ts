@@ -39,3 +39,27 @@ export function segments(points: number): Segment[] {
   }
   return result;
 }
+
+// ---- Design "Fieberglas" (E-49): tube, chips and seat bars instead of 20 segments.
+
+export type FeverTier = "heiss" | "warm" | "mild" | "kuehl" | "eis";
+
+/** Fieberglas tiers: 16+ hot (also overheated), 10-15 warm, 5-9 mild, 1-4 cool, 0 ice. */
+export function feverTier(points: number): FeverTier {
+  if (points <= 0) return "eis";
+  if (points <= 4) return "kuehl";
+  if (points <= 9) return "mild";
+  if (points <= 15) return "warm";
+  return "heiss";
+}
+
+/** Marker on the tube in percent from the left: 20 points (hot) left, 0 (ice) right. */
+export function tubePosition(points: number): number {
+  const clamped = Math.min(Math.max(points, 0), SCALE_MAX);
+  return Math.round((4 + ((SCALE_MAX - clamped) / SCALE_MAX) * 92) * 100) / 100;
+}
+
+/** Fill of a seat bar in percent: 25 points fill it, never below 8 % so it stays visible. */
+export function barFill(points: number): number {
+  return Math.min(Math.max((points / 25) * 100, 8), 100);
+}

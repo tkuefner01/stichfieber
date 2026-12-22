@@ -1,4 +1,5 @@
-import { isOverheated, segments } from "../lib/fever";
+import { barFill, feverTier, isOverheated, segments, tubePosition } from "../lib/fever";
+import { useDesign } from "../settings/settings";
 import { points as formatPoints, t } from "../texts/de";
 
 interface ThermometerProps {
@@ -10,8 +11,12 @@ interface ThermometerProps {
 
 const LABELS = new Set([20, 15, 9, 3, 1]);
 
-/** Fieberthermometer: 20 .. 1 plus the goal 0; E-23 for more than 20 points. */
-export function Thermometer({ points, mini = false, compact = false, showNumber = true }: ThermometerProps) {
+/** Fieberthermometer: 20 .. 1 plus the goal 0; E-23 for more than 20 points. Design variants: E-49. */
+export function Thermometer(props: ThermometerProps) {
+  return useDesign().fever === "roehre" ? <FeverGlass {...props} /> : <Segments {...props} />;
+}
+
+function Segments({ points, mini = false, compact = false, showNumber = true }: ThermometerProps) {
   const scale = mini ? 0.45 : compact ? 0.6 : 1;
   const hot = isOverheated(points);
   return (
@@ -45,6 +50,38 @@ export function Thermometer({ points, mini = false, compact = false, showNumber 
         </div>
       )}
       {hot && !mini && <span class="sf-heiss">{t.thermo.overheated}</span>}
+    </div>
+  );
+}
+
+/** Fieberglas: a score chip; with a thin tube (own score) or a bar (tablet seat) unless mini. */
+function FeverGlass({ points, mini = false, showNumber = true }: ThermometerProps) {
+  const tier = feverTier(points);
+  const chip = (
+    <span class="fg-chip" data-stufe={tier} data-testid="punkte">
+      {formatPoints(points)}
+      {points <= 0 ? " ❄" : ""}
+    </span>
+  );
+  if (mini) {
+    return (
+      <div class="sf-fieber mini fg" role="img" aria-label={t.thermo.label(points)}>
+        {chip}
+      </div>
+    );
+  }
+  const style = { "--pos": `${tubePosition(points)}%`, "--fill": `${barFill(points)}%` } as Record<string, string>;
+  return (
+    <div class="sf-fieber fg" data-stufe={tier}>
+      <div class="fg-roehre" role="img" aria-label={t.thermo.label(points)} style={style}>
+        <span class="fuellung" />
+        <span class="marke" />
+        <span class="eis" aria-hidden="true">
+          ❄
+        </span>
+      </div>
+      {showNumber && chip}
+      {isOverheated(points) && <span class="sf-heiss">{t.thermo.overheated}</span>}
     </div>
   );
 }

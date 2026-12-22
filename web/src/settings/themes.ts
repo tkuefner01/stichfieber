@@ -1,7 +1,8 @@
 // Themes (E-30): only page, surfaces, felt, text and shadows change. Cards, fever scale and the
-// trump indicator keep the design-system colours in every theme.
+// trump indicator keep the colours of their design in every theme. Each design (E-49, src/designs/)
+// brings its own themes.
 
-export type ThemeId = "creme" | "dunkel" | "filztisch" | "nacht";
+export type ThemeId = "creme" | "dunkel" | "filztisch" | "nacht" | "abendlicht" | "tageslicht";
 
 export interface Theme {
   id: ThemeId;
@@ -29,116 +30,9 @@ export interface Theme {
     "felt-muted": string;
     shadow: string; // tint of all shadows (E-36)
   };
+  /** Further custom properties of a design (e.g. accent, danger); removed again when switching. */
+  extra?: Record<string, string>;
 }
-
-const SHARED = { banner: "#F9AD3D", "banner-ink": "#1A364E" };
-
-export const THEMES: Record<ThemeId, Theme> = {
-  creme: {
-    id: "creme",
-    dark: false,
-    tokens: {
-      ...SHARED,
-      bg: "#FBF5E4",
-      ink: "#1A364E",
-      "ink-muted": "#4D6274",
-      surface: "#FFFFFF",
-      "surface-2": "#FBF5E4",
-      "surface-ink": "#1A364E",
-      "surface-muted": "#4D6274",
-      line: "#1A364E",
-      "toast-bg": "#1A364E",
-      "toast-ink": "#FBF5E4",
-      "wordmark-stich": "#E43738",
-      "turn-ink": "#C42A2C",
-      "hot-ink": "#C42A2C",
-      "cool-ink": "#2B7593",
-      felt: "#1F5744",
-      "felt-light": "#2E7A5F",
-      "felt-ink": "#FBF5E4",
-      "felt-muted": "#CBE3D6",
-      shadow: "#1A364E",
-    },
-  },
-  dunkel: {
-    id: "dunkel",
-    dark: true,
-    tokens: {
-      ...SHARED,
-      bg: "#0F2233",
-      ink: "#FBF5E4",
-      "ink-muted": "#B9C6D1",
-      surface: "#1A364E",
-      "surface-2": "#25475F",
-      "surface-ink": "#FBF5E4",
-      "surface-muted": "#B9C6D1",
-      line: "#8FA6B8",
-      "toast-bg": "#FBF5E4",
-      "toast-ink": "#1A364E",
-      "wordmark-stich": "#F9AD3D",
-      "turn-ink": "#F9AD3D",
-      "hot-ink": "#FF9B8A",
-      "cool-ink": "#8CCBE3",
-      felt: "#173449",
-      "felt-light": "#24506E",
-      "felt-ink": "#FBF5E4",
-      "felt-muted": "#C2D3E0",
-      shadow: "#000000",
-    },
-  },
-  filztisch: {
-    id: "filztisch",
-    dark: true,
-    tokens: {
-      ...SHARED,
-      bg: "#1E5B45",
-      ink: "#FBF5E4",
-      "ink-muted": "#D3E6DA",
-      surface: "#FBF5E4",
-      "surface-2": "#EFE3C2",
-      "surface-ink": "#1A364E",
-      "surface-muted": "#4D6274",
-      line: "#1A364E",
-      "toast-bg": "#1A364E",
-      "toast-ink": "#FBF5E4",
-      "wordmark-stich": "#F9AD3D",
-      "turn-ink": "#F9AD3D",
-      "hot-ink": "#C42A2C",
-      "cool-ink": "#2B7593",
-      felt: "#0C2A20",
-      "felt-light": "#1A4D3B",
-      "felt-ink": "#FBF5E4",
-      "felt-muted": "#CBE3D6",
-      shadow: "#04110C",
-    },
-  },
-  nacht: {
-    id: "nacht",
-    dark: true,
-    tokens: {
-      ...SHARED,
-      bg: "#1D1838",
-      ink: "#F4EFFF",
-      "ink-muted": "#BFB5DD",
-      surface: "#2C2550",
-      "surface-2": "#3B3368",
-      "surface-ink": "#F4EFFF",
-      "surface-muted": "#C9C0E6",
-      line: "#9488C7",
-      "toast-bg": "#F4EFFF",
-      "toast-ink": "#1D1838",
-      "wordmark-stich": "#F9AD3D",
-      "turn-ink": "#F9AD3D",
-      "hot-ink": "#FF9B8A",
-      "cool-ink": "#9FD3EA",
-      felt: "#2B2552",
-      "felt-light": "#41397A",
-      "felt-ink": "#F4EFFF",
-      "felt-muted": "#D2CAEE",
-      shadow: "#07051A",
-    },
-  },
-};
 
 /** Text/background pairs that must reach WCAG AA (4.5:1). */
 export const TEXT_PAIRS: [keyof Theme["tokens"], keyof Theme["tokens"]][] = [

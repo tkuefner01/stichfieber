@@ -1,0 +1,730 @@
+/*
+ * Design "Fieberglas & Lampenlicht" (E-49), draft by Gemini: docs/design/fieberglas-gemini.md.
+ * Every rule sits below [data-design="fieberglas"] so the default design stays untouched.
+ * Theme colours come from src/designs/fieberglas.ts (tokens and extra: accent, danger, …).
+ */
+
+@font-face {
+  font-family: "Bricolage Grotesque";
+  font-weight: 800;
+  font-display: swap;
+  src: url("/spiel/fonts/bricolage-grotesque-latin-800-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  font-weight: 500;
+  font-display: swap;
+  src: url("/spiel/fonts/plus-jakarta-sans-latin-500-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  font-weight: 600;
+  font-display: swap;
+  src: url("/spiel/fonts/plus-jakarta-sans-latin-600-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  font-weight: 700;
+  font-display: swap;
+  src: url("/spiel/fonts/plus-jakarta-sans-latin-700-normal.woff2") format("woff2");
+}
+
+/* ---------------------------------------------------------------- tokens */
+[data-design="fieberglas"] {
+  --font-display: "Bricolage Grotesque", system-ui, -apple-system, sans-serif;
+  --font-text: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+
+  /* Card suits and fever scale: the same in both themes */
+  --farbe-herz: #c92434;
+  --farbe-karo: #b85d00;
+  --farbe-pik: #1b6b46;
+  --farbe-kreuz: #1d2b36;
+  --card-ink: #122633;
+  --card-ink-muted: #4c6270;
+  --fever-hot: #d62839;
+  --fever-warm: #e07a1f;
+  --fever-mild: #d4a017;
+  --fever-cool: #2b82a8;
+  --fever-ice: #1d6e96;
+  /* The shared rules use these names for the fever colours */
+  --fieber-rot: var(--fever-hot);
+  --fieber-orange: var(--fever-warm);
+  --fieber-gelb: var(--fever-mild);
+  --kuehl-blau: var(--fever-cool);
+  --rot-tief: var(--danger);
+  --on-rot-tief: var(--danger-ink);
+
+  --r-xs: 8px;
+  --r-sm: 10px;
+  --r-md: 14px;
+  --r-lg: 20px;
+  --r-xl: 24px;
+  --radius-card: 18px; /* scaled by --k: 10 px on hand cards */
+  --radius-lg: var(--r-xl);
+  --radius-md: var(--r-md);
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 150ms;
+  --dur-med: 260ms;
+
+  --glass: color-mix(in srgb, var(--surface) 86%, transparent);
+  --glass-strong: var(--surface);
+  --tint: var(--surface-subtle);
+  --shadow-1: 0 1px 2px color-mix(in srgb, var(--shadow) 18%, transparent),
+    0 4px 12px color-mix(in srgb, var(--shadow) 14%, transparent);
+  --shadow-2: 0 2px 6px color-mix(in srgb, var(--shadow) 18%, transparent),
+    0 14px 32px color-mix(in srgb, var(--shadow) 24%, transparent);
+  --shadow-3: 0 6px 14px color-mix(in srgb, var(--shadow) 22%, transparent),
+    0 30px 70px color-mix(in srgb, var(--shadow) 36%, transparent);
+  --card-shadow: 0 1px 2px rgb(4 10 16 / 18%), 0 6px 14px rgb(4 10 16 / 18%);
+  --glow-turn: 0 0 0 3px var(--turn-glow), 0 10px 30px var(--turn-glow-soft);
+}
+
+[data-design="fieberglas"] body {
+  background: var(--bg-radial), var(--bg);
+  background-attachment: fixed;
+  font-family: var(--font-text);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+[data-design="fieberglas"] :focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* ---------------------------------------------------------------- wordmark, start, lobby */
+[data-design="fieberglas"] .wortmarke {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+[data-design="fieberglas"] .wortmarke .stich {
+  color: var(--fever-hot);
+}
+[data-design="fieberglas"] .wortmarke .fieber {
+  color: var(--ink);
+}
+[data-design="fieberglas"] .karte-form input {
+  min-height: 48px;
+  border: 0;
+  border-radius: var(--r-md);
+  background: var(--surface-subtle);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 12%, transparent);
+  color: var(--ink);
+  font-family: var(--font-text);
+  font-weight: 600;
+}
+[data-design="fieberglas"] .raumcode {
+  text-shadow: none;
+  font-family: var(--font-display);
+  letter-spacing: 0.14em;
+  color: var(--ink);
+}
+[data-design="fieberglas"] .sf-players {
+  border-radius: var(--r-lg);
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  box-shadow: var(--shadow-1);
+}
+
+/* ---------------------------------------------------------------- buttons */
+[data-design="fieberglas"] .sf-btn {
+  min-height: 48px;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-1);
+  font: 800 17px/1.1 var(--font-display);
+  letter-spacing: -0.01em;
+  transition:
+    transform var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out);
+}
+[data-design="fieberglas"] .sf-btn.primaer {
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow:
+    0 2px 6px color-mix(in srgb, var(--accent) 30%, transparent),
+    0 10px 24px color-mix(in srgb, var(--accent) 28%, transparent);
+}
+[data-design="fieberglas"] .sf-btn.primaer:disabled {
+  background: var(--surface-subtle);
+  color: var(--ink-muted);
+  box-shadow: none;
+}
+[data-design="fieberglas"] .sf-btn.leise {
+  background: transparent;
+  box-shadow: none;
+  color: var(--ink-muted);
+  font: 700 15px/1.2 var(--font-text);
+  min-height: 44px;
+}
+[data-design="fieberglas"] .sf-btn.gefahr,
+[data-design="fieberglas"] .blatt .sf-btn.gefahr {
+  background: var(--danger);
+  color: var(--danger-ink);
+}
+[data-design="fieberglas"] .sf-icon-btn,
+[data-design="fieberglas"] .einstellungen-knopf {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--surface-subtle);
+  color: var(--ink);
+  box-shadow: none;
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+[data-design="fieberglas"][data-rolle="tisch"] .home-knopf {
+  right: 68px;
+}
+
+/* ---------------------------------------------------------------- cards */
+[data-design="fieberglas"] .sf-card {
+  box-shadow: var(--card-shadow);
+  transition:
+    transform var(--dur-med) var(--ease-out),
+    box-shadow var(--dur-med) var(--ease-out),
+    opacity var(--dur-fast) ease,
+    filter var(--dur-fast) ease;
+}
+[data-design="fieberglas"] .sf-card .idx {
+  font-size: calc(36px * var(--k));
+  line-height: calc(36px * var(--k));
+  letter-spacing: -0.04em;
+  top: calc(10px * var(--k));
+  left: calc(12px * var(--k));
+}
+/* Only the top-left index; the big pip in the middle names the card. */
+[data-design="fieberglas"] .sf-card .idx.unten {
+  display: none;
+}
+[data-design="fieberglas"] .sf-card .mitte {
+  font-size: calc(72px * var(--k));
+  padding-top: calc(22px * var(--k));
+}
+[data-design="fieberglas"] .sf-card .mitte.bild {
+  font-size: calc(68px * var(--k));
+  letter-spacing: -0.04em;
+}
+[data-design="fieberglas"] .sf-card.gewaehlt {
+  transform: translateY(-14px);
+  box-shadow:
+    0 0 0 3px var(--turn-glow),
+    0 12px 22px rgb(4 10 16 / 24%);
+}
+[data-design="fieberglas"] .sf-card.markiert {
+  transform: translateY(-10px);
+  box-shadow:
+    0 0 0 3px var(--accent),
+    0 10px 18px rgb(4 10 16 / 22%);
+}
+[data-design="fieberglas"] .sf-card.zieht {
+  box-shadow:
+    0 0 0 3px var(--turn-glow),
+    0 18px 30px rgb(4 10 16 / 30%);
+}
+[data-design="fieberglas"] .sf-card.gesperrt {
+  opacity: 0.48;
+  filter: grayscale(0.25);
+}
+[data-design="fieberglas"] .sf-card.gesperrt::after {
+  display: none;
+}
+/* Face down: accent with a soft highlight and a snowflake. */
+[data-design="fieberglas"] .sf-card.ruecken,
+[data-design="fieberglas"] .sf-card .rueckseite {
+  background:
+    radial-gradient(circle at 35% 28%, rgb(255 255 255 / 22%) 0%, transparent 55%),
+    var(--accent);
+}
+[data-design="fieberglas"] .sf-card.ruecken::before {
+  border: 0;
+  inset: auto;
+  content: "❄";
+  position: static;
+  opacity: 0.9;
+  color: var(--accent-ink);
+  font-size: calc(54px * var(--k));
+}
+[data-design="fieberglas"] .sf-card.ruecken svg,
+[data-design="fieberglas"] .sf-card .rueckseite svg {
+  display: none;
+}
+[data-design="fieberglas"] .sf-hand {
+  padding-top: 16px;
+}
+[data-design="fieberglas"] .sf-hand > .sf-card {
+  box-shadow: var(--card-shadow);
+}
+[data-design="fieberglas"] .mini-karte {
+  border-radius: 5px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(4 10 16 / 25%);
+}
+
+/* ---------------------------------------------------------------- fever: tube, chip, seat bar */
+[data-design="fieberglas"] .sf-fieber.fg {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2, 8px);
+}
+[data-design="fieberglas"] .fg-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font: 700 13px/18px var(--font-text);
+  font-variant-numeric: tabular-nums;
+  color: #fff;
+  background: var(--fever-hot);
+  white-space: nowrap;
+}
+[data-design="fieberglas"] .fg-chip[data-stufe="warm"] {
+  background: var(--fever-warm);
+  color: #122633;
+}
+[data-design="fieberglas"] .fg-chip[data-stufe="mild"] {
+  background: var(--fever-mild);
+  color: #122633; /* always dark text on mild */
+}
+[data-design="fieberglas"] .fg-chip[data-stufe="kuehl"] {
+  background: var(--fever-cool);
+}
+[data-design="fieberglas"] .fg-chip[data-stufe="eis"] {
+  background: var(--fever-ice);
+}
+[data-design="fieberglas"] .fg-roehre {
+  position: relative;
+  flex: 1;
+  height: 6px;
+  margin-right: 18px; /* room for the ❄ at the cold end */
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--fever-hot) 0%, var(--fever-warm) 30%, var(--fever-mild) 55%, var(--fever-cool) 80%, var(--fever-ice) 100%);
+}
+[data-design="fieberglas"] .fg-roehre .fuellung {
+  display: none;
+}
+[data-design="fieberglas"] .fg-roehre .marke {
+  position: absolute;
+  top: 50%;
+  left: var(--pos);
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow:
+    0 0 0 3px var(--ink),
+    0 2px 6px rgb(4 10 16 / 40%);
+  transform: translate(-50%, -50%);
+  transition: left var(--dur-med) var(--ease-out);
+}
+[data-design="fieberglas"] .fg-roehre .eis {
+  position: absolute;
+  right: -2px;
+  top: 50%;
+  transform: translate(100%, -50%);
+  font-size: 12px;
+  color: var(--fever-ice);
+  padding-left: 4px;
+}
+[data-design="fieberglas"] .sf-fieber.fg .sf-heiss {
+  font: 700 12px/1 var(--font-text);
+}
+
+/* ---------------------------------------------------------------- phone: game, 3 zones */
+[data-design="fieberglas"] .spiel {
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3, 12px);
+}
+/* Zone 1: header with name, sub-line and the tube along its bottom edge */
+[data-design="fieberglas"] .ich-kopf {
+  position: relative;
+  padding-bottom: 12px;
+}
+[data-design="fieberglas"] .ich-name {
+  font: 800 22px/1.15 var(--font-display);
+  letter-spacing: -0.02em;
+  min-height: 26px;
+}
+[data-design="fieberglas"] .unterzeile {
+  font: 600 13px/18px var(--font-text);
+  margin-bottom: 0;
+  padding-right: 52px; /* clear of the gear button */
+}
+[data-design="fieberglas"] .umschalter {
+  font: 700 12px/18px var(--font-text);
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--surface-subtle);
+  text-decoration: none;
+  color: var(--ink);
+}
+[data-design="fieberglas"] .ich-kopf .sf-fieber.fg {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+}
+/* The score pill sits next to the name, left of the gear button */
+[data-design="fieberglas"] .ich-kopf .sf-fieber.fg .fg-chip {
+  position: absolute;
+  right: 52px;
+  bottom: calc(100% + 30px);
+  font-size: 15px;
+  padding: 3px 12px;
+  box-shadow: 0 0 18px color-mix(in srgb, var(--turn-glow) 0%, transparent);
+}
+[data-design="fieberglas"] .ich-kopf .stand {
+  text-shadow: none;
+}
+
+/* Zone 2: felt in a pool of light, with the opponents */
+[data-design="fieberglas"] .sf-filz {
+  border-radius: var(--r-lg);
+  background: radial-gradient(ellipse at 50% 48%, var(--felt-light) 0%, var(--felt) 78%);
+  box-shadow:
+    0 0 0 6px var(--felt-border),
+    var(--shadow-2);
+}
+[data-design="fieberglas"] .sf-filz::before {
+  opacity: 0.4;
+}
+[data-design="fieberglas"] .sf-board ul {
+  border-radius: var(--r-lg);
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  box-shadow: var(--shadow-1);
+}
+[data-design="fieberglas"] .sf-board li {
+  grid-template-columns: minmax(0, 1fr) auto; /* name and note, then the score chip */
+  min-height: 40px;
+  border-radius: var(--r-sm);
+}
+[data-design="fieberglas"] .sf-board .name b {
+  flex: none;
+  max-width: 55%;
+}
+[data-design="fieberglas"] .sf-board li.dran {
+  box-shadow: inset 3px 0 0 var(--turn-glow);
+  background: var(--surface-subtle);
+}
+[data-design="fieberglas"] .sf-board .name b {
+  font: 800 16px/1.2 var(--font-display);
+}
+[data-design="fieberglas"] .sf-trumpf {
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-1);
+}
+[data-design="fieberglas"] .trumpf-wahl .sf-trumpf {
+  border-radius: var(--r-sm);
+  min-height: 56px;
+}
+[data-design="fieberglas"] .sf-badge {
+  background: var(--fever-hot);
+  color: #fff;
+}
+
+/* Zone 3: dock with status, action and the hand, always on screen */
+[data-design="fieberglas"] .status {
+  font: 800 16px/22px var(--font-display);
+  min-height: 28px;
+}
+[data-design="fieberglas"] .status.dran {
+  font-size: 18px;
+  color: var(--turn-glow);
+}
+[data-design="fieberglas"] .status.dran::before {
+  content: "";
+  flex: none;
+  width: 10px;
+  height: 10px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--turn-glow);
+  animation: fg-puls 1.8s var(--ease-out) infinite;
+}
+[data-design="fieberglas"] .status.dran > :first-child {
+  margin-right: auto;
+}
+@keyframes fg-puls {
+  0% {
+    box-shadow: 0 0 0 0 var(--turn-glow-soft);
+  }
+  70% {
+    box-shadow: 0 0 0 10px transparent;
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+[data-design="fieberglas"] .sf-countdown {
+  border-radius: 999px;
+  background: var(--surface-subtle);
+  color: var(--ink);
+  font: 700 13px/1 var(--font-text);
+}
+[data-design="fieberglas"] .hinweis {
+  border-radius: 999px;
+  background: var(--surface-subtle);
+  box-shadow: none;
+  color: var(--ink-muted);
+  font: 600 13px/18px var(--font-text);
+}
+[data-design="fieberglas"] .unten {
+  margin-top: auto;
+}
+
+/* Notices float inside the stage, never over the header */
+[data-design="fieberglas"] .spiel ~ .sf-toasts {
+  top: calc(env(safe-area-inset-top) + 92px);
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: calc(min(100vw, 520px) - 48px);
+  align-items: center;
+}
+[data-design="fieberglas"] .sf-toast {
+  border-radius: 999px;
+  background: var(--toast-bg);
+  color: var(--toast-ink);
+  font: 700 14px/1.3 var(--font-text);
+}
+[data-design="fieberglas"] .sf-banner {
+  background: var(--turn-glow);
+  color: #122633;
+}
+
+/* ---------------------------------------------------------------- scoring, end */
+[data-design="fieberglas"] .sf-tabelle {
+  border-radius: var(--r-lg);
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  box-shadow: var(--shadow-2);
+}
+[data-design="fieberglas"] .sf-tabelle th {
+  font: 700 12px/1.2 var(--font-text);
+  text-transform: none;
+  letter-spacing: 0;
+}
+[data-design="fieberglas"] .schneeflocke {
+  color: var(--fever-ice);
+}
+
+/* ---------------------------------------------------------------- settings sheet */
+[data-design="fieberglas"] .blatt-hintergrund {
+  background: var(--scrim);
+}
+[data-design="fieberglas"] .blatt {
+  border-radius: var(--r-xl) var(--r-xl) 0 0;
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  box-shadow: var(--shadow-3);
+}
+[data-design="fieberglas"] .wahl {
+  border-radius: var(--r-md);
+  background: var(--surface-subtle);
+}
+[data-design="fieberglas"] .wahl button {
+  min-height: 44px;
+  border-radius: var(--r-sm);
+  font: 700 14px/1.2 var(--font-text);
+}
+[data-design="fieberglas"] .wahl button.an {
+  background: var(--surface-2);
+  color: var(--ink);
+  box-shadow:
+    inset 0 0 0 2px var(--accent),
+    var(--shadow-1);
+}
+@media (min-width: 900px) {
+  [data-design="fieberglas"] .blatt {
+    border-radius: var(--r-xl);
+    max-width: 420px;
+    margin: auto;
+  }
+}
+
+/* ---------------------------------------------------------------- tablet: table */
+[data-design="fieberglas"] .tisch {
+  grid-template-rows: 56px minmax(0, 1fr);
+  padding: 0 18px 18px;
+}
+[data-design="fieberglas"] .tisch-kopf {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  min-height: 56px;
+  padding-right: 0;
+}
+[data-design="fieberglas"] .tisch-kopf h2 {
+  font: 800 20px/1 var(--font-display);
+}
+[data-design="fieberglas"] .tisch-kopf .sf-trumpf {
+  padding-block: 2px;
+  min-height: 40px;
+}
+/* Top bar: the trump pill shows suit, name and the ×2 badge; the rule is on the phones. */
+[data-design="fieberglas"] .tisch-kopf .sf-trumpf .regel {
+  display: none;
+}
+[data-design="fieberglas"] .tisch-kopf .sf-trumpf .titel {
+  font-size: 17px;
+  white-space: nowrap;
+}
+[data-design="fieberglas"] .tisch-kopf .sf-trumpf .sym {
+  font-size: 24px;
+  width: 28px;
+}
+[data-design="fieberglas"] .tisch-kopf .status {
+  font: 800 18px/1.2 var(--font-display);
+}
+[data-design="fieberglas"] .tisch-kopf .letzter {
+  font: 600 13px/1.2 var(--font-text);
+}
+[data-design="fieberglas"] .nachzuegler {
+  justify-self: end;
+  padding: 4px 118px 4px 6px; /* home and gear buttons */
+  border-radius: 999px;
+}
+[data-design="fieberglas"] .nachzuegler .sf-qr {
+  width: 40px;
+  height: 40px;
+  padding: 2px;
+  border-radius: 8px;
+  box-shadow: none;
+}
+[data-design="fieberglas"] .nachzuegler .code {
+  font: 800 18px/1 var(--font-display);
+  letter-spacing: 0.14em;
+  color: var(--ink);
+}
+
+/* Oval felt 56 % × 60 % with a soft rim; positions come from designs/fieberglas.ts */
+[data-design="fieberglas"] .tischflaeche .oval {
+  width: 56%;
+  height: 60%;
+  min-width: 380px;
+  min-height: 240px;
+  background: radial-gradient(ellipse at 50% 48%, var(--felt-light) 0%, var(--felt) 78%);
+  box-shadow:
+    0 0 0 10px var(--felt-border),
+    0 30px 70px color-mix(in srgb, var(--shadow) 45%, transparent);
+}
+[data-design="fieberglas"] .tischflaeche .oval::before {
+  display: none;
+}
+[data-design="fieberglas"] .oval .stichkarte {
+  transform: translate(-50%, -50%) rotate(var(--rot, 0deg));
+}
+[data-design="fieberglas"] .oval .stichkarte .sf-card {
+  --k: 0.58; /* 68 × 100 px */
+}
+@media (max-height: 820px) {
+  [data-design="fieberglas"] .oval .stichkarte .sf-card {
+    --k: 0.58;
+  }
+}
+[data-design="fieberglas"] .oval .stichkarte.gewinner .sf-card {
+  box-shadow:
+    0 0 0 3px var(--turn-glow),
+    0 0 30px 4px var(--turn-glow-soft),
+    0 14px 30px rgb(0 0 0 / 35%);
+}
+[data-design="fieberglas"] .oval .stich-sieger {
+  font: 800 22px/1.2 var(--font-display);
+  padding: 8px 20px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow:
+    0 0 0 3px var(--turn-glow),
+    var(--shadow-2);
+}
+
+/* Seats: compact glass pills with a score badge and a thin bar along the bottom edge */
+[data-design="fieberglas"] .platz {
+  width: 172px;
+  min-height: 64px;
+  padding: 8px 12px 12px;
+  border-radius: var(--r-md);
+  overflow: hidden;
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+[data-design="fieberglas"] .platz .name {
+  font: 800 17px/1.15 var(--font-display);
+  padding-right: 44px;
+}
+[data-design="fieberglas"] .platz small {
+  font: 600 12px/1.3 var(--font-text);
+  margin-bottom: 0;
+}
+[data-design="fieberglas"] .platz .sf-fieber.fg {
+  position: static;
+}
+[data-design="fieberglas"] .platz .fg-roehre {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  margin-right: 0;
+  border-radius: 0;
+  background: color-mix(in srgb, var(--ink) 10%, transparent);
+}
+[data-design="fieberglas"] .platz .fg-roehre .marke,
+[data-design="fieberglas"] .platz .fg-roehre .eis {
+  display: none;
+}
+[data-design="fieberglas"] .platz .fg-roehre .fuellung {
+  display: block;
+  height: 100%;
+  width: var(--fill);
+  background: var(--fever-hot);
+  transition: width var(--dur-med) var(--ease-out);
+}
+[data-design="fieberglas"] .platz .sf-fieber[data-stufe="warm"] .fuellung {
+  background: var(--fever-warm);
+}
+[data-design="fieberglas"] .platz .sf-fieber[data-stufe="mild"] .fuellung {
+  background: var(--fever-mild);
+}
+[data-design="fieberglas"] .platz .sf-fieber[data-stufe="kuehl"] .fuellung {
+  background: var(--fever-cool);
+}
+[data-design="fieberglas"] .platz .sf-fieber[data-stufe="eis"] .fuellung {
+  background: var(--fever-ice);
+}
+[data-design="fieberglas"] .platz .fg-chip {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+}
+[data-design="fieberglas"] .platz.dran {
+  box-shadow: var(--glow-turn), var(--shadow-2);
+}
+
+/* Scoring and end on the tablet: an elevated glass card over the dimmed table */
+[data-design="fieberglas"][data-rolle="tisch"] .screen.ende {
+  max-width: 640px;
+  padding: 28px 32px;
+  border-radius: var(--r-xl);
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  box-shadow: var(--shadow-3);
+}

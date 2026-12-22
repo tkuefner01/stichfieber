@@ -1,7 +1,20 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import { t } from "../texts/de";
-import { updateSettings, useSettings, type MotionSetting, type ThemeSetting } from "./settings";
-import { THEMES, type ThemeId } from "./themes";
+import { designIds, getDesign, type DesignId } from "../designs";
+import { fullscreenSupported, toggleFullscreen, useFullscreen } from "./fullscreen";
+import { updateSettings, useSettings, type MotionSetting } from "./settings";
+import type { Theme } from "./themes";
+
+/** E-51: tablet only; back to the start page, the room and the session stay. */
+export function HomeButton({ onClick }: { onClick: () => void }) {
+  return (
+    <button type="button" class="einstellungen-knopf home-knopf" onClick={onClick} aria-label={t.settings.home} data-testid="startseite">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+        <path fill="currentColor" d="M12 3.2 2.6 11.3l1.3 1.5 1.6-1.4V20a1 1 0 0 0 1 1h4.5v-6h2v6h4.5a1 1 0 0 0 1-1v-8.6l1.6 1.4 1.3-1.5z" />
+      </svg>
+    </button>
+  );
+}
 
 export function GearButton({ onClick }: { onClick: () => void }) {
   return (
@@ -85,6 +98,7 @@ export function SettingsSheet({
   actions?: GameAction[];
 }) {
   const settings = useSettings();
+  const fullscreen = useFullscreen();
   const closeRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     closeRef.current?.focus();
@@ -107,6 +121,15 @@ export function SettingsSheet({
           <>
             <h3>{t.settings.game}</h3>
             <GameActions actions={actions} onDone={onClose} />
+          </>
+        )}
+
+        {fullscreenSupported() && (
+          <>
+            <h3>{t.settings.fullscreen}</h3>
+            <button type="button" class="sf-btn" data-testid="vollbild" aria-pressed={fullscreen} onClick={() => void toggleFullscreen()}>
+              {fullscreen ? t.settings.fullscreenOff : t.settings.fullscreenOn}
+            </button>
           </>
         )}
 
@@ -140,10 +163,21 @@ export function SettingsSheet({
           onChange={(motion) => updateSettings({ motion })}
         />
 
+        {designIds().length > 1 && (
+          <>
+            <h3>{t.settings.design}</h3>
+            <Choice<DesignId>
+              name={t.settings.design}
+              value={settings.design}
+              options={designIds().map((id) => [id, t.settings.designs[id]])}
+              onChange={(design) => updateSettings({ design })}
+            />
+          </>
+        )}
+
         <h3>{t.settings.theme}</h3>
         <div class="themes" role="radiogroup" aria-label={t.settings.theme}>
-          {(Object.keys(THEMES) as ThemeId[]).map((id) => {
-            const tk = THEMES[id].tokens;
+          {(Object.values(getDesign(settings.design).themes) as Theme[]).map(({ id, tokens: tk }) => {
             return (
               <button
                 key={id}
@@ -152,7 +186,7 @@ export function SettingsSheet({
                 aria-checked={settings.theme === id}
                 class={settings.theme === id ? "theme an" : "theme"}
                 style={{ background: tk.bg, color: tk.ink }}
-                onClick={() => updateSettings({ theme: id as ThemeSetting })}
+                onClick={() => updateSettings({ theme: id })}
                 data-theme-wahl={id}
               >
                 <span class="vorschau" style={{ background: tk.surface, borderColor: tk.line }}>

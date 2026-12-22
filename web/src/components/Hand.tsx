@@ -3,7 +3,7 @@ import { interimOrder, newCards, type HandSnapshot } from "../lib/handDiff";
 import { FLIP_MS, FLIP_STAGGER_MS, slideBy } from "../lib/motion";
 import { playSound } from "../lib/sound";
 import type { CardCode } from "../net/protocol";
-import { motionEnabled } from "../settings/settings";
+import { motionEnabled, useDesign } from "../settings/settings";
 import { Card, CardBack } from "./Card";
 
 interface HandProps {
@@ -67,7 +67,9 @@ function useSlide(container: { current: HTMLDivElement | null }, order: string) 
  * Overlapping cards: every column but the last is at most one card wide and shrinks
  * on narrow screens, so the cards overlap only as much as needed.
  */
-export function Hand({ cards, hidden = 0, round = null, scale = 0.8, stateOf, onCard, onSwipe }: HandProps) {
+export function Hand({ cards, hidden = 0, round = null, scale: scaleProp, stateOf, onCard, onSwipe }: HandProps) {
+  const design = useDesign();
+  const scale = scaleProp ?? design.handScale; // E-49
   const turning = useTurnOver(cards, hidden, round);
   const order = turning?.order ?? cards;
   const container = useRef<HTMLDivElement>(null);

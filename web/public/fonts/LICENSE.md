@@ -5,4 +5,9 @@ Aus dem Design System „Stichfieber“ übernommen (E-26), lokal ausgeliefert, 
 - **Baloo 2** (700, 800) – © Ek Type. SIL Open Font License 1.1.
 - **Nunito** (400, 700) – © The Nunito Project Authors. SIL Open Font License 1.1.
 
+Design „Fieberglas“ (E-49), über @fontsource bezogen:
+
+- **Bricolage Grotesque** (800) – © 2022 The Bricolage Grotesque Project Authors. SIL Open Font License 1.1.
+- **Plus Jakarta Sans** (500, 600, 700) – © 2020 The Plus Jakarta Sans Project Authors. SIL Open Font License 1.1.
+
 Lizenztext: https://openfontlicense.org

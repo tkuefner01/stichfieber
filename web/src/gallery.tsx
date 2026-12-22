@@ -14,7 +14,8 @@ import type { PlayerInfo, View } from "./net/protocol";
 import { TableGame } from "./screens/TableGame";
 import { updateSettings, useSettings } from "./settings/settings";
 import type { Game } from "./state/useGame";
-import { THEMES, type ThemeId } from "./settings/themes";
+import { designIds, getDesign } from "./designs";
+import type { Theme } from "./settings/themes";
 import { t } from "./texts/de";
 
 const players: PlayerInfo[] = [
@@ -203,13 +204,27 @@ function FlipPreview() {
   );
 }
 
-/** All themes (E-30): switch here and look at every building block below. */
+/** All designs (E-49) and their themes (E-30): switch here and look at every building block below. */
 function ThemeSwitch() {
   const settings = useSettings();
   return (
-    <Section title={t.settings.theme}>
-      <div class="wahl" role="radiogroup">
-        {(Object.keys(THEMES) as ThemeId[]).map((id) => (
+    <Section title={`${t.settings.design} und ${t.settings.theme}`}>
+      <div class="wahl" role="radiogroup" aria-label={t.settings.design}>
+        {designIds().map((id) => (
+          <button
+            key={id}
+            type="button"
+            role="radio"
+            aria-checked={settings.design === id}
+            class={settings.design === id ? "an" : ""}
+            onClick={() => updateSettings({ design: id })}
+          >
+            {t.settings.designs[id]}
+          </button>
+        ))}
+      </div>
+      <div class="wahl" role="radiogroup" aria-label={t.settings.theme}>
+        {(Object.values(getDesign(settings.design).themes) as Theme[]).map(({ id }) => (
           <button
             key={id}
             type="button"
