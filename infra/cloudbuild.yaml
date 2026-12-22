@@ -45,6 +45,8 @@ steps:
       - --concurrency=1000
       - --timeout=3600
       - --session-affinity
-      - --allow-unauthenticated
+      # Public without an allUsers binding: the organisation only allows its own domain in IAM
+      # policies (constraint iam.allowedPolicyMemberDomains), see docs/betrieb.md.
+      - --no-invoker-iam-check
       - --service-account=stichfieber-run@${PROJECT_ID}.iam.gserviceaccount.com
       - --set-env-vars=GOOGLE_CLOUD_PROJECT=${PROJECT_ID}
