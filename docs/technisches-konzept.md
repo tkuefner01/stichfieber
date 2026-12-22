@@ -151,13 +151,13 @@ Cloud Run behandelt WebSocket-Verbindungen wie lange HTTP-Anfragen und braucht d
 - **Mehrere Instanzen:** Session-Affinität ist nur „best effort“. Laufen mehrere Instanzen, landen Spieler eines Raums womöglich auf verschiedenen. Google empfiehlt dafür einen gemeinsamen Speicher wie Redis Pub/Sub auf Memorystore.
 - **Kosten:** Eine Instanz mit offener WebSocket-Verbindung gilt als aktiv und wird durchgehend berechnet.
 
-**Festlegung für den ersten Wurf:** genau eine Instanz (`max-instances=1`), Gleichzeitigkeit 1000, Zeitlimit 3600 s, Session-Affinität an. Der Spielstand liegt im Speicher und wird nach jedem Zug in Firestore gesichert. Nach einem Neustart lädt der Server die offenen Räume aus Firestore. Für Testrunden reicht `min-instances=0`; für feste Spieleabende `min-instances=1`, damit kein Kaltstart stört.
+**Festlegung für den ersten Wurf:** genau eine Instanz (`max-instances=1`), Gleichzeitigkeit 1000, Zeitlimit 3600 s, Session-Affinität an. Der Spielstand liegt im Speicher und wird nach jedem Zug in Firestore gesichert. Nach einem Neustart lädt der Server die offenen Räume aus Firestore. Es bleibt bei `min-instances=0`: Ohne Verbindungen fährt die Instanz herunter, der Kaltstart beim ersten Aufruf dauert wenige Sekunden. Damit vergessene Tabs die Instanz nicht wachhalten, pausiert der Server Räume nach 30 Minuten ohne Aktion, und Geräte im Hintergrund trennen nach 2 Minuten (E-47). Abrechnung instanzbasiert (E-48); Anleitung in `docs/betrieb.md`.
 
 **Ausbau bei vielen Spielern:** Räume über Redis Pub/Sub synchronisieren oder Räume fest einer Instanz zuordnen.
 
 **Konto und Region:** eigenes privates Google-Konto mit eigenem Rechnungskonto, vollständig getrennt von Reinhardt; lokal ein eigenes `gcloud`-Konfigurationsprofil. Region europe-west1 (Belgien): EU, Preisstufe 1 und damit günstiger als Frankfurt (Stufe 2).
 
-**Adressen:** `stichfieber.de` zeigt die Landingpage, `stichfieber.de/spiel` das Spiel. Beides liefert derselbe Cloud-Run-Dienst aus.
+**Adressen:** `stichfieber.de` (bei Strato registriert) und `www.stichfieber.de` zeigen per Cloud-Run-Domain-Mapping auf den Dienst, ohne Load Balancer. `stichfieber.de/spiel` ist das Spiel; `/` leitet vorerst dorthin um, eine Landingpage folgt später (E-27).
 
 **Kostenrahmen** (instanzbasierte Abrechnung, 1 vCPU, 512 MB; Freikontingent 240.000 vCPU-Sekunden und 450.000 GiB-Sekunden pro Monat und Rechnungskonto, das sind rund 66 Stunden Spielzeit):
 
