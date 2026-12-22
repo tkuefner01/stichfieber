@@ -13,14 +13,15 @@ describe("landing page (E-52)", () => {
 
   it("short rules match docs/spielregeln.md", () => {
     const L = t.landing;
+    const R = t.rules; // E-56: shared with the rules sheet in the game
     expect(L.idea).toContain("20 Punkten");
-    expect(L.rules[0]!.text).toContain("20 Punkten");
-    const score = Object.fromEntries(L.score.map(([label, normal, heart]) => [label, [normal, heart]]));
+    expect(R.intro[0]!.text).toContain("20 Punkten");
+    const score = Object.fromEntries(R.score.map(([label, normal, heart]) => [label, [normal, heart]]));
     expect(score["pro Stich"]).toEqual(["−1", "−2"]);
     expect(score["mitgespielt, kein Stich"]).toEqual(["+5", "+10"]);
     expect(score["bei 5 Spielern, kein Stich"]).toEqual(["+3", "+6"]);
     expect(score["ausgesetzt"]).toEqual(["0", "0"]);
-    expect(L.round).toHaveLength(5);
-    expect(L.sitOut.join(" ")).toMatch(/zweimal.*3 Punkten.*Kreuz/);
+    expect(R.round).toHaveLength(5);
+    expect(R.sitOut.join(" ")).toMatch(/zweimal.*3 Punkten.*Kreuz/);
   });
 });

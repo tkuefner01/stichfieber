@@ -7,6 +7,7 @@ import { IMPRESSUM } from "../texts/impressum";
 import { t } from "../texts/de";
 
 const L = t.landing;
+const R = t.rules;
 const GAME = "/spiel/";
 const FAN = ["H-A", "X-10", "P-D", "K-B", "H-7"];
 
@@ -96,16 +97,16 @@ function Home() {
 
       <section class="abschnitt regeln" aria-labelledby="regeln">
         <h2 id="regeln">{L.rulesTitle}</h2>
-        {L.rules.map((rule) => (
+        {R.intro.map((rule) => (
           <div class="regel" key={rule.title}>
             <h3>{rule.title}</h3>
             <p>{rule.text}</p>
           </div>
         ))}
         <div class="regel">
-          <h3>{L.roundTitle}</h3>
+          <h3>{R.roundTitle}</h3>
           <ol class="runde">
-            {L.round.map((line) => {
+            {R.round.map((line) => {
               const [head, ...rest] = line.split(": ");
               return (
                 <li key={line}>
@@ -116,11 +117,11 @@ function Home() {
           </ol>
         </div>
         <div class="regel">
-          <h3>{L.scoreTitle}</h3>
+          <h3>{R.scoreTitle}</h3>
           <table class="wertung" data-testid="wertung">
             <thead>
               <tr>
-                {L.scoreHead.map((h, i) => (
+                {R.scoreHead.map((h, i) => (
                   <th key={i} scope="col">
                     {h}
                   </th>
@@ -128,7 +129,7 @@ function Home() {
               </tr>
             </thead>
             <tbody>
-              {L.score.map(([label, normal, heart]) => (
+              {R.score.map(([label, normal, heart]) => (
                 <tr key={label}>
                   <th scope="row">{label}</th>
                   <td>{normal}</td>
@@ -139,9 +140,9 @@ function Home() {
           </table>
         </div>
         <div class="regel">
-          <h3>{L.sitOutTitle}</h3>
+          <h3>{R.sitOutTitle}</h3>
           <ul>
-            {L.sitOut.map((line) => (
+            {R.sitOut.map((line) => (
               <li key={line}>{line}</li>
             ))}
           </ul>

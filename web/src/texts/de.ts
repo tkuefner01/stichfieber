@@ -264,7 +264,15 @@ export const t = {
     howExtra:
       "Ein Tablet kann als gemeinsamer Tisch in der Mitte liegen. Fehlen Leute, füllen Computergegner die freien Plätze.",
     rulesTitle: "Die Regeln in kurz",
-    rules: [
+    footerNote: "Stichfieber ist ein privates Projekt, ohne Werbung und ohne Tracking.",
+    imprint: "Impressum",
+    privacy: "Datenschutz",
+    home: "Zur Startseite",
+  },
+
+  /** Rules (docs/spielregeln.md): the short form on the landing page, the full sheet in the game (E-56). */
+  rules: {
+    intro: [
       { title: "Ziel", text: "Alle starten mit 20 Punkten. Jeder Stich zählt herunter. Wer zuerst bei 0 ist, gewinnt." },
       {
         title: "Karten",
@@ -293,10 +301,55 @@ export const t = {
       "nicht mehr unter 3 Punkten",
       "Ist Kreuz Trumpf, spielen alle mit.",
     ],
-    footerNote: "Stichfieber ist ein privates Projekt, ohne Werbung und ohne Tracking.",
-    imprint: "Impressum",
-    privacy: "Datenschutz",
-    home: "Zur Startseite",
+
+    // The sheet in the game adds what the short form leaves out.
+    sheetTitle: "Regeln",
+    open: "Regeln",
+    close: "Schließen",
+    jump: "Springe zu",
+    sections: {
+      ziel: "Ziel",
+      ablauf: "Ablauf",
+      tauschen: "Tauschen",
+      aussetzen: "Aussetzen",
+      stiche: "Stiche",
+      wertung: "Wertung",
+      karten: "Karten",
+      zeichen: "Zeichen",
+    },
+    goalMore: [
+      "Unter 0 zu rutschen zählt ebenfalls als Sieg.",
+      "Erreichen mehrere in derselben Runde 0 oder weniger, gewinnt, wer am weitesten unter 0 liegt. Bei gleichem Stand teilen sie sich den Sieg.",
+    ],
+    dealing:
+      "Geben: Der Spieler links vom Geber ist der erste Spieler. Er bekommt 3 offene und 2 verdeckte Karten, alle anderen 5 Karten. Der Rest liegt als Stock in der Mitte.",
+    exchange: [
+      "Bis zu 3 Karten ablegen und ebenso viele vom Stock ziehen. Abgelegte Karten sind aus dem Spiel.",
+      "Es beginnt der zweite Spieler, der erste Spieler tauscht zuletzt.",
+      "Ist der Stock leer, kann nicht mehr getauscht werden.",
+      "Bei 5 Spielern wird der Ablagestapel gemischt und zum neuen Stock, wenn der Stock leer ist.",
+    ],
+    sitOutMore: [
+      "Der erste Spieler spielt immer mit.",
+      "Setzen alle anderen aus, bekommt der erste Spieler alle 5 Stiche gutgeschrieben, ohne zu spielen.",
+    ],
+    tricks: [
+      "Bedienpflicht: Wer die ausgespielte Farbe hat, muss sie spielen.",
+      "Wer nicht bedienen kann, darf eine beliebige Karte abwerfen oder mit Trumpf stechen. Stechen ist keine Pflicht.",
+      "Den Stich gewinnt der höchste Trumpf. Liegt kein Trumpf, gewinnt die höchste Karte der ausgespielten Farbe.",
+      "Wer den Stich gewinnt, spielt die nächste Karte aus.",
+    ],
+    scoreExample:
+      "Beispiel: Anna macht in einer Herzrunde 2 Stiche und geht von 9 auf 5 Punkte. Ben spielt mit, macht keinen Stich und geht von 6 auf 16 Punkte.",
+    currentRule: (stich: number, ohne: number) =>
+      `In dieser Runde: ${signed(stich)} pro Stich, ${signed(ohne)} ohne Stich.`,
+    legend: {
+      computer: "Computergegner",
+      vertreten: "Der Computer spielt für jemanden, der gerade nicht verbunden ist.",
+      ausgesetzt: "hat in dieser Runde ausgesetzt",
+      thermo: "Fieberthermometer: der Punktestand. Die Schneeflocke ❄ ist das Ziel bei 0.",
+      trump: "Das große, blasse Symbol im Filz ist die Trumpffarbe.",
+    },
   },
 
   imprint: {
