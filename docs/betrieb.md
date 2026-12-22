@@ -106,12 +106,12 @@ gcloud billing budgets create --billing-account=<RECHNUNGSKONTO> \
 scripts/deploy.sh
 ```
 
-Das Skript prüft Profil, Konto und Projekt, fragt nach und startet dann `gcloud builds submit` mit `infra/cloudbuild.yaml`: Image bauen (Dockerfile im Wurzelverzeichnis), in die Artifact Registry schieben, Cloud Run ausrollen. Am Ende zeigt es die Adresse `https://stichfieber-….run.app/spiel/` und ruft `/healthz` auf.
+Das Skript prüft Profil, Konto und Projekt, fragt nach und startet dann `gcloud builds submit` mit `infra/cloudbuild.yaml`: Image bauen (Dockerfile im Wurzelverzeichnis), in die Artifact Registry schieben, Cloud Run ausrollen. Am Ende zeigt es die Adresse `https://stichfieber-….run.app/spiel/` und ruft `/api/status` auf (`/healthz` ist bei Cloud Run für Google selbst reserviert).
 
 **Nur ausrollen, wenn niemand spielt.** Während des Wechsels laufen alte und neue Instanz kurz nebeneinander; Räume liegen im Speicher. Die neue Instanz lädt beim Start alle Räume aus Firestore.
 
 Prüfen nach dem ersten Ausrollen:
-- `/healthz` antwortet, `/spiel/` lädt, eine Partie mit einem Handy und zwei Computern läuft.
+- `/api/status` antwortet, `/spiel/` lädt, eine Partie mit einem Handy und zwei Computern läuft.
 - Alle Tabs schließen und in der Konsole unter Cloud Run → stichfieber → Messwerte prüfen, dass die Instanzzahl nach einigen Minuten auf 0 fällt.
 
 ## 8. Domain stichfieber.de (Strato)

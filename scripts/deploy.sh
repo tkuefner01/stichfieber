@@ -45,4 +45,4 @@ gcloud builds submit \
 
 URL="$(gcloud run services describe stichfieber --region="$REGION" --format='value(status.url)')"
 echo "Ausgerollt: $URL/spiel/"
-curl -fsS "$URL/healthz" && echo
+curl -fsS "$URL/api/status" && echo

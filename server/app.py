@@ -98,7 +98,9 @@ def create_app(
     app = FastAPI(title="Stichfieber", lifespan=lifespan)
     app.state.manager = manager
 
+    # Cloud Run's front end reserves /healthz; /api/status is reachable there.
     @app.get("/healthz")
+    @app.get("/api/status")
     async def healthz() -> dict[str, Any]:
         return {"status": "ok", "raeume": len(manager.rooms)}
 
