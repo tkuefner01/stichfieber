@@ -44,6 +44,7 @@ CONTINUE_SECONDS = 60.0  # E-19
 COMPUTER_SECONDS = 1.5  # E-43
 COMPUTER_AFTER_TRICK_SECONDS = 2.5  # E-43: let the trick winner banner (E-40) finish
 ROOM_TTL_SECONDS = 12 * 3600.0  # Konzept Abschnitt 8
+IDLE_SECONDS = 30 * 60.0  # E-47
 
 TIMED_PHASES = {Phase.TRUMPF, Phase.TAUSCHEN, Phase.ENTSCHEIDEN, Phase.STICHE}
 HOST_ACTIONS = {
@@ -117,6 +118,7 @@ class RoomManager:
         continue_seconds: float = CONTINUE_SECONDS,
         computer_seconds: float = COMPUTER_SECONDS,
         computer_after_trick_seconds: float = COMPUTER_AFTER_TRICK_SECONDS,
+        idle_seconds: float = IDLE_SECONDS,
     ) -> None:
         self.store = store
         self.clock = clock
@@ -125,6 +127,7 @@ class RoomManager:
         self.continue_seconds = continue_seconds
         self.computer_seconds = computer_seconds
         self.computer_after_trick_seconds = computer_after_trick_seconds
+        self.idle_seconds = idle_seconds
         self.rooms: dict[str, Room] = {}
         self.clients: dict[str, list[Client]] = {}
         self._locks: dict[str, asyncio.Lock] = {}
@@ -187,6 +190,7 @@ class RoomManager:
         host_token = new_token()
         code = new_room_code(set(self.rooms))
         room = Room(code=code, host_token_hash=hash_token(host_token), host_member_id=None)
+        room.active_at = self.clock()
         member_token = member_id = None
         if role == "spieler":
             if not nickname:
@@ -264,6 +268,13 @@ class RoomManager:
             client = Client(
                 connection, room.code, hallo.rolle, member.id if member else None, host_token
             )
+            first_back = not self.clients.get(room.code)
+            if first_back:
+                # E-47: the first device after a pause counts as activity; a deadline that
+                # ran out while nobody watched starts again.
+                room.active_at = self.clock()
+                if room.deadline is not None and room.deadline <= self.clock():
+                    self._set_deadline(room)
             self.clients.setdefault(room.code, []).append(client)
             self._refresh_connected(room)
             welcome: dict[str, Any] = {
@@ -329,6 +340,7 @@ class RoomManager:
                 )
                 return
             room.processed_actions.append(aktion.id)
+            room.active_at = self.clock()
             await self._commit(room, outcome, standard=False)
 
     def _perform(self, room: Room, client: Client, aktion: Aktion) -> _Outcome:
@@ -509,6 +521,8 @@ class RoomManager:
         for room in list(self.rooms.values()):
             if room.deadline is None or room.deadline > now or room.game is None:
                 continue
+            if not self.clients.get(room.code):
+                continue  # E-47: nobody watches, nothing moves
             async with self._lock(room.code):
                 if room.deadline is None or room.deadline > now or room.game is None:
                     continue
@@ -524,6 +538,25 @@ class RoomManager:
                 outcome = _Outcome(events=self._apply(room, action), log=entry)
                 log.info("default move room=%s seat=%s", room.code, game.to_act)
                 await self._commit(room, outcome, standard=True)
+
+    async def pause_idle(self) -> list[str]:
+        """Disconnect every device of rooms without human action for a while (E-47).
+
+        The devices do not reconnect by themselves; the room and its game stay."""
+        now = self.clock()
+        paused = []
+        for code, clients in list(self.clients.items()):
+            room = self.rooms.get(code)
+            if room is None or not clients or now - room.active_at <= self.idle_seconds:
+                continue
+            async with self._lock(code):
+                for client in self.clients.pop(code, []):
+                    await self._send(client, error_message("pausiert", text("pausiert")))
+                    await client.connection.close()
+                self._refresh_connected(room)
+            paused.append(code)
+            log.info("room paused room=%s", code)
+        return paused
 
     async def _computer_move(self, room: Room) -> None:
         """The computer opponent to act makes its move (E-41 to E-43)."""

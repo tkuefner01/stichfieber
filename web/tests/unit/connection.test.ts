@@ -129,6 +129,35 @@ describe("GameConnection", () => {
     expect(timers.filter((t) => t.ms !== 20000)).toHaveLength(0);
   });
 
+  it("stays paused after the server pauses the room and resumes with the same seat (E-47)", () => {
+    sessions.save({ room: "ABCD", token: "T1", hostToken: null, nickname: "Bob" });
+    const c = connect();
+    sockets[0]!.push(view(3));
+    sockets[0]!.push({ typ: "fehler", code: "pausiert", regel: null, text: "", aktion_id: null });
+    sockets[0]!.close();
+    expect(statuses.at(-1)).toBe("pausiert");
+    expect(timers).toHaveLength(0); // no reconnect, no ping
+    expect(sessions.load("ABCD")?.token).toBe("T1");
+    c.resume();
+    sockets[1]!.open();
+    expect(sockets[1]!.sent[0]).toMatchObject({ typ: "hallo", token: "T1" });
+    sockets[1]!.push(view(4));
+    expect(statuses.at(-1)).toBe("verbunden");
+  });
+
+  it("pauses in the background without reconnecting (E-47)", () => {
+    const c = connect();
+    sockets[0]!.push(view(1));
+    c.pause();
+    expect(statuses.at(-1)).toBe("pausiert");
+    expect(sockets).toHaveLength(1);
+    expect(timers).toHaveLength(0);
+    c.resume();
+    expect(sockets).toHaveLength(2);
+    c.resume(); // not paused any more: nothing happens
+    expect(sockets).toHaveLength(2);
+  });
+
   it("pings every 20 seconds", () => {
     connect();
     const ping = timers.find((t) => t.ms === 20000)!;

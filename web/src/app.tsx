@@ -93,6 +93,14 @@ export function App() {
           {t.connection.lost}
         </div>
       )}
+      {game.status === "pausiert" && game.view && (
+        <div class="sf-banner pausiert" role="status" data-testid="pausiert">
+          <span>{t.connection.paused}</span>
+          <button type="button" class="sf-btn" data-testid="weiterspielen" onClick={game.resume}>
+            {t.connection.resume}
+          </button>
+        </div>
+      )}
       {screen}
       <GearButton onClick={() => setSettingsOpen(true)} />
       {settingsOpen && (

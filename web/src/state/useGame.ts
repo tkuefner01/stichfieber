@@ -13,6 +13,8 @@ import { t } from "../texts/de";
 export const sessions = new SessionStore(window.localStorage);
 
 const TOAST_MS = 2500;
+/** E-47: a device in the background disconnects after this long, so it does not keep the server busy. */
+export const BACKGROUND_PAUSE_MS = 2 * 60_000;
 
 export interface Game {
   room: string | null;
@@ -27,6 +29,8 @@ export interface Game {
   join(room: string, options?: JoinOptions): void;
   act(art: ActionKind, daten?: Record<string, unknown>): void;
   leave(): void;
+  /** Reconnect after an idle pause (E-47). */
+  resume(): void;
   notify(text: string, kind?: ToastItem["kind"]): void;
 }
 
@@ -86,7 +90,7 @@ export function useGame(): Game {
           },
           onError: (error) => {
             if (conn.status === "beendet") setFatal(error);
-            else if (error.code !== "veraltet") notify(error.text || t.errors.generic, "fehler");
+            else if (error.code !== "veraltet" && error.code !== "pausiert") notify(error.text || t.errors.generic, "fehler");
           },
           onStatus: setStatus,
         },
@@ -113,12 +117,34 @@ export function useGame(): Game {
     history.replaceState(null, "", location.pathname);
   }, [room]);
 
+  const resume = useCallback(() => connection.current?.resume(), []);
+
   useEffect(() => () => connection.current?.close(), []);
 
-  // The table shows the QR code in the lobby too, so it stays awake there as well.
-  useWakeLock(view !== null && (view.phase !== "lobby" || role === "tisch"));
+  // E-47: hidden for a while (tab in the background, phone locked) -> pause; visible again -> resume.
+  useEffect(() => {
+    let timer: number | null = null;
+    const onVisibility = () => {
+      if (timer !== null) window.clearTimeout(timer);
+      timer = null;
+      if (document.visibilityState === "hidden") {
+        timer = window.setTimeout(() => connection.current?.pause(), BACKGROUND_PAUSE_MS);
+      } else {
+        connection.current?.resume();
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      if (timer !== null) window.clearTimeout(timer);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, []);
 
-  return { room, status, view, receivedAt, fatal, toasts, role, join, act, leave, notify };
+  // The table shows the QR code in the lobby too, so it stays awake there as well.
+  // Only while connected: a paused device may sleep (E-47).
+  useWakeLock(status === "verbunden" && view !== null && (view.phase !== "lobby" || role === "tisch"));
+
+  return { room, status, view, receivedAt, fatal, toasts, role, join, act, leave, resume, notify };
 }
 
 /** Keep the screen on during a game where supported (needs HTTPS, E-25). */

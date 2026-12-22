@@ -11,7 +11,8 @@ import {
 } from "./protocol";
 import type { Session, SessionStore, Role } from "./session";
 
-export type Status = "verbinde" | "verbunden" | "getrennt" | "beendet";
+// "pausiert": idle pause (E-47); no automatic reconnect, resume() connects again with the same seat.
+export type Status = "verbinde" | "verbunden" | "getrennt" | "pausiert" | "beendet";
 
 export interface SocketLike {
   readyState: number;
@@ -92,6 +93,22 @@ export class GameConnection {
     return id;
   }
 
+  /** Disconnect without forgetting the seat (E-47: device in the background). */
+  pause(): void {
+    if (this.status === "beendet" || this.status === "pausiert") return;
+    this.stopped = true;
+    this.clearTimers();
+    this.socket?.close();
+    this.setStatus("pausiert");
+  }
+
+  /** Reconnect after a pause; does nothing in any other state. */
+  resume(): void {
+    if (this.status !== "pausiert") return;
+    this.attempt = 0;
+    this.connect();
+  }
+
   close(): void {
     this.stopped = true;
     this.clearTimers();
@@ -136,7 +153,10 @@ export class GameConnection {
         this.handlers.onEvent(message);
         break;
       case "fehler":
-        if (FATAL_ERRORS.has(message.code)) {
+        if (message.code === "pausiert") {
+          this.stopped = true; // the server closes the socket next; do not reconnect by ourselves
+          this.setStatus("pausiert");
+        } else if (FATAL_ERRORS.has(message.code)) {
           if (["token_ungueltig", "entfernt", "raum_geschlossen", "raum_unbekannt"].includes(message.code)) {
             this.sessions.forget(this.join.room);
           }

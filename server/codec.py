@@ -129,6 +129,7 @@ def room_to_json(room: Room) -> JSON:
         ),
         "processed_actions": list(room.processed_actions),
         "updated_at": room.updated_at,
+        "active_at": room.active_at,
     }
 
 
@@ -157,6 +158,7 @@ def room_from_json(data: JSON) -> Room:
             else None
         ),
         updated_at=float(data["updated_at"]),
+        active_at=float(data.get("active_at") or data["updated_at"]),
     )
     room.processed_actions.extend(data["processed_actions"])
     return room

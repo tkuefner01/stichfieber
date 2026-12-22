@@ -190,6 +190,8 @@ export const t = {
     connecting: "Verbinde …",
     lost: "Verbindung weg – ich versuche es weiter …",
     ended: "Verbindung beendet.",
+    paused: "Pausiert, weil eine Weile nichts los war.",
+    resume: "Weiterspielen",
     back: "Zur Startseite",
   },
 

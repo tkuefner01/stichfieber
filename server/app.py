@@ -77,7 +77,9 @@ def create_app(
     web_dist: Path | None = WEB_DIST,
 ) -> FastAPI:
     settings = settings or load_settings()
-    manager = RoomManager(store or default_store(settings), clock, rng)
+    manager = RoomManager(
+        store or default_store(settings), clock, rng, idle_seconds=settings.idle_seconds
+    )
 
     @contextlib.asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
@@ -86,6 +88,9 @@ def create_app(
         if background:
             tasks.append(asyncio.create_task(_every(settings.tick_seconds, manager.tick)))
             tasks.append(asyncio.create_task(_every(settings.cleanup_seconds, manager.cleanup)))
+            tasks.append(
+                asyncio.create_task(_every(settings.idle_check_seconds, manager.pause_idle))
+            )
         yield
         for task in tasks:
             task.cancel()

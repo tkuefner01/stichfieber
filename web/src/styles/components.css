@@ -797,6 +797,26 @@ button.sf-trumpf:focus-visible {
   box-shadow: var(--shadow-1);
 }
 
+/* E-47: idle pause, with the button to come back. */
+.sf-banner.pausiert {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2) var(--space-4);
+  flex-wrap: wrap;
+}
+
+.sf-banner.pausiert span {
+  /* keep clear of the gear button in the top right corner */
+  padding-inline-end: 44px;
+}
+
+.sf-banner.pausiert .sf-btn {
+  width: auto;
+  min-height: 44px;
+  padding: 0 var(--space-6);
+}
+
 /* E-29: the motion setting decides ("System" follows "Bewegung reduzieren" of the phone). */
 html[data-motion="aus"] *,
 html[data-motion="aus"] *::before,

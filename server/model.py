@@ -44,6 +44,7 @@ class Room:
         default_factory=lambda: deque(maxlen=MAX_REMEMBERED_ACTIONS)
     )
     updated_at: float = 0.0
+    active_at: float = 0.0  # last action of a human (E-47); default and computer moves do not count
     closed: bool = False
     table_connected: bool = False  # runtime only: a table device (tablet) is connected
 

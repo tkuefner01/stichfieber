@@ -87,6 +87,7 @@ Fremde Hände, die verdeckten Karten des Ansagers (auch für ihn selbst bis zur 
 | `raum_unbekannt`, `token_ungueltig`, `raum_voll`, `spiel_laeuft` | – | Beitritt nicht möglich |
 | `spitzname_vergeben` | – | Spitzname im Raum schon vergeben |
 | `entfernt`, `raum_geschlossen` | – | Gastgeber hat den Spieler entfernt bzw. den Raum geschlossen; die Verbindung wird beendet |
+| `pausiert` | – | 30 Minuten ohne Aktion eines Menschen (E-47); der Server trennt alle Geräte des Raums. Sie verbinden sich erst auf Knopfdruck wieder; Spielstand und Plätze bleiben. Ohne verbundenes Gerät laufen keine Fristen und keine Computerzüge, beim ersten Wiederverbinden beginnt eine abgelaufene Frist neu. |
 | `nur_gastgeber`, `nur_spieler`, `spieleranzahl`, `spieler_unbekannt` | – | Aktion für diese Rolle oder Spielerzahl nicht möglich |
 | `nicht_am_zug`, `falsche_phase`, `karte_nicht_auf_hand` | – | Aktion zur falschen Zeit oder mit fremder Karte |
 | `muss_bedienen` | R-02 | Farbe muss bedient werden |
