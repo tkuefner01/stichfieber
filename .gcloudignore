@@ -1,0 +1,4 @@
+# Upload for Cloud Build (scripts/deploy.sh): only what the Dockerfile needs.
+#!include:.dockerignore
+.gitignore
+.gcloudignore

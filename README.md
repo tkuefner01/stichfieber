@@ -47,6 +47,10 @@ Alle Bausteine zum Ansehen: `/spiel/#galerie`. Screenshots des e2e-Tests je Phas
 
 Ohne HTTPS gibt es im WLAN kein „Teilen“ und kein Wachhalten des Bildschirms (Wake Lock); die App bietet dann „Link kopieren“. Mit eigener Domain und HTTPS (Schritt 6) gehen beide.
 
+### Im Internet (Google Cloud)
+
+Cloud Run in europe-west1 mit höchstens einer Instanz, die ohne Spieler auf 0 herunterfährt; Firestore als Speicher; Adresse stichfieber.de. Einrichtung einmalig nach [docs/betrieb.md](docs/betrieb.md), danach ausrollen mit `scripts/deploy.sh`.
+
 ## Dokumentation
 
 | Dokument | Inhalt |
@@ -55,6 +59,7 @@ Ohne HTTPS gibt es im WLAN kein „Teilen“ und kein Wachhalten des Bildschirms
 | [Technisches Konzept](docs/technisches-konzept.md) | Architektur, Regel-Kennungen, Protokoll, Betrieb, Fahrplan |
 | [Protokoll](docs/protokoll.md) | Nachrichten zwischen Gerät und Server |
 | [Entscheidungen](docs/entscheidungen.md) | getroffene Entscheidungen mit Begründung |
+| [Betrieb](docs/betrieb.md) | Google Cloud einrichten, ausrollen, Kosten |
 | [CLAUDE.md](CLAUDE.md) | Arbeitsanweisungen für Claude Code |
 
 ## Lizenz

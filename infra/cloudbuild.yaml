@@ -1,0 +1,50 @@
+# Build the image, push it to Artifact Registry and deploy it to Cloud Run (E-48).
+# Started by scripts/deploy.sh; settings and reasons: docs/betrieb.md.
+substitutions:
+  _REGION: europe-west1
+  _SERVICE: stichfieber
+  _TAG: manual
+
+options:
+  logging: CLOUD_LOGGING_ONLY
+
+images:
+  - ${_REGION}-docker.pkg.dev/${PROJECT_ID}/stichfieber/server:${_TAG}
+
+steps:
+  - id: build
+    name: gcr.io/cloud-builders/docker
+    args:
+      - build
+      - -t
+      - ${_REGION}-docker.pkg.dev/${PROJECT_ID}/stichfieber/server:${_TAG}
+      - .
+
+  - id: push
+    name: gcr.io/cloud-builders/docker
+    args: [push, "${_REGION}-docker.pkg.dev/${PROJECT_ID}/stichfieber/server:${_TAG}"]
+
+  # min 0: no instance without players; max 1: rooms live in memory (Konzept Abschnitt 9).
+  # --no-cpu-throttling: instance-based billing, game timers need CPU between messages.
+  - id: deploy
+    name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+    entrypoint: gcloud
+    args:
+      - run
+      - deploy
+      - ${_SERVICE}
+      - --image=${_REGION}-docker.pkg.dev/${PROJECT_ID}/stichfieber/server:${_TAG}
+      - --region=${_REGION}
+      - --platform=managed
+      - --min-instances=0
+      - --max-instances=1
+      - --cpu=1
+      - --memory=512Mi
+      - --no-cpu-throttling
+      - --cpu-boost
+      - --concurrency=1000
+      - --timeout=3600
+      - --session-affinity
+      - --allow-unauthenticated
+      - --service-account=stichfieber-run@${PROJECT_ID}.iam.gserviceaccount.com
+      - --set-env-vars=GOOGLE_CLOUD_PROJECT=${PROJECT_ID}

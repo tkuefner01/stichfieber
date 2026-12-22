@@ -1,0 +1,12 @@
+[
+  {
+    "name": "behalte-letzte-3",
+    "action": { "type": "Keep" },
+    "mostRecentVersions": { "keepCount": 3 }
+  },
+  {
+    "name": "loesche-aeltere",
+    "action": { "type": "Delete" },
+    "condition": { "tagState": "any", "olderThan": "1d" }
+  }
+]
