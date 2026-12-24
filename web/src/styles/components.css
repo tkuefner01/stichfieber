@@ -897,6 +897,11 @@ html[data-motion="aus"] *::after {
   background: color-mix(in srgb, var(--surface-ink) 8%, transparent);
   box-shadow: none;
 }
+/* E-57: the feedback link looks like the other buttons in the sheet */
+.blatt a.sf-btn.rueckmeldung {
+  text-decoration: none;
+  color: var(--surface-ink);
+}
 .blatt header .sf-btn {
   width: auto;
   color: var(--surface-ink);

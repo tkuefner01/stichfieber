@@ -215,6 +215,75 @@
   line-height: 1.6;
 }
 
+/* ---------------------------------------------------------------- contact form (E-57) */
+[data-design="fieberglas"] .kontakt-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin-top: 24px;
+  max-width: 560px;
+}
+[data-design="fieberglas"] .kontakt-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-weight: 700;
+}
+[data-design="fieberglas"] .kontakt-form label small {
+  font-weight: 500;
+  color: var(--ink-muted);
+  font-size: 14px;
+}
+[data-design="fieberglas"] .kontakt-form input,
+[data-design="fieberglas"] .kontakt-form textarea {
+  font: 600 17px/1.4 var(--font-text);
+  color: var(--ink);
+  min-height: 48px;
+  padding: 11px 14px;
+  border: 0;
+  border-radius: var(--r-md);
+  background: var(--surface-subtle);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 14%, transparent);
+  width: 100%;
+}
+[data-design="fieberglas"] .kontakt-form textarea {
+  resize: vertical;
+  min-height: 160px;
+}
+[data-design="fieberglas"] .kontakt-form input:focus-visible,
+[data-design="fieberglas"] .kontakt-form textarea:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 70%, transparent);
+}
+[data-design="fieberglas"] .kontakt-form .zaehler {
+  align-self: flex-end;
+}
+[data-design="fieberglas"] .kontakt-form .zaehler.zu-lang {
+  color: var(--fever-hot);
+}
+/* Out of sight and out of reach, but not display:none, which some bots skip. */
+[data-design="fieberglas"] .kontakt-form .honigtopf {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+[data-design="fieberglas"] .kontakt-fehler {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: var(--r-md);
+  background: color-mix(in srgb, var(--fever-hot) 12%, var(--surface-subtle));
+  box-shadow: inset 4px 0 0 var(--fever-hot);
+  font-weight: 600;
+}
+[data-design="fieberglas"] .kontakt-form .sf-btn {
+  align-self: flex-start;
+}
+[data-design="fieberglas"] .kontakt-form .sf-btn:disabled {
+  opacity: 0.6;
+}
+
 /* ---------------------------------------------------------------- footer */
 [data-design="fieberglas"] .fuss {
   margin-top: 24px;

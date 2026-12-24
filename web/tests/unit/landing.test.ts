@@ -6,6 +6,7 @@ describe("landing page (E-52)", () => {
   it("picks the page by path", () => {
     expect(pageFor("/")).toBe("start");
     expect(pageFor("/impressum")).toBe("impressum");
+    expect(pageFor("/kontakt")).toBe("kontakt"); // E-57
     expect(pageFor("/impressum/")).toBe("impressum");
     expect(pageFor("/datenschutz")).toBe("datenschutz");
     expect(pageFor("/irgendwas")).toBe("start");

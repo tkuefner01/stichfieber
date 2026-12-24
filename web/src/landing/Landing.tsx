@@ -1,9 +1,11 @@
-// Landing page, imprint and privacy policy under /, /impressum and /datenschutz (E-52).
+// Landing page, imprint, privacy policy and contact form under /, /impressum, /datenschutz
+// and /kontakt (E-52, E-57).
 import { useEffect, useState } from "preact/hooks";
 import { Card } from "../components/Card";
 import { Thermometer } from "../components/Thermometer";
 import { Wordmark } from "../components/Wordmark";
-import { IMPRESSUM } from "../texts/impressum";
+import { IMPRESSUM, imprintEmail } from "../texts/impressum";
+import { contactProblem, MESSAGE_MAX, originFrom, sendContact, type ContactCode, type ContactForm } from "./contact";
 import { t } from "../texts/de";
 
 const L = t.landing;
@@ -11,23 +13,25 @@ const R = t.rules;
 const GAME = "/spiel/";
 const FAN = ["H-A", "X-10", "P-D", "K-B", "H-7"];
 
-export type Page = "start" | "impressum" | "datenschutz";
+export type Page = "start" | "impressum" | "datenschutz" | "kontakt";
 
 export function pageFor(path: string): Page {
   const clean = path.replace(/\/+$/, "");
   if (clean === "/impressum") return "impressum";
   if (clean === "/datenschutz") return "datenschutz";
+  if (clean === "/kontakt") return "kontakt";
   return "start";
 }
 
 export function LandingApp({ path }: { path: string }) {
   const page = pageFor(path);
   useEffect(() => {
-    document.title = page === "start" ? L.title : `${page === "impressum" ? t.imprint.title : t.privacy.title} – ${t.appName}`;
+    const titles = { impressum: t.imprint.title, datenschutz: t.privacy.title, kontakt: t.contact.title };
+    document.title = page === "start" ? L.title : `${titles[page]} – ${t.appName}`;
   }, [page]);
   return (
     <div class="landing" data-seite={page}>
-      {page === "start" ? <Home /> : page === "impressum" ? <Imprint /> : <Privacy />}
+      {page === "start" ? <Home /> : page === "impressum" ? <Imprint /> : page === "datenschutz" ? <Privacy /> : <Contact />}
       <Footer page={page} />
     </div>
   );
@@ -169,9 +173,119 @@ function Imprint() {
       </p>
       <h2>{t.imprint.contact}</h2>
       <p>
-        {t.imprint.email}: <a href={`mailto:${IMPRESSUM.email}`}>{IMPRESSUM.email}</a>
+        {t.imprint.email}: <MailLink />
+      </p>
+      <p>
+        <a href="/kontakt" data-testid="link-kontakt">
+          {t.imprint.contactForm}
+        </a>
       </p>
       <p class="leise">{t.imprint.note}</p>
+    </main>
+  );
+}
+
+/** E-57: the address is joined in the browser only (see impressum.ts). */
+function MailLink() {
+  const email = imprintEmail();
+  return (
+    <a href={`mailto:${email}`} data-testid="email">
+      {email}
+    </a>
+  );
+}
+
+const EMPTY: ContactForm = { name: "", email: "", nachricht: "", webseite: "", von: "landing" };
+
+function Contact() {
+  const C = t.contact;
+  const [form, setForm] = useState<ContactForm>(() => ({ ...EMPTY, von: originFrom(location.search) }));
+  const [state, setState] = useState<"offen" | "sendet" | "gesendet">("offen");
+  const [problem, setProblem] = useState<ContactCode | null>(null);
+  const set = (field: keyof ContactForm) => (e: { currentTarget: { value: string } }) => {
+    setForm({ ...form, [field]: e.currentTarget.value });
+    setProblem(null);
+  };
+  const fromGame = form.von === "spiel";
+
+  const submit = async (e: Event) => {
+    e.preventDefault();
+    const found = contactProblem(form);
+    if (found) return setProblem(found);
+    setState("sendet");
+    const result = await sendContact(form);
+    if (result.ok) {
+      setState("gesendet");
+    } else {
+      setState("offen");
+      setProblem(result.code);
+    }
+  };
+
+  if (state === "gesendet") {
+    return (
+      <main class="text-seite kontakt" data-testid="kontakt-danke">
+        <h1>{C.thanksTitle}</h1>
+        <p role="status">{C.thanks}</p>
+        {form.email.trim() && <p>{C.thanksReply}</p>}
+        <p>
+          <a class="sf-btn primaer" href={fromGame ? "/spiel/" : "/"}>
+            {fromGame ? C.backToGame : C.back}
+          </a>
+        </p>
+      </main>
+    );
+  }
+
+  const length = form.nachricht.trim().length;
+  return (
+    <main class="text-seite kontakt">
+      <h1>{C.title}</h1>
+      <p>{C.intro}</p>
+      <form class="kontakt-form" onSubmit={(e) => void submit(e)} noValidate data-testid="kontakt-form">
+        <label>
+          <span>
+            {C.name} <small>({C.optional})</small>
+          </span>
+          <input name="name" value={form.name} maxLength={80} autoComplete="name" onInput={set("name")} />
+        </label>
+        <label>
+          <span>
+            {C.email} <small>({C.optional})</small>
+          </span>
+          <input name="email" type="email" value={form.email} maxLength={120} autoComplete="email" inputMode="email" onInput={set("email")} aria-describedby="email-hinweis" />
+          <small id="email-hinweis">{C.emailHint}</small>
+        </label>
+        {/* Honeypot (E-57): people never see or reach it; bots that fill every field give themselves away. */}
+        <label class="honigtopf" aria-hidden="true">
+          <span>{C.honeypot}</span>
+          <input name="webseite" value={form.webseite} tabIndex={-1} autoComplete="off" onInput={set("webseite")} />
+        </label>
+        <label>
+          <span>{C.message}</span>
+          <textarea name="nachricht" value={form.nachricht} rows={7} maxLength={MESSAGE_MAX} onInput={set("nachricht")} required aria-describedby="zeichen" />
+          <small id="zeichen" class={length > MESSAGE_MAX ? "zaehler zu-lang" : "zaehler"}>
+            {C.count(length, MESSAGE_MAX)}
+          </small>
+        </label>
+        {problem && (
+          <p class="kontakt-fehler" role="alert" data-testid="kontakt-fehler">
+            {C.errors[problem]}
+            {problem === "kontakt_nicht_moeglich" && (
+              <>
+                {" "}
+                <MailLink />.
+              </>
+            )}
+          </p>
+        )}
+        <button type="submit" class="sf-btn primaer" disabled={state === "sendet"} data-testid="kontakt-senden">
+          {state === "sendet" ? C.sending : C.send}
+        </button>
+        <p class="leise">
+          <a href="/datenschutz">{C.privacy}</a>
+        </p>
+      </form>
     </main>
   );
 }

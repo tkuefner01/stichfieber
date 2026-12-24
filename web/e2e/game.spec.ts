@@ -228,6 +228,9 @@ test("4 Handys spielen eine ganze Partie", async ({ browser }) => {
     await guest.page.locator(`[data-theme-wahl=${theme}]`).click();
     await expect(guest.page.locator("html")).toHaveAttribute("data-theme", theme);
     if (theme === "nacht") await shot(guest, "8-einstellungen");
+    // E-57: feedback opens the contact form in a new tab, marked as coming from the game.
+    await expect(guest.page.getByTestId("rueckmeldung")).toHaveAttribute("href", "/kontakt?von=spiel");
+    await expect(guest.page.getByTestId("rueckmeldung")).toHaveAttribute("target", "_blank");
     await guest.page.keyboard.press("Escape");
     await expect(guest.page.getByTestId("einstellungen-blatt")).toHaveCount(0);
   }

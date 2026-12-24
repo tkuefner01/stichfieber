@@ -226,6 +226,12 @@ export function SettingsSheet({
         >
           {t.settings.themeSystem}
         </button>
+        <h3>{t.settings.feedback}</h3>
+        {/* E-57: a new tab, so the game keeps running */}
+        <a class="sf-btn rueckmeldung" href="/kontakt?von=spiel" target="_blank" rel="noopener" data-testid="rueckmeldung">
+          {t.settings.feedbackLink}
+        </a>
+        <p class="klein">{t.settings.feedbackHint}</p>
         <p class="klein">{t.settings.note}</p>
       </section>
     </div>
