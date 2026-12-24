@@ -8,7 +8,7 @@ import { Thermometer } from "../components/Thermometer";
 import { TrumpChip, TrumpWatermark } from "../components/TrumpIndicator";
 import { boxOf, flyCopy, type Box } from "../lib/motion";
 import type { Point } from "../lib/table";
-import { useTrickAway } from "../lib/trickAway";
+import { lastTrickOf, useTrickAway } from "../lib/trickAway";
 import type { Play, PlayerInfo, View } from "../net/protocol";
 import { useDesign } from "../settings/settings";
 import type { Game } from "../state/useGame";
@@ -37,8 +37,7 @@ export function TableGame({ view, game }: { view: View; game: Game }) {
   // Cards that appear after the table is on screen fly in; not on first render or reload.
   const ready = useRef(false);
   useEffect(() => void (ready.current = true), []);
-  const inRound = view.phase === "stiche" || view.phase === "wertung";
-  const last = inRound && view.spieler.some((p) => (p.stiche ?? 0) > 0) ? view.letzter_stich : null;
+  const last = lastTrickOf(view);
   const lastKey = last ? last.karten.map((p) => p.karte).join(",") : null;
   const away = useTrickAway(
     area,
@@ -47,6 +46,7 @@ export function TableGame({ view, game }: { view: View; game: Game }) {
     ready.current,
     seatBox,
     ".oval .sf-card",
+    view.phase !== "stiche", // E-58: the final trick of a round stays put
   );
   const showLast = view.stich.length === 0 && last !== null && away !== lastKey;
   const plays = showLast ? last.karten : view.stich;

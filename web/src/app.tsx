@@ -155,11 +155,11 @@ function gameActions(game: Game): GameAction[] {
   return actions;
 }
 
-export const TRICK_END_PAUSE_MS = { motion: 3800, still: 3000 }; // E-55
+export const TRICK_END_PAUSE_MS = { motion: 5000, still: 4500 }; // E-55, longer with E-58
 
 /**
  * After the last trick of a round the game screen stays for a moment, so the last card
- * (and with motion, the trick gliding to its winner) can be seen before the scores.
+ * and the whole final trick with its winner can be seen before the scores (E-58).
  */
 function useTrickEndPause(phase: Phase | null, version: number): [boolean, () => void] {
   const before = useRef<Phase | null>(phase);

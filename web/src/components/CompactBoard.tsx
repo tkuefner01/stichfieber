@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef } from "preact/hooks";
 import { parseCard } from "../lib/cards";
 import { boxOf, flyCopy, takeBox, type Box } from "../lib/motion";
-import { useTrickAway } from "../lib/trickAway";
+import { lastTrickOf, useTrickAway } from "../lib/trickAway";
 import { motionEnabled } from "../settings/settings";
 import type { Play, PlayerInfo, View } from "../net/protocol";
 import { t } from "../texts/de";
@@ -80,13 +80,7 @@ export function CompactBoard({ view, meSeat, showPlayers = true }: BoardProps) {
   // Cards that appear after the board is on screen fly in; not on first render or reload.
   const ready = useRef(false);
   useEffect(() => void (ready.current = true), []);
-  // The last trick counts only if it belongs to the running round (someone has a trick already);
-  // in "wertung" it is the fifth trick, shown for a moment before the scores (app.tsx).
-  const inRound = view.phase === "stiche" || view.phase === "wertung";
-  const last =
-    inRound && view.spieler.some((p) => (p.stiche ?? 0) > 0)
-      ? view.letzter_stich
-      : null;
+  const last = lastTrickOf(view);
   const lastKey = last ? last.karten.map((p) => p.karte).join(",") : null;
   const away = useTrickAway(
     board,
@@ -95,10 +89,11 @@ export function CompactBoard({ view, meSeat, showPlayers = true }: BoardProps) {
     ready.current,
     rowBox,
     ".stich .sf-card",
+    view.phase !== "stiche", // E-58: the final trick of a round stays put
   );
   const showLast = view.stich.length === 0 && last !== null && away !== lastKey;
   const plays = showLast ? last.karten : view.stich;
-  const trickShown = view.phase === "stiche" || view.stich.length > 0;
+  const trickShown = view.phase === "stiche" || view.stich.length > 0 || showLast; // E-58
   return (
     <section
       class="sf-board"

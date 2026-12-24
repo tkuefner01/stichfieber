@@ -64,7 +64,15 @@ async function step(player: Player): Promise<boolean> {
   const myTurn = (await main.getAttribute("data-am-zug")) === "ja";
   const version = await main.getAttribute("data-version");
 
-  // After the last trick the game screen stays for a moment before scores or winners.
+  // After the last trick the game screen stays for a moment before scores or winners,
+  // with the whole final trick and its winner on the board (E-58).
+  if ((phase === "wertung" || phase === "ende") && !player.shots.has("5d-letzter-stich-pause")) {
+    if (await page.getByTestId("pause-weiter").isVisible()) {
+      expect(await page.locator("[data-testid=spielfeld] .stich .sf-card").count()).toBeGreaterThanOrEqual(3);
+      await expect(page.getByTestId("stich-sieger")).toBeVisible();
+      await shot(player, "5d-letzter-stich-pause");
+    }
+  }
   if (phase === "ende") {
     await expect(page.getByTestId("sieger")).toBeVisible();
     await shot(player, "7-ende");
@@ -335,6 +343,7 @@ test("Allein gegen zwei Computer bis zur Wertung", async ({ browser }) => {
   }
   expect(thinking, "Statuszeile zeigt „überlegt …“").toBe(true);
   expect(leftOnce, "Spieler hat das Spiel einmal verlassen").toBe(true);
+  expect(player.shots.has("5d-letzter-stich-pause"), "letzter Stich in der Pause zu sehen (E-58)").toBe(true);
   await expect(page.getByTestId("wertung").locator("[data-status=computer]").first()).toBeVisible(); // E-55: icon
   // E-56: a tap on the points shows how they came about.
   await page.getByTestId("rechenweg-knopf").first().click();
