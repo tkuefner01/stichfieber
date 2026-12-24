@@ -1,4 +1,5 @@
 import { devices, expect, test, type Browser, type Page } from "@playwright/test";
+import { quiet } from "./quiet";
 
 // Abnahme Schritt 5 (automatisch): gemischte Runde. Ein Tablet legt den Raum an und ist
 // Tisch und Gastgeber; drei Handys treten über den Link im QR-Code bei, eines davon spielt
@@ -17,7 +18,9 @@ function watch(page: Page, who: string) {
 }
 
 async function phone(browser: Browser, name: string): Promise<Page> {
-  const page = await (await browser.newContext({ ...devices["iPhone 13"] })).newPage();
+  const context = await browser.newContext({ ...devices["iPhone 13"] });
+  await quiet(context);
+  const page = await context.newPage();
   watch(page, name);
   return page;
 }
@@ -66,6 +69,8 @@ function scores(page: Page): Promise<string[][]> {
     }),
   );
 }
+
+test.beforeEach(async ({ context }) => quiet(context)); // the tablet fixture page stays silent too
 
 test("Tablet als Tisch mit drei Handys, eines von außerhalb", async ({ browser, page: tablet }) => {
   watch(tablet, "Tisch");
@@ -157,8 +162,9 @@ test("Tablet als Tisch mit drei Handys, eines von außerhalb", async ({ browser,
       // E-49, E-54: the second tablet shows the design "Nachtrunde".
       const ctx = await browser.newContext({ ...devices["iPad (gen 7) landscape"] });
       await ctx.addInitScript(() =>
-        localStorage.setItem("stichfieber:einstellungen", JSON.stringify({ sound: true, motion: "system", theme: "system", design: "nachtrunde" })),
+        localStorage.setItem("stichfieber:einstellungen", JSON.stringify({ sound: false, motion: "system", theme: "system", design: "nachtrunde" })),
       );
+      await quiet(ctx);
       second = await ctx.newPage();
       watch(second, "zweiter Tisch");
       await second.goto("/spiel/");

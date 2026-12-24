@@ -1,4 +1,5 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
+import { quiet } from "./quiet";
 
 // Abnahme Schritt 4 (automatisch): 4 iPhones treten per Link bei und spielen über die
 // Oberfläche eine ganze Partie bis zum Sieger. Screenshots je Phase landen in test-results/.
@@ -26,11 +27,12 @@ async function phone(browser: Browser, width?: number, motion?: "an" | "aus", de
       ([m, d]) =>
         localStorage.setItem(
           "stichfieber:einstellungen",
-          JSON.stringify({ sound: true, motion: m ?? "system", theme: "system", design: d ?? "stichfieber" }),
+          JSON.stringify({ sound: false, motion: m ?? "system", theme: "system", design: d ?? "stichfieber" }),
         ),
       [motion, design] as const,
     );
   }
+  await quiet(context);
   const page = await context.newPage();
   page.on("pageerror", (err) => {
     pageErrors.push(err.message);
