@@ -19,6 +19,7 @@ from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Resp
 from fastapi.staticfiles import StaticFiles
 from pydantic import ValidationError
 
+from engine.state import START_POINTS
 from server.config import Settings, load_settings
 from server.protocol import (
     MAX_MESSAGE_BYTES,
@@ -77,8 +78,21 @@ def create_app(
     web_dist: Path | None = WEB_DIST,
 ) -> FastAPI:
     settings = settings or load_settings()
+    if rng is None and settings.seed is not None:
+        rng = random.Random(settings.seed)  # E-59: browser tests only, refused on Cloud Run
+    timing: dict[str, Any] = {}
+    if settings.computer_seconds is not None:
+        timing = {
+            "computer_seconds": settings.computer_seconds,
+            "computer_after_trick_seconds": settings.computer_seconds,
+        }
     manager = RoomManager(
-        store or default_store(settings), clock, rng, idle_seconds=settings.idle_seconds
+        store or default_store(settings),
+        clock,
+        rng,
+        idle_seconds=settings.idle_seconds,
+        start_points=settings.start_points or START_POINTS,
+        **timing,
     )
 
     @contextlib.asynccontextmanager

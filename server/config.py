@@ -15,15 +15,40 @@ class Settings:
     cleanup_seconds: float = 600.0
     idle_seconds: float = 1800.0  # E-47: pause rooms without human action
     idle_check_seconds: float = 30.0
+    # Test mode for the browser tests only (E-59); refused on Cloud Run.
+    seed: int | None = None
+    start_points: int | None = None
+    computer_seconds: float | None = None
 
     @property
     def use_firestore(self) -> bool:
         return self.firestore_project is not None or self.emulator_host is not None
 
 
+TEST_VARIABLES = (
+    "STICHFIEBER_TEST_SEED",
+    "STICHFIEBER_TEST_START_POINTS",
+    "STICHFIEBER_TEST_COMPUTER_SECONDS",
+)
+
+
+def _optional(name: str) -> str | None:
+    value = os.environ.get(name)
+    return value if value else None
+
+
 def load_settings() -> Settings:
+    test = {name: _optional(name) for name in TEST_VARIABLES}
+    # E-59: shuffling in operation is always secrets.SystemRandom (E-20); a fixed seed or a short
+    # game must never reach players, so Cloud Run (K_SERVICE) refuses to start with test mode.
+    if os.environ.get("K_SERVICE") and any(test.values()):
+        raise RuntimeError("Testmodus (STICHFIEBER_TEST_*) ist im Betrieb nicht erlaubt")
+    seed, start, computer = test.values()
     return Settings(
         firestore_project=os.environ.get("GOOGLE_CLOUD_PROJECT"),
         emulator_host=os.environ.get("FIRESTORE_EMULATOR_HOST"),
         idle_seconds=float(os.environ.get("STICHFIEBER_IDLE_SECONDS", "1800")),
+        seed=int(seed) if seed else None,
+        start_points=int(start) if start else None,
+        computer_seconds=float(computer) if computer else None,
     )

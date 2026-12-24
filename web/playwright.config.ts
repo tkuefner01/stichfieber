@@ -21,7 +21,9 @@ export default defineConfig({
     { name: "tablet", testMatch: ["table.spec.ts", "landing.spec.ts"], use: { ...devices["iPad (gen 7) landscape"] } },
   ],
   webServer: {
-    command: `env -u FIRESTORE_EMULATOR_HOST -u GOOGLE_CLOUD_PROJECT uv run uvicorn server.app:create_app --factory --port ${PORT}`,
+    // E-59 test mode: fixed shuffle (same game every run), quick computers and a short game;
+    // 11 points: a round costs at most 10, so there is always a scoring before the end.
+    command: `env -u FIRESTORE_EMULATOR_HOST -u GOOGLE_CLOUD_PROJECT STICHFIEBER_TEST_SEED=7 STICHFIEBER_TEST_START_POINTS=11 STICHFIEBER_TEST_COMPUTER_SECONDS=0.6 uv run uvicorn server.app:create_app --factory --port ${PORT}`,
     cwd: "..",
     url: `http://localhost:${PORT}/healthz`,
     reuseExistingServer: false,

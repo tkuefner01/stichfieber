@@ -20,7 +20,7 @@ from engine.defaults import default_action
 from engine.events import Event, TrickWon
 from engine.game import apply, new_game
 from engine.rules import RuleViolation
-from engine.state import MAX_PLAYERS, MIN_PLAYERS, Phase
+from engine.state import MAX_PLAYERS, MIN_PLAYERS, START_POINTS, Phase
 from server.codec import room_from_json, room_to_json
 from server.codes import hash_token, new_member_id, new_room_code, new_token, token_matches
 from server.model import LastTrick, Member, Room
@@ -119,6 +119,7 @@ class RoomManager:
         computer_seconds: float = COMPUTER_SECONDS,
         computer_after_trick_seconds: float = COMPUTER_AFTER_TRICK_SECONDS,
         idle_seconds: float = IDLE_SECONDS,
+        start_points: int = START_POINTS,
     ) -> None:
         self.store = store
         self.clock = clock
@@ -128,6 +129,7 @@ class RoomManager:
         self.computer_seconds = computer_seconds
         self.computer_after_trick_seconds = computer_after_trick_seconds
         self.idle_seconds = idle_seconds
+        self.start_points = start_points  # E-59: fewer only in the browser tests' test mode
         self.rooms: dict[str, Room] = {}
         self.clients: dict[str, list[Client]] = {}
         self._locks: dict[str, asyncio.Lock] = {}
@@ -472,7 +474,7 @@ class RoomManager:
             raise ActionError("falsche_phase")
         if not MIN_PLAYERS <= len(room.members) <= MAX_PLAYERS:
             raise ActionError("spieleranzahl")
-        room.game, events = new_game(len(room.members), self.rng)
+        room.game, events = new_game(len(room.members), self.rng, start_points=self.start_points)
         room.last_trick = None
         return list(events)
 

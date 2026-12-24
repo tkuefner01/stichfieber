@@ -70,9 +70,16 @@ async function step(player: Player): Promise<boolean> {
   // with the whole final trick and its winner on the board (E-58).
   if ((phase === "wertung" || phase === "ende") && !player.shots.has("5d-letzter-stich-pause")) {
     if (await page.getByTestId("pause-weiter").isVisible()) {
-      expect(await page.locator("[data-testid=spielfeld] .stich .sf-card").count()).toBeGreaterThanOrEqual(3);
+      expect(await page.locator("[data-testid=spielfeld] .stich .sf-card").count()).toBeGreaterThanOrEqual(2); // fewer when players sit out
       await expect(page.getByTestId("stich-sieger")).toBeVisible();
       await shot(player, "5d-letzter-stich-pause");
+    }
+  }
+  // Once seen, later pauses are skipped with a tap, as a player may do (E-55).
+  if ((phase === "wertung" || phase === "ende") && player.shots.has("5d-letzter-stich-pause")) {
+    if (await page.getByTestId("pause-weiter").isVisible()) {
+      await page.getByTestId("pause-weiter").click({ timeout: 500 }).catch(() => {});
+      return true; // the scores are handled in the next step, so callers see them first
     }
   }
   if (phase === "ende") {
@@ -303,6 +310,7 @@ test("Allein gegen zwei Computer bis zur Wertung", async ({ browser }) => {
     expect(tick, "Wertung kommt nicht").toBeLessThan(5_000);
     const main = page.locator("main[data-phase]");
     if ((await main.getAttribute("data-phase").catch(() => null)) === "wertung" && (await page.getByTestId("wertung").isVisible())) break;
+    expect(await main.getAttribute("data-phase").catch(() => null), "Wertung übersprungen").not.toBe("ende");
     if (!thinking) {
       const status = await page.getByTestId("status").textContent().catch(() => "");
       if (status?.includes("überlegt")) {
