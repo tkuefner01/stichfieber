@@ -14,13 +14,25 @@ from collections.abc import AsyncIterator, Callable
 from pathlib import Path
 from typing import Any
 
-from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
+from fastapi import FastAPI, HTTPException, Request, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import ValidationError
 
 from engine.state import START_POINTS
 from server.config import Settings, load_settings
+from server.contact import (
+    ContactError,
+    ContactIn,
+    ContactLimiter,
+    DisabledMailer,
+    LogMailer,
+    Mailer,
+    MailerUnavailable,
+    SmtpMailer,
+    check,
+    client_address,
+)
 from server.protocol import (
     MAX_MESSAGE_BYTES,
     Aktion,
@@ -69,6 +81,17 @@ async def _every(seconds: float, job: Callable[[], Any]) -> None:
             log.exception("background job failed")
 
 
+def default_mailer(settings: Settings) -> Mailer:
+    """E-57: SMTP when configured; locally a log line; on Cloud Run without SMTP a refusal."""
+    s = settings
+    if s.smtp_host and s.smtp_user and s.smtp_password and s.contact_to:
+        return SmtpMailer(s.smtp_host, s.smtp_port, s.smtp_user, s.smtp_password, s.contact_to)
+    if s.on_cloud_run:
+        log.warning("Kontaktformular: SMTP_HOST, SMTP_USER, SMTP_PASSWORD oder KONTAKT_AN fehlt")
+        return DisabledMailer()
+    return LogMailer()
+
+
 def create_app(
     store: RoomStore | None = None,
     clock: Callable[[], float] = time.time,
@@ -76,8 +99,11 @@ def create_app(
     background: bool = True,
     settings: Settings | None = None,
     web_dist: Path | None = WEB_DIST,
+    mailer: Mailer | None = None,
 ) -> FastAPI:
     settings = settings or load_settings()
+    mailer = mailer or default_mailer(settings)
+    contact_limiter = ContactLimiter(clock)
     if rng is None and settings.seed is not None:
         rng = random.Random(settings.seed)  # E-59: browser tests only, refused on Cloud Run
     timing: dict[str, Any] = {}
@@ -134,6 +160,23 @@ def create_app(
             status_code=201,
         )
 
+    @app.post("/api/kontakt")
+    async def contact(body: ContactIn, request: Request) -> JSONResponse:
+        try:
+            message = check(body)
+            if message is not None:
+                peer = request.client.host if request.client else None
+                address = client_address(request.headers.get("x-forwarded-for"), peer)
+                if not contact_limiter.allow(address):
+                    raise ContactError("kontakt_zu_viele", 429)
+                try:
+                    await mailer.send(message)
+                except MailerUnavailable:
+                    raise ContactError("kontakt_nicht_moeglich", 503) from None
+        except ContactError as err:
+            return JSONResponse(error_message(err.code, text(err.code)), status_code=err.status)
+        return JSONResponse({"ok": True}, status_code=202)
+
     @app.get("/api/raeume/{code}")
     async def check_room(code: str) -> dict[str, Any]:
         info = manager.info(code)
@@ -188,13 +231,14 @@ def create_app(
             if client is not None:
                 await manager.disconnect(client)
 
-    # E-52: landing page, imprint and privacy policy share one page from the web build;
-    # without a build (tests, API only) / still leads to the game (E-27).
+    # E-52, E-57: landing page, imprint, privacy policy and contact form share one page from
+    # the web build; without a build (tests, API only) / still leads to the game (E-27).
     landing = web_dist / "landing.html" if web_dist is not None else None
 
     @app.get("/", include_in_schema=False)
     @app.get("/impressum", include_in_schema=False)
     @app.get("/datenschutz", include_in_schema=False)
+    @app.get("/kontakt", include_in_schema=False)
     async def landing_page() -> Response:
         if landing is not None and landing.is_file():
             return FileResponse(landing, media_type="text/html")

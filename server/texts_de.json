@@ -23,5 +23,10 @@
   "aussetzen_verboten": "Du darfst in dieser Runde nicht aussetzen.",
   "vertreten": "Der Computer spielt gerade für dich. Steig erst wieder ein.",
   "pausiert": "Pausiert, weil länger nichts passiert ist.",
+  "kontakt_nachricht": "Bitte schreib eine Nachricht mit 10 bis 3000 Zeichen.",
+  "kontakt_name": "Der Name darf höchstens 80 Zeichen lang sein und keinen Zeilenumbruch enthalten.",
+  "kontakt_email": "Diese E-Mail-Adresse sieht nicht richtig aus.",
+  "kontakt_zu_viele": "Gerade kamen zu viele Nachrichten an. Bitte versuch es später noch einmal.",
+  "kontakt_nicht_moeglich": "Die Nachricht konnte gerade nicht verschickt werden.",
   "computer_namen": "Kalle,Rosi,Fritz,Hilde,Otto,Erna,Kuno"
 }

@@ -19,6 +19,13 @@ class Settings:
     seed: int | None = None
     start_points: int | None = None
     computer_seconds: float | None = None
+    # Contact form (E-57): mail goes out by SMTP; without a host only a log line is written.
+    smtp_host: str | None = None
+    smtp_port: int = 587
+    smtp_user: str | None = None
+    smtp_password: str | None = None
+    contact_to: str | None = None
+    on_cloud_run: bool = False
 
     @property
     def use_firestore(self) -> bool:
@@ -51,4 +58,10 @@ def load_settings() -> Settings:
         seed=int(seed) if seed else None,
         start_points=int(start) if start else None,
         computer_seconds=float(computer) if computer else None,
+        smtp_host=_optional("SMTP_HOST"),
+        smtp_port=int(os.environ.get("SMTP_PORT") or "587"),
+        smtp_user=_optional("SMTP_USER"),
+        smtp_password=_optional("SMTP_PASSWORD"),
+        contact_to=_optional("KONTAKT_AN"),
+        on_cloud_run=bool(os.environ.get("K_SERVICE")),
     )
