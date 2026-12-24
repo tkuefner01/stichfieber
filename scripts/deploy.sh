@@ -29,6 +29,17 @@ fi
 # E-52: the imprint must be complete before the site goes public.
 node web/scripts/check-impressum.mjs || exit 1
 
+# E-57: the contact form sends mail once the secret smtp-passwort exists (docs/betrieb.md, step 9);
+# sender and recipient are the imprint's address, read from impressum.ts.
+SUBSTITUTIONS=""
+if gcloud secrets describe smtp-passwort >/dev/null 2>&1; then
+  KONTAKT="$(node web/scripts/impressum-email.mjs)"
+  SUBSTITUTIONS=",_SMTP_USER=$KONTAKT,_KONTAKT_AN=$KONTAKT"
+  echo "Kontaktformular: Versand über $KONTAKT"
+else
+  echo "Hinweis: Secret smtp-passwort fehlt – das Kontaktformular verweist auf die E-Mail-Adresse (docs/betrieb.md, Schritt 9)."
+fi
+
 TAG="$(git rev-parse --short HEAD)"
 if [[ -n "$(git status --porcelain -- engine server web Dockerfile pyproject.toml uv.lock)" ]]; then
   TAG="${TAG}-lokal"
@@ -42,7 +53,7 @@ read -r -p "Jetzt bauen und ausrollen? [j/N] " answer
 gcloud builds submit \
   --region="$REGION" \
   --config=infra/cloudbuild.yaml \
-  --substitutions="_TAG=$TAG" \
+  --substitutions="_TAG=$TAG$SUBSTITUTIONS" \
   --service-account="projects/$PROJECT/serviceAccounts/stichfieber-build@$PROJECT.iam.gserviceaccount.com" \
   .
 

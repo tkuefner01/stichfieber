@@ -14,6 +14,7 @@ Platzhalter: `<PROJEKT>` ist die Projekt-ID, `<KONTO>` dein privates Google-Kont
 | Cloud Build | Image bauen beim Ausrollen | 2.500 Build-Minuten pro Monat frei |
 | Budget | 5 € pro Monat, Warnung bei 50, 90, 100 % | – |
 | Domain-Mapping | stichfieber.de, www.stichfieber.de | kostenlos (kein Load Balancer) |
+| Secret Manager `smtp-passwort` | App-Passwort für den Versand des Kontaktformulars (E-57) | 6 aktive Versionen und 10.000 Zugriffe pro Monat frei |
 
 Kosten entstehen nur, solange mindestens ein Gerät verbunden ist. Damit vergessene Tabs nichts kosten, pausiert der Server Räume nach 30 Minuten ohne Aktion, und Geräte im Hintergrund trennen nach 2 Minuten (E-47). Ohne Verbindung fährt Cloud Run die Instanz nach spätestens 15 Minuten herunter. Der erste Aufruf danach dauert einige Sekunden (Kaltstart).
 
@@ -138,10 +139,32 @@ Prüfen nach dem ersten Ausrollen:
 
 Domain-Mappings sind bei Cloud Run als Vorschau gekennzeichnet; europe-west1 unterstützt sie.
 
-## 9. Im Blick behalten
+## 9. Kontaktformular (E-57)
+
+Nachrichten aus `/kontakt` gehen per SMTP über das Gmail-Konto, dessen Adresse im Impressum steht (`web/src/texts/impressum.ts`); es ist zugleich Absender und Empfänger. Bis das Secret existiert, antwortet das Formular mit „gerade nicht möglich“ und nennt die E-Mail-Adresse; Ausrollen funktioniert trotzdem.
+
+1. **App-Passwort anlegen** (selbst, im Browser): Google-Konto → Sicherheit → Bestätigung in zwei Schritten muss an sein → „App-Passwörter“ → Name „Stichfieber“. Google zeigt 16 Zeichen einmal an.
+2. **Secret anlegen** (Profil `stichfieber`, `P` wie in Schritt 5); das Passwort wird abgefragt und landet nicht im Shell-Verlauf:
+   ```bash
+   gcloud services enable secretmanager.googleapis.com
+   read -rs -p "App-Passwort: " PW && printf '%s' "${PW// /}" | \
+     gcloud secrets create smtp-passwort --replication-policy=user-managed --locations=europe-west1 --data-file=- ; unset PW
+   ```
+3. **Leserecht nur für den Dienst:**
+   ```bash
+   gcloud secrets add-iam-policy-binding smtp-passwort \
+     --member=serviceAccount:stichfieber-run@$P.iam.gserviceaccount.com --role=roles/secretmanager.secretAccessor
+   ```
+   Cloud Build braucht kein Leserecht: es setzt beim Ausrollen nur den Verweis `SMTP_PASSWORD=smtp-passwort:latest`.
+4. **Ausrollen** mit `scripts/deploy.sh`. Es erkennt das Secret, liest die Adresse aus `impressum.ts` und übergibt `SMTP_USER` und `KONTAKT_AN` an `infra/cloudbuild.yaml`; ohne Secret bleiben sie leer.
+5. **Prüfen:** eine Nachricht über stichfieber.de/kontakt schicken; sie kommt mit Betreff „Stichfieber: Kontakt (Landingpage)“ an, eine Antwort geht über „Antworten“ an die angegebene Adresse (Reply-To).
+
+Neues Passwort: `gcloud secrets versions add smtp-passwort --data-file=-` (wie oben), dann neu ausrollen. Kosten: Secret Manager bleibt im kostenlosen Kontingent (6 aktive Versionen, 10.000 Zugriffe im Monat).
+
+## 10. Im Blick behalten
 
 - Konsole → Abrechnung → Berichte, gefiltert auf das Projekt.
 - Cloud Run → stichfieber → Messwerte: Instanzzahl und abgerechnete Instanzzeit.
-- Logs: Cloud Run → stichfieber → Logs (Raum-IDs, keine Namen).
+- Logs: Cloud Run → stichfieber → Logs (Raum-IDs, keine Namen). „Kontakt nicht verschickt“ oder „Kontaktformular ohne SMTP-Einstellungen“ zeigen ein Problem mit dem Versand.
 
 Einstellung der Leerlauf-Pause zum Ausprobieren: Umgebungsvariable `STICHFIEBER_IDLE_SECONDS` (Standard 1800).

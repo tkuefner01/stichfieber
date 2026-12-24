@@ -441,8 +441,16 @@ export const t = {
         ],
       },
       {
+        title: "Kontaktformular",
+        text: [
+          "Wenn du das Kontaktformular nutzt, schickt der Server deine Nachricht und, falls angegeben, Name und E-Mail-Adresse per E-Mail an den Betreiber. Versand und Postfach laufen über Google (Gmail). Der Server selbst speichert die Nachricht nicht.",
+          "Damit das Formular nicht für Massen-E-Mails missbraucht wird, merkt sich der Server deine IP-Adresse höchstens eine Stunde lang im Arbeitsspeicher, um die Zahl der Nachrichten zu begrenzen.",
+          "Grundlage ist das berechtigte Interesse, Anfragen zu beantworten (Art. 6 Abs. 1 lit. f DSGVO), bei Fragen zum Spiel selbst auch Art. 6 Abs. 1 lit. b DSGVO. Die E-Mail wird gelöscht, sobald dein Anliegen erledigt ist.",
+        ],
+      },
+      {
         title: "Keine Dienste Dritter",
-        text: ["Schriften und alle anderen Dateien kommen vom eigenen Server. Es werden keine Inhalte von anderen Anbietern geladen."],
+        text: ["Schriften und alle anderen Dateien kommen vom eigenen Server. Es werden keine Inhalte von anderen Anbietern geladen. Nur Nachrichten aus dem Kontaktformular gehen über Google (Gmail), siehe oben."],
       },
       {
         title: "Deine Rechte",

@@ -4,6 +4,9 @@ substitutions:
   _REGION: europe-west1
   _SERVICE: stichfieber
   _TAG: manual
+  # E-57: set by scripts/deploy.sh once the secret smtp-passwort exists; empty = no mail.
+  _SMTP_USER: ""
+  _KONTAKT_AN: ""
 
 options:
   logging: CLOUD_LOGGING_ONLY
@@ -26,27 +29,37 @@ steps:
 
   # min 0: no instance without players; max 1: rooms live in memory (Konzept Abschnitt 9).
   # --no-cpu-throttling: instance-based billing, game timers need CPU between messages.
+  # Public without an allUsers binding: the organisation only allows its own domain in IAM
+  # policies (constraint iam.allowedPolicyMemberDomains), see docs/betrieb.md.
   - id: deploy
     name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
-    entrypoint: gcloud
+    entrypoint: bash
     args:
-      - run
-      - deploy
-      - ${_SERVICE}
-      - --image=${_REGION}-docker.pkg.dev/${PROJECT_ID}/stichfieber/server:${_TAG}
-      - --region=${_REGION}
-      - --platform=managed
-      - --min-instances=0
-      - --max-instances=1
-      - --cpu=1
-      - --memory=512Mi
-      - --no-cpu-throttling
-      - --cpu-boost
-      - --concurrency=1000
-      - --timeout=3600
-      - --session-affinity
-      # Public without an allUsers binding: the organisation only allows its own domain in IAM
-      # policies (constraint iam.allowedPolicyMemberDomains), see docs/betrieb.md.
-      - --no-invoker-iam-check
-      - --service-account=stichfieber-run@${PROJECT_ID}.iam.gserviceaccount.com
-      - --set-env-vars=GOOGLE_CLOUD_PROJECT=${PROJECT_ID}
+      - -c
+      - |
+        set -euo pipefail
+        # E-57: contact form mail via Gmail SMTP, password from Secret Manager; without it the
+        # form answers "not possible right now" and points to the e-mail address.
+        env_vars="GOOGLE_CLOUD_PROJECT=${PROJECT_ID}"
+        contact=()
+        if [[ -n "${_SMTP_USER}" ]]; then
+          env_vars="$${env_vars},SMTP_HOST=smtp.gmail.com,SMTP_PORT=587,SMTP_USER=${_SMTP_USER},KONTAKT_AN=${_KONTAKT_AN}"
+          contact=(--set-secrets=SMTP_PASSWORD=smtp-passwort:latest)
+        fi
+        gcloud run deploy ${_SERVICE} \
+          --image=${_REGION}-docker.pkg.dev/${PROJECT_ID}/stichfieber/server:${_TAG} \
+          --region=${_REGION} \
+          --platform=managed \
+          --min-instances=0 \
+          --max-instances=1 \
+          --cpu=1 \
+          --memory=512Mi \
+          --no-cpu-throttling \
+          --cpu-boost \
+          --concurrency=1000 \
+          --timeout=3600 \
+          --session-affinity \
+          --no-invoker-iam-check \
+          --service-account=stichfieber-run@${PROJECT_ID}.iam.gserviceaccount.com \
+          "--set-env-vars=$${env_vars}" \
+          $${contact[@]+"$${contact[@]}"}
