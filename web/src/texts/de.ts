@@ -431,7 +431,7 @@ export const t = {
         title: "Spielräume",
         text: [
           "Damit ein Spiel einen Neustart des Servers übersteht, speichert der Server den Raum in Google Firestore (ebenfalls europe-west1): Spitznamen, Sitzordnung, Karten, Punktestand und die Zugangsschlüssel der Plätze, diese nur als Prüfsumme (Hash).",
-          "Ein Raum wird gelöscht, sobald der Gastgeber ihn schließt, spätestens 12 Stunden nach der letzten Aktivität. Grundlage ist die Bereitstellung des Spiels, um die du bittest (Art. 6 Abs. 1 lit. b DSGVO). Wähle einen Spitznamen, der nichts über dich verrät, wenn du magst.",
+          "Ein Raum wird gelöscht, sobald der Gastgeber ihn schließt. Sonst löscht ihn der Server, wenn 12 Stunden lang nichts mehr passiert ist. Läuft der Server dann gerade nicht, weil niemand die Seite nutzt, holt er das beim nächsten Start nach. Grundlage ist die Bereitstellung des Spiels, um die du bittest (Art. 6 Abs. 1 lit. b DSGVO). Wähle einen Spitznamen, der nichts über dich verrät, wenn du magst.",
         ],
       },
       {
@@ -444,7 +444,7 @@ export const t = {
         title: "Kontaktformular",
         text: [
           "Wenn du das Kontaktformular nutzt, schickt der Server deine Nachricht und, falls angegeben, Name und E-Mail-Adresse per E-Mail an den Betreiber. Versand und Postfach laufen über Google (Gmail). Der Server selbst speichert die Nachricht nicht.",
-          "Damit das Formular nicht für Massen-E-Mails missbraucht wird, merkt sich der Server deine IP-Adresse höchstens eine Stunde lang im Arbeitsspeicher, um die Zahl der Nachrichten zu begrenzen.",
+          "Damit das Formular nicht für Massen-E-Mails missbraucht wird, merkt sich der Server deine IP-Adresse bis eine Stunde nach deiner letzten Nachricht im Arbeitsspeicher, um die Zahl der Nachrichten zu begrenzen. Unabhängig davon steht sie wie bei jedem Aufruf im Server-Protokoll, siehe „Hosting und Server-Protokolle“.",
           "Grundlage ist das berechtigte Interesse, Anfragen zu beantworten (Art. 6 Abs. 1 lit. f DSGVO), bei Fragen zum Spiel selbst auch Art. 6 Abs. 1 lit. b DSGVO. Die E-Mail wird gelöscht, sobald dein Anliegen erledigt ist.",
         ],
       },
