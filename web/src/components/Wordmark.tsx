@@ -1,4 +1,4 @@
-import { t } from "../texts/de";
+import { t } from "../texts";
 
 export function Wordmark() {
   return (

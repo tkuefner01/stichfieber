@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "preact/hooks";
-import { t } from "../texts/de";
+import { t } from "../texts";
 import { designIds, getDesign, type DesignId } from "../designs";
 import { fullscreenSupported, toggleFullscreen, useFullscreen } from "./fullscreen";
 import { updateSettings, useSettings, type MotionSetting } from "./settings";
+import { changeLanguage, languageSetting, type LanguageSetting } from "./language";
 import type { Theme } from "./themes";
 
 /** E-51: tablet only; back to the start page, the room and the session stay. */
@@ -169,6 +170,19 @@ export function SettingsSheet({
             </button>
           )}
         </div>
+
+        <h3>{t.settings.language}</h3>
+        {/* E-60: loads the page again, the seat in the room stays */}
+        <Choice<LanguageSetting>
+          name={t.settings.language}
+          value={languageSetting()}
+          options={[
+            ["system", t.settings.languageSystem],
+            ["de", "Deutsch"],
+            ["en", "English"],
+          ]}
+          onChange={changeLanguage}
+        />
 
         <h3>{t.settings.motion}</h3>
         <Choice<MotionSetting>

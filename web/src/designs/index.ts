@@ -1,5 +1,5 @@
 // Registry of the design systems (E-49). A new design: add its file here, its CSS under
-// src/styles/designs/ (rules only below [data-design=…]) and its name in texts/de.ts.
+// src/styles/designs/ (rules only below [data-design=…]) and its name in texts/de.ts and en.ts.
 
 import { FIEBERGLAS } from "./fieberglas";
 import { NACHTRUNDE } from "./nachtrunde";

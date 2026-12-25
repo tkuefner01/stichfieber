@@ -1,6 +1,6 @@
 import { barFill, feverTier, isOverheated, scalePosition, segments, tubePosition } from "../lib/fever";
 import { useDesign } from "../settings/settings";
-import { points as formatPoints, t } from "../texts/de";
+import { points as formatPoints, t } from "../texts";
 
 interface ThermometerProps {
   points: number;

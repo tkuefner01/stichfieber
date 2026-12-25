@@ -26,9 +26,15 @@ describe("cards", () => {
   });
 });
 
-import { signed, t } from "../../src/texts/de";
+import { cardName } from "../../src/components/Card";
+import { signed, t } from "../../src/texts";
 
 describe("texts", () => {
+  it("names a card", () => {
+    expect(cardName("P-D")).toBe("Pik Dame");
+    expect(cardName("H-10")).toBe("Herz 10");
+  });
+
   it("uses a real minus sign", () => {
     expect(signed(-2)).toBe("\u22122");
     expect(signed(5)).toBe("+5");
@@ -36,7 +42,7 @@ describe("texts", () => {
   });
 });
 
-import { points } from "../../src/texts/de";
+import { points } from "../../src/texts";
 
 describe("points", () => {
   it("formats negative scores with a real minus sign", () => {

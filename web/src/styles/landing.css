@@ -51,6 +51,33 @@
   padding-inline: 28px;
 }
 
+/* E-60: language switch in the corner, touch targets 44 px */
+[data-design="fieberglas"] .sprachwahl {
+  display: flex;
+  justify-content: flex-end;
+  margin: -12px -8px 0 0;
+}
+[data-design="fieberglas"] .sprachwahl button {
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  background: none;
+  color: var(--ink-muted);
+  font: 700 15px/1 var(--font-text);
+  cursor: pointer;
+}
+[data-design="fieberglas"] .sprachwahl button[aria-pressed="true"] {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+[data-design="fieberglas"] .landing .rechtshinweis {
+  margin-bottom: 24px;
+  font-weight: 700;
+}
+
 /* ---------------------------------------------------------------- hero */
 [data-design="fieberglas"] .held {
   display: flex;

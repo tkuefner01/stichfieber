@@ -4,8 +4,8 @@ import { boxOf, flyCopy, takeBox, type Box } from "../lib/motion";
 import { lastTrickOf, useTrickAway } from "../lib/trickAway";
 import { motionEnabled } from "../settings/settings";
 import type { Play, PlayerInfo, View } from "../net/protocol";
-import { t } from "../texts/de";
-import { Card } from "./Card";
+import { t } from "../texts";
+import { Card, rankLetter } from "./Card";
 import { Thermometer } from "./Thermometer";
 import { PlayerIcon } from "./StatusIcon";
 import { TrumpChip, TrumpWatermark } from "./TrumpIndicator";
@@ -260,7 +260,7 @@ export function LastTrickLine({
             class={`mini-karte ${card.cssClass}${play.sitz === winner ? " sieg" : ""}`}
             title={nameOfSeat(view, play.sitz, meSeat)}
           >
-            {card.rank}
+            {rankLetter(card.rank)}
             {card.symbol}
           </span>
         );

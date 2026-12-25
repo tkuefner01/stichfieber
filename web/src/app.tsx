@@ -16,7 +16,7 @@ import { TableLobby } from "./screens/TableLobby";
 import { Scoring } from "./screens/Scoring";
 import { Start } from "./screens/Start";
 import { sessions, useGame, type Game } from "./state/useGame";
-import { t } from "./texts/de";
+import { errorText, t } from "./texts";
 
 function useHash(): string {
   const [hash, setHash] = useState(location.hash);
@@ -69,7 +69,7 @@ export function App() {
     screen = (
       <Start
         initialCode={game.fatal ? "" : urlRoom}
-        error={game.fatal?.text ?? null}
+        error={game.fatal ? errorText(game.fatal.code, game.fatal.text) : null}
         resume={resume?.token || resume?.role === "tisch" ? resume : null}
         onJoin={game.join}
       />

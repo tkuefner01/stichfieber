@@ -1,6 +1,6 @@
 /** Help in the game (E-56): which part of the rules fits the moment, and why a move is not allowed. */
 import type { CardCode, Phase, View } from "../net/protocol";
-import { t } from "../texts/de";
+import { t } from "../texts";
 import { parseCard } from "./cards";
 
 export type RuleSection = "ziel" | "ablauf" | "tauschen" | "aussetzen" | "stiche" | "wertung" | "karten" | "zeichen";

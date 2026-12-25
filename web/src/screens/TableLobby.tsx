@@ -2,7 +2,7 @@ import { Button } from "../components/Button";
 import { QrCode } from "../components/QrCode";
 import type { View } from "../net/protocol";
 import type { Game } from "../state/useGame";
-import { t } from "../texts/de";
+import { t } from "../texts";
 import { joinLink, LobbyPlayers } from "./Lobby";
 import { Wordmark } from "../components/Wordmark";
 

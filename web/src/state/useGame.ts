@@ -10,7 +10,7 @@ import { browserDeps, GameConnection, type Status } from "../net/connection";
 import type { ActionKind, ErrorMessage, View } from "../net/protocol";
 import { SessionStore, type Role } from "../net/session";
 import { getSettings } from "../settings/settings";
-import { t } from "../texts/de";
+import { errorText } from "../texts";
 
 export const sessions = new SessionStore(window.localStorage);
 
@@ -96,7 +96,7 @@ export function useGame(): Game {
           },
           onError: (error) => {
             if (conn.status === "beendet") setFatal(error);
-            else if (error.code !== "veraltet" && error.code !== "pausiert") notify(error.text || t.errors.generic, "fehler", ruleSection(error.regel) ?? undefined);
+            else if (error.code !== "veraltet" && error.code !== "pausiert") notify(errorText(error.code, error.text), "fehler", ruleSection(error.regel) ?? undefined);
           },
           onStatus: setStatus,
         },

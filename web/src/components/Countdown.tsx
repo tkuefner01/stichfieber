@@ -1,5 +1,5 @@
 import { useEffect, useState } from "preact/hooks";
-import { t } from "../texts/de";
+import { t } from "../texts";
 
 export const URGENT_SECONDS = 10;
 

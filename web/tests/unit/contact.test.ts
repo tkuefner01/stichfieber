@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { contactProblem, originFrom, sendContact, type ContactForm } from "../../src/landing/contact";
 import { imprintEmail, IMPRESSUM } from "../../src/texts/impressum";
-import { t } from "../../src/texts/de";
+import { t } from "../../src/texts";
 
 const form = (over: Partial<ContactForm> = {}): ContactForm => ({
   name: "Anna",

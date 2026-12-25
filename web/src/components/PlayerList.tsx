@@ -1,5 +1,5 @@
 import type { PlayerInfo } from "../net/protocol";
-import { t } from "../texts/de";
+import { t } from "../texts";
 import { PlayerIcon } from "./StatusIcon";
 
 interface PlayerListProps {

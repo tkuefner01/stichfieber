@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { blockedCardText, helpSection, ruleSection, SECTIONS } from "../../src/lib/help";
-import { t } from "../../src/texts/de";
+import { t } from "../../src/texts";
 
 describe("help (E-56)", () => {
   it("opens the rules at the part that fits the phase", () => {

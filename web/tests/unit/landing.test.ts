@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { pageFor } from "../../src/landing/Landing";
-import { t } from "../../src/texts/de";
+import { t } from "../../src/texts";
 
 describe("landing page (E-52)", () => {
   it("picks the page by path", () => {

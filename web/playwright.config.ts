@@ -14,9 +14,10 @@ export default defineConfig({
   use: {
     baseURL: `http://localhost:${PORT}`,
     trace: "retain-on-failure",
+    locale: "de-DE", // E-60: Playwright's default is English; english.spec.ts sets its own
   },
   projects: [
-    { name: "iphone", testMatch: ["game.spec.ts", "landing.spec.ts"], use: { ...devices["iPhone 13"] } },
+    { name: "iphone", testMatch: ["game.spec.ts", "landing.spec.ts", "english.spec.ts"], use: { ...devices["iPhone 13"] } },
     // Abnahme Schritt 5: the tablet as table, phones join by its QR code.
     { name: "tablet", testMatch: ["table.spec.ts", "landing.spec.ts"], use: { ...devices["iPad (gen 7) landscape"] } },
   ],

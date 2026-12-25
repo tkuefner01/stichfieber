@@ -6,7 +6,8 @@ import { Thermometer } from "../components/Thermometer";
 import { Wordmark } from "../components/Wordmark";
 import { IMPRESSUM, imprintEmail } from "../texts/impressum";
 import { contactProblem, MESSAGE_MAX, originFrom, sendContact, type ContactCode, type ContactForm } from "./contact";
-import { t } from "../texts/de";
+import { changeLanguage, type Language } from "../settings/language";
+import { language, t } from "../texts";
 
 const L = t.landing;
 const R = t.rules;
@@ -31,9 +32,37 @@ export function LandingApp({ path }: { path: string }) {
   }, [page]);
   return (
     <div class="landing" data-seite={page}>
+      <LanguageSwitch />
       {page === "start" ? <Home /> : page === "impressum" ? <Imprint /> : page === "datenschutz" ? <Privacy /> : <Contact />}
       <Footer page={page} />
     </div>
+  );
+}
+
+/** DE | EN in the corner (E-60); loads the page again. */
+function LanguageSwitch() {
+  const names: [Language, string][] = [
+    ["de", "Deutsch"],
+    ["en", "English"],
+  ];
+  return (
+    <div class="sprachwahl" role="group" aria-label={t.settings.language}>
+      {names.map(([id, name]) => (
+        <button key={id} type="button" lang={id} aria-label={name} aria-pressed={id === language} onClick={() => id !== language && changeLanguage(id)} data-testid={`sprache-${id}`}>
+          {id.toUpperCase()}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** Imprint and privacy policy stay German; in other languages a note says so (E-60). */
+function LegalNote() {
+  if (!t.legalNote) return null;
+  return (
+    <p class="rechtshinweis" lang={language} data-testid="rechtshinweis">
+      {t.legalNote}
+    </p>
   );
 }
 
@@ -161,7 +190,8 @@ function Home() {
 
 function Imprint() {
   return (
-    <main class="text-seite">
+    <main class="text-seite" lang="de">
+      <LegalNote />
       <h1>{t.imprint.title}</h1>
       <h2>{t.imprint.provider}</h2>
       <p data-testid="anbieter">
@@ -292,7 +322,8 @@ function Contact() {
 
 function Privacy() {
   return (
-    <main class="text-seite">
+    <main class="text-seite" lang="de">
+      <LegalNote />
       <h1>{t.privacy.title}</h1>
       <p>{t.privacy.intro}</p>
       {t.privacy.sections.map((section) => (

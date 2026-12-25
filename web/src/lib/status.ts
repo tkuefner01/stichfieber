@@ -1,7 +1,7 @@
 // The status line (E-55): who acts and what happens, from the server view only.
 
 import type { View } from "../net/protocol";
-import { t } from "../texts/de";
+import { t } from "../texts";
 
 function nameOfSeat(view: View, seat: number, meSeat: number | null): string {
   if (seat === meSeat) return t.game.you;

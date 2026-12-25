@@ -19,7 +19,7 @@ import { updateSettings, useSettings } from "./settings/settings";
 import type { Game } from "./state/useGame";
 import { designIds, getDesign } from "./designs";
 import type { Theme } from "./settings/themes";
-import { t } from "./texts/de";
+import { t } from "./texts";
 
 const players: PlayerInfo[] = [
   {

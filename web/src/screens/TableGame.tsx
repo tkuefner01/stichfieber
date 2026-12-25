@@ -12,7 +12,7 @@ import { lastTrickOf, useTrickAway } from "../lib/trickAway";
 import type { Play, PlayerInfo, View } from "../net/protocol";
 import { useDesign } from "../settings/settings";
 import type { Game } from "../state/useGame";
-import { t } from "../texts/de";
+import { t } from "../texts";
 import { deadlineOf, statusParts, TurnStatus } from "./Game";
 import { joinLink } from "./Lobby";
 

@@ -3,7 +3,7 @@
 
 import { cardName } from "../components/Card";
 import type { GameEvent, SuitCode, View } from "../net/protocol";
-import { t } from "../texts/de";
+import { t } from "../texts";
 
 function nameOf(view: View | null, seat: unknown, meSeat: number | null): string {
   if (typeof seat !== "number") return "?";

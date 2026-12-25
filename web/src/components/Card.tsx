@@ -1,6 +1,7 @@
 import { useRef, useState } from "preact/hooks";
 import { parseCard } from "../lib/cards";
 import type { CardCode } from "../net/protocol";
+import { t } from "../texts";
 
 const PICTURE_RANKS = new Set(["B", "D", "K"]);
 
@@ -77,17 +78,18 @@ export function Card({ code, scale, state, onClick, onSwipeUp, flipDelay, label 
   if (dragging) style.transform = `translateY(${swipe.offset}px)`;
   if (flipDelay !== undefined) style["--delay"] = `${flipDelay}ms`;
   const picture = PICTURE_RANKS.has(face.rank);
+  const letter = rankLetter(face.rank);
   const content = (
     <>
       <span class="idx" aria-hidden="true">
-        {face.rank}
+        {letter}
         <span class="s">{face.symbol}</span>
       </span>
       <span class={picture ? "mitte bild" : "mitte"} aria-hidden="true">
-        {picture ? face.rank : face.symbol}
+        {picture ? letter : face.symbol}
       </span>
       <span class="idx unten" aria-hidden="true">
-        {face.rank}
+        {letter}
         <span class="s">{face.symbol}</span>
       </span>
       {flipDelay !== undefined && (
@@ -129,19 +131,21 @@ export function Card({ code, scale, state, onClick, onSwipeUp, flipDelay, label 
   );
 }
 
-const RANK_NAMES: Record<string, string> = { B: "Bube", D: "Dame", K: "König", A: "Ass" };
-const SUIT_NAMES: Record<string, string> = { X: "Kreuz", P: "Pik", H: "Herz", K: "Karo" };
+/** The rank as printed on the card in this language (E-60): B, D, K or J, Q, K. */
+export function rankLetter(rank: string): string {
+  return t.cards.letters[rank] ?? rank;
+}
 
 export function cardName(code: CardCode): string {
   const f = parseCard(code);
-  return `${SUIT_NAMES[f.suit]} ${RANK_NAMES[f.rank] ?? f.rank}`;
+  return t.cards.name(t.suits[f.suit], t.cards.ranks[f.rank] ?? f.rank);
 }
 
 /** Kartenrückseite with the sign (thermometer with heart bulb), symmetric. */
 export function CardBack({ scale }: { scale?: number }) {
   const style = scale ? ({ "--k": String(scale) } as Record<string, string>) : undefined;
   return (
-    <div class="sf-card ruecken" style={style} role="img" aria-label="verdeckte Karte">
+    <div class="sf-card ruecken" style={style} role="img" aria-label={t.cards.hidden}>
       <BackSign />
     </div>
   );

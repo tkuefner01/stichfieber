@@ -4,7 +4,7 @@ import { PlayerIcon } from "../components/StatusIcon";
 import { medalRanks, type Ranked } from "../lib/ranking";
 import type { PlayerInfo, View } from "../net/protocol";
 import type { Game } from "../state/useGame";
-import { points, t } from "../texts/de";
+import { points, t } from "../texts";
 
 /** One step of the podium: medal, name, points; the winners also get the snowflake. */
 function Step({ entry, slot }: { entry: Ranked<PlayerInfo>; slot: number }) {
@@ -49,7 +49,7 @@ export function End({ view, game }: { view: View; game: Game }) {
       </div>
       <h1>{t.end.title}</h1>
       <p class="sieger" data-testid="sieger">
-        {iWon ? t.end.you : t.end.winner(names.join(" und "))}
+        {iWon ? t.end.you : t.end.winner(names)}
       </p>
       <ol class="podest" data-testid="podest">
         {order.map((entry) => (

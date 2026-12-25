@@ -1,6 +1,6 @@
 // A medal for the podium (E-55): ribbon, disc with the rank. Inline SVG, colours from CSS.
 
-import { t } from "../texts/de";
+import { t } from "../texts";
 
 export function Medal({ rank }: { rank: 1 | 2 | 3 }) {
   return (

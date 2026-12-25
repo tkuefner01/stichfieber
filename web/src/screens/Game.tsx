@@ -14,7 +14,7 @@ import { rememberBox } from "../lib/motion";
 import { playSound } from "../lib/sound";
 import type { CardCode, PlayerInfo, SuitCode, View } from "../net/protocol";
 import type { Game } from "../state/useGame";
-import { t } from "../texts/de";
+import { t } from "../texts";
 
 const SUIT_CHOICE: SuitCode[] = ["H", "X", "P", "K"];
 

@@ -1,5 +1,5 @@
 import { openRules, type RuleSection } from "../lib/help";
-import { t } from "../texts/de";
+import { t } from "../texts";
 
 export interface ToastItem {
   id: number;

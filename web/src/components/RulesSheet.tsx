@@ -5,7 +5,7 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import { SECTIONS, type RuleSection } from "../lib/help";
 import type { View } from "../net/protocol";
-import { t } from "../texts/de";
+import { t } from "../texts";
 import { StatusIcon } from "./StatusIcon";
 
 const R = t.rules;

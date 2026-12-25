@@ -3,7 +3,7 @@
 // rules of its own. If the parts do not add up, it shows the plain numbers instead.
 
 import type { RoundResult, SuitCode, View } from "../net/protocol";
-import { signed, t } from "../texts/de";
+import { signed, t } from "../texts";
 
 type Row = RoundResult["sitze"][number];
 

@@ -2,7 +2,7 @@
 // currentColor so every design colours them; the label keeps the meaning for screen readers.
 
 import type { PlayerInfo } from "../net/protocol";
-import { t } from "../texts/de";
+import { t } from "../texts";
 
 export type StatusKind = "computer" | "vertreten" | "ausgesetzt";
 

@@ -3,7 +3,7 @@ import { Button } from "../components/Button";
 import { PlayerList } from "../components/PlayerList";
 import type { PlayerInfo, View } from "../net/protocol";
 import type { Game } from "../state/useGame";
-import { t } from "../texts/de";
+import { t } from "../texts";
 import { StandInPanel } from "./Game";
 
 export function joinLink(room: string): string {

@@ -1,7 +1,7 @@
 import { useState } from "preact/hooks";
 import { suitClass, suitSymbol } from "../lib/cards";
 import type { SuitCode } from "../net/protocol";
-import { t } from "../texts/de";
+import { t } from "../texts";
 
 export interface ScoreRule {
   stich: number;

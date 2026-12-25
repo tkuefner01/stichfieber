@@ -1,20 +1,10 @@
-// All user-facing texts in one place (CLAUDE.md: Oberflächentexte zentral, spätere Übersetzung).
+// All German texts; en.ts is the English counterpart (E-60), index.ts picks one of them.
 // Tone per design system: locker, ein bisschen frech, kein Feuer.
 
 import type { SuitCode } from "../net/protocol";
+import { signed } from "./format";
 
-/** Signed number with a real minus sign: "−2", "+5", "0". */
-export function signed(n: number): string {
-  if (n < 0) return `\u2212${-n}`;
-  return n > 0 ? `+${n}` : "0";
-}
-
-/** Points with a real minus sign: "−1", "0", "17". */
-export function points(n: number): string {
-  return n < 0 ? `\u2212${-n}` : String(n);
-}
-
-export const t = {
+export const de = {
   appName: "Stichfieber",
 
   suits: {
@@ -23,6 +13,14 @@ export const t = {
     H: "Herz",
     K: "Karo",
   } satisfies Record<SuitCode, string>,
+
+  cards: {
+    /** Corner letters of the picture cards; the codes from the server stay German (E-17). */
+    letters: { B: "B", D: "D", K: "K" } as Record<string, string>,
+    ranks: { B: "Bube", D: "Dame", K: "König", A: "Ass" } as Record<string, string>,
+    name: (suit: string, rank: string) => `${suit} ${rank}`,
+    hidden: "verdeckte Karte",
+  },
 
   trump: {
     title: (suit: string) => `${suit} ist Trumpf`,
@@ -170,7 +168,7 @@ export const t = {
 
   end: {
     title: "Fieberfrei!",
-    winner: (names: string) => `${names} ${names.includes(" und ") ? "haben" : "hat"} gewonnen.`,
+    winner: (names: string[]) => `${names.join(" und ")} ${names.length > 1 ? "haben" : "hat"} gewonnen.`,
     you: "Du hast gewonnen!",
     newGame: "Neues Spiel",
     waitHost: (host: string) => `${host} kann ein neues Spiel starten.`,
@@ -210,6 +208,8 @@ export const t = {
     soundOn: "an",
     soundOff: "aus",
     soundTest: "Probeton",
+    language: "Sprache",
+    languageSystem: "wie Handy",
     motion: "Animationen",
     motionSystem: "wie Handy",
     motionOn: "an",
@@ -250,6 +250,33 @@ export const t = {
 
   errors: {
     generic: "Da ist etwas schiefgegangen.",
+    // Texts for the server's error codes; the same as in server/texts_de.json (unit test).
+    codes: {
+      ungueltig: "Die Nachricht konnte nicht verstanden werden.",
+      veraltet: "Der Spielstand hat sich inzwischen geändert.",
+      zu_viele_nachrichten: "Zu viele Nachrichten – bitte kurz warten.",
+      raum_unbekannt: "Diesen Raum gibt es nicht.",
+      token_ungueltig: "Dein Platz wurde nicht gefunden. Bitte neu beitreten.",
+      raum_voll: "Der Raum ist voll (höchstens 5 Spieler).",
+      spiel_laeuft: "Das Spiel läuft schon – Beitritt ist nur in der Lobby möglich.",
+      spitzname_vergeben: "Dieser Spitzname ist schon vergeben.",
+      nur_gastgeber: "Das darf nur der Gastgeber.",
+      nur_spieler: "Das darf nur ein Spieler.",
+      spieleranzahl: "Stichfieber braucht 3 bis 5 Spieler.",
+      spieler_unbekannt: "Diesen Spieler gibt es nicht.",
+      entfernt: "Der Gastgeber hat dich aus dem Raum entfernt.",
+      raum_geschlossen: "Der Raum wurde geschlossen.",
+      nicht_am_zug: "Du bist nicht am Zug.",
+      falsche_phase: "Das geht gerade nicht.",
+      karte_nicht_auf_hand: "Diese Karte hast du nicht auf der Hand.",
+      muss_bedienen: "Du musst die ausgespielte Farbe bedienen.",
+      zu_viele_karten: "Du darfst höchstens 3 Karten tauschen.",
+      doppelte_karte: "Jede Karte kann nur einmal getauscht werden.",
+      stock_leer: "Im Stock liegen nicht mehr genug Karten.",
+      aussetzen_verboten: "Du darfst in dieser Runde nicht aussetzen.",
+      vertreten: "Der Computer spielt gerade für dich. Steig erst wieder ein.",
+      pausiert: "Pausiert, weil länger nichts passiert ist.",
+    } as Record<string, string>,
   },
 
   /** Why a move is not allowed, with a way into the rules (E-56). */
@@ -374,6 +401,9 @@ export const t = {
     },
   },
 
+  /** Above imprint and privacy policy in other languages: the German text is the valid one (E-60). */
+  legalNote: "",
+
   imprint: {
     title: "Impressum",
     provider: "Angaben gemäß § 5 DDG",
@@ -437,7 +467,7 @@ export const t = {
       {
         title: "Speicher auf deinem Gerät",
         text: [
-          "Im lokalen Speicher deines Browsers (localStorage) liegen deine Einstellungen (Ton, Bewegung, Design, Farbschema) und der Schlüssel zu deinem Platz, damit du nach einem Neuladen weiterspielen kannst. Diese Daten verlassen dein Gerät nur, um dich wieder mit deinem Raum zu verbinden. Du kannst sie jederzeit über die Browsereinstellungen löschen.",
+          "Im lokalen Speicher deines Browsers (localStorage) liegen deine Einstellungen (Sprache, Ton, Bewegung, Design, Farbschema) und der Schlüssel zu deinem Platz, damit du nach einem Neuladen weiterspielen kannst. Der Schlüssel verlässt dein Gerät nur, um dich wieder mit deinem Raum zu verbinden. Dabei teilt das Spiel auch das eingestellte Design mit, für die anonymen Nutzungszahlen (siehe unten). Alle anderen Einstellungen bleiben auf dem Gerät. Du kannst sie jederzeit über die Browsereinstellungen löschen.",
         ],
       },
       {
@@ -478,4 +508,4 @@ export const t = {
   },
 };
 
-export type Texts = typeof t;
+export type Texts = typeof de;

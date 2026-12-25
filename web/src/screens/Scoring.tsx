@@ -8,7 +8,7 @@ import { scoreExplanation } from "../lib/explain";
 import { openRules } from "../lib/help";
 import type { View } from "../net/protocol";
 import type { Game } from "../state/useGame";
-import { signed, t } from "../texts/de";
+import { signed, t } from "../texts";
 import { deadlineOf } from "./Game";
 
 /** WERTUNG: result of the round; host continues, otherwise automatically after 60 s (E-19). */

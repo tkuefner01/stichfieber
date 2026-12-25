@@ -4,7 +4,7 @@ import { ApiError, checkRoom, createRoom } from "../net/api";
 import type { Session } from "../net/session";
 import { sessions, type JoinOptions } from "../state/useGame";
 import { Wordmark } from "../components/Wordmark";
-import { t } from "../texts/de";
+import { errorText, t } from "../texts";
 
 interface StartProps {
   initialCode: string;
@@ -42,7 +42,7 @@ export function Start({ initialCode, error, resume, onJoin }: StartProps) {
       history.replaceState(null, "", `?raum=${created.raum}`);
       onJoin(created.raum, { role: "spieler" });
     } catch (err) {
-      setMessage(err instanceof ApiError && err.message ? err.message : t.start.failed);
+      setMessage(err instanceof ApiError ? errorText(err.code, err.message) : t.start.failed);
     } finally {
       setBusy(false);
     }
@@ -164,7 +164,7 @@ function TableStart({ onJoin, onBack }: { onJoin: StartProps["onJoin"]; onBack()
       history.replaceState(null, "", `?tisch=${created.raum}`);
       onJoin(created.raum, { role: "tisch" });
     } catch (err) {
-      setMessage(err instanceof ApiError && err.message ? err.message : t.start.failed);
+      setMessage(err instanceof ApiError ? errorText(err.code, err.message) : t.start.failed);
     } finally {
       setBusy(false);
     }
