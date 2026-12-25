@@ -106,6 +106,11 @@ export function App() {
           {t.connection.lost}
         </div>
       )}
+      {game.status === "umzug" && game.view && (
+        <div class="sf-banner" role="status" data-testid="umzug">
+          {t.errors.codes.uebergabe}
+        </div>
+      )}
       {game.status === "pausiert" && game.view && (
         <div class="sf-banner pausiert" role="status" data-testid="pausiert">
           <span>{t.connection.paused}</span>

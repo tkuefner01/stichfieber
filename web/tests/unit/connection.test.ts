@@ -181,4 +181,56 @@ describe("GameConnection", () => {
     sockets[0]!.open();
     expect(sockets[0]!.sent[0]).toEqual({ typ: "hallo", raum: "ABCD", rolle: "tisch", gastgeber_token: "H" });
   });
+
+  describe("a new server takes over (E-67)", () => {
+    const move = { typ: "fehler", code: "uebergabe", regel: null, text: "", aktion_id: null };
+    const reconnect = () => {
+      timers.filter((t) => t.ms !== 20000).at(-1)!.fn();
+      sockets.at(-1)!.open();
+    };
+
+    it("shows the move until the next view, without an error", () => {
+      connect();
+      sockets[0]!.push(view(3));
+      sockets[0]!.push(move);
+      sockets[0]!.close();
+      expect(statuses.at(-1)).toBe("umzug");
+      expect(errors).toEqual([]);
+      reconnect();
+      expect(statuses.at(-1)).toBe("umzug");
+      sockets[1]!.push(view(3));
+      expect(statuses.at(-1)).toBe("verbunden");
+    });
+
+    it("repeats an unanswered action with the same id, once", () => {
+      const c = connect();
+      sockets[0]!.push(view(3));
+      c.act("karte", { karte: "H-A" });
+      const sent = sockets[0]!.sent.at(-1);
+      sockets[0]!.push({ ...move, aktion_id: "id1" });
+      sockets[0]!.close();
+      reconnect();
+      sockets[1]!.push(view(3));
+      expect(sockets[1]!.sent.at(-1)).toEqual(sent);
+      const count = sockets[1]!.sent.length;
+      sockets[1]!.push(view(3));
+      expect(sockets[1]!.sent).toHaveLength(count);
+    });
+
+    it("does not repeat what was stored or refused", () => {
+      const c = connect();
+      sockets[0]!.push(view(3));
+      c.act("karte", { karte: "H-A" });
+      sockets[0]!.close();
+      reconnect();
+      sockets[1]!.push(view(4)); // the old server had stored it
+      expect(sockets[1]!.sent.filter((m) => m.typ === "aktion")).toHaveLength(0);
+      c.act("karte", { karte: "H-7" });
+      sockets[1]!.push({ typ: "fehler", code: "muss_bedienen", regel: "R-02", text: "", aktion_id: "id2" });
+      sockets[1]!.close();
+      reconnect();
+      sockets[2]!.push(view(4));
+      expect(sockets[2]!.sent.filter((m) => m.typ === "aktion")).toHaveLength(0);
+    });
+  });
 });

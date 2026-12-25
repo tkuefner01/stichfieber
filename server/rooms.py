@@ -172,6 +172,7 @@ class RoomManager:
         # E-67: only the leading server acts; `number` guards its writes, None checks nothing.
         self.leading = True
         self.number: int | None = None
+        self.build: str | None = None  # main script of the web build, for pages opened earlier
         self.on_superseded: Callable[[], None] = lambda: None
         self._moves: dict[str, asyncio.Task[None]] = {}  # rooms with a timed move under way
         self._new_rooms = TokenBucket(rooms_per_hour / 3600, rooms_per_hour, clock)
@@ -445,6 +446,8 @@ class RoomManager:
                 "spieler_id": client.member_id,
                 "gastgeber": is_host(room, client),
             }
+            if self.build is not None:
+                welcome["fassung"] = self.build
             if new_member_token is not None:
                 welcome["token"] = new_member_token
             await self._send(client, welcome)

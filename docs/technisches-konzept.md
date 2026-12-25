@@ -153,6 +153,8 @@ Cloud Run behandelt WebSocket-Verbindungen wie lange HTTP-Anfragen und braucht d
 
 **Festlegung für den ersten Wurf:** genau eine Instanz (`max-instances=1`), Gleichzeitigkeit 1000, Zeitlimit 3600 s, Session-Affinität an. Der Spielstand liegt im Speicher und wird nach jedem Zug in Firestore gesichert. Nach einem Neustart lädt der Server die offenen Räume aus Firestore. Es bleibt bei `min-instances=0`: Ohne Verbindungen fährt die Instanz herunter, der Kaltstart beim ersten Aufruf dauert wenige Sekunden. Damit vergessene Tabs die Instanz nicht wachhalten, pausiert der Server Räume nach 30 Minuten ohne Aktion, und Geräte im Hintergrund trennen nach 2 Minuten (E-47). Abrechnung instanzbasiert (E-48); Anleitung in `docs/betrieb.md`.
 
+**Wechsel der Instanz (E-67):** Beim Ausrollen laufen zwei Instanzen. Die neue lädt erst, wenn die erste Anfrage sie erreicht: Sie zählt in Firestore `betrieb/leitung.nummer` hoch, wartet bis zu 6 s auf `uebergeben` der alten und lädt dann die Räume. Die alte sieht die höhere Nummer (Abfrage alle 2 s), speichert Laufendes, gibt frei und trennt die Geräte. Jedes Speichern prüft die Nummer in derselben Transaktion; eine abgelöste Instanz kann nichts überschreiben.
+
 **Ausbau bei vielen Spielern:** Räume über Redis Pub/Sub synchronisieren oder Räume fest einer Instanz zuordnen.
 
 **Konto und Region:** eigenes privates Google-Konto mit eigenem Rechnungskonto, vollständig getrennt von Reinhardt; lokal ein eigenes `gcloud`-Konfigurationsprofil. Region europe-west1 (Belgien): EU, Preisstufe 1 und damit günstiger als Frankfurt (Stufe 2).

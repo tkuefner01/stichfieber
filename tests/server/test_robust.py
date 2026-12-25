@@ -12,6 +12,7 @@ from fastapi.testclient import TestClient
 from server import rooms as rooms_module
 from server.app import cache_control, create_app
 from server.config import Settings
+from server.model import Room
 from server.protocol import Aktion, Hallo
 from server.rooms import ActionError, Client, RoomManager
 from server.store import MemoryStore
@@ -77,6 +78,12 @@ class Table:
             await self.act("computer_hinzufuegen")
         await self.act("start")
         return self
+
+    async def watch(self, room: Room) -> None:
+        """A table device looks on, so timed moves are made."""
+        self.room = room
+        hallo = Hallo(typ="hallo", raum=room.code, rolle="tisch")
+        self.client = await self.manager.connect(self.phone, hallo)
 
 
 def manager_with(clock: FakeClock) -> tuple[RoomManager, Store]:

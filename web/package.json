@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "e2e:uebergabe": "vite build && playwright test --config playwright.uebergabe.config.ts",
     "e2e": "vite build && playwright test"
   },
   "devDependencies": {

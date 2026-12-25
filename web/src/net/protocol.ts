@@ -76,6 +76,7 @@ export interface Welcome {
   spieler_id: string | null;
   token?: string;
   gastgeber: boolean;
+  fassung?: string; // main script of the current version (E-67)
 }
 
 export interface GameEvent {

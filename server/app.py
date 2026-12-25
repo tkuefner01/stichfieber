@@ -9,6 +9,7 @@ import asyncio
 import contextlib
 import logging
 import random
+import re
 import secrets
 import time
 from collections.abc import AsyncIterator, Callable
@@ -71,6 +72,15 @@ class GameFiles(StaticFiles):
         response = await super().get_response(path, scope)
         response.headers["cache-control"] = cache_control(path)
         return response
+
+
+def web_build(web_dist: Path | None) -> str | None:
+    """Name of the game's main script; it changes with its content (E-67)."""
+    page = web_dist / "index.html" if web_dist is not None else None
+    if page is None or not page.is_file():
+        return None
+    found = re.search(r'<script type="module"[^>]*src="[^"]*/assets/([^"/]+)"', page.read_text())
+    return found.group(1) if found else None
 
 
 def cache_control(path: str) -> str:
@@ -162,6 +172,7 @@ def create_app(
         settings.handover_seconds,
     )
     manager.on_superseded = leadership.superseded
+    manager.build = web_build(web_dist)
     manager.leading = False  # until take_over; rooms are loaded when the first request comes
 
     async def forget_contact_addresses() -> None:

@@ -59,4 +59,16 @@ gcloud builds submit \
 
 URL="$(gcloud run services describe stichfieber --region="$REGION" --format='value(status.url)')"
 echo "Ausgerollt: $URL/ (Spiel: $URL/spiel/)"
-curl -fsS "$URL/api/status" && echo
+
+# E-67: the first request makes the new server take over running games from the old one.
+REVISION="$(gcloud run services describe stichfieber --region="$REGION" --format='value(status.latestReadyRevisionName)')"
+for _ in $(seq 1 30); do
+  STATUS="$(curl -sS --max-time 15 "$URL/api/status" || true)"
+  if [[ "$STATUS" == *'"leitung":"fuehrt"'* && "$STATUS" == *"\"instanz\":\"$REVISION\""* ]]; then
+    echo "Übernommen: $STATUS"
+    exit 0
+  fi
+  sleep 2
+done
+echo "Der neue Server $REVISION hat nicht übernommen. Letzte Antwort: $STATUS" >&2
+exit 1

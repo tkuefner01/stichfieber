@@ -10,7 +10,8 @@ Alle Nachrichten sind JSON-Objekte mit dem Feld `typ`, übertragen über eine We
 | --- | --- | --- |
 | `POST` | `/api/raeume` | Raum anlegen. Body `{"rolle": "tisch"}` oder `{"rolle": "spieler", "spitzname": "Anna"}`. Antwort `{"raum": "KTZW", "gastgeber_token": "…", "token": "…" \| null, "spieler_id": "…" \| null}` |
 | `GET` | `/api/raeume/{code}` | Raum prüfen: `{"raum", "phase", "spieler": Anzahl, "beitritt_moeglich": bool}`, 404 wenn unbekannt |
-| `GET` | `/healthz` | `{"status": "ok", "raeume": Anzahl}` |
+| `GET` | `/healthz` | `{"status": "ok"}`, der Prozess läuft |
+| `GET` | `/api/status` | `{"status", "raeume": Anzahl, "leitung": "fuehrt" \| "wartet" \| "uebernimmt" \| "abgeloest", "instanz"}` (E-67); veranlasst die Übernahme, 503 solange dieser Server nicht führt |
 | `POST` | `/api/kontakt` | Kontaktformular (E-57). Body `{"name": "", "email": "", "nachricht": "…", "webseite": "", "von": "landing" \| "spiel"}`; `webseite` ist ein Honigtopf und bleibt leer. Antwort 202 `{"ok": true}`, sonst eine Fehlernachricht wie unten: 400 `kontakt_nachricht` / `kontakt_name` / `kontakt_email`, 429 `kontakt_zu_viele`, 503 `kontakt_nicht_moeglich` |
 | `GET` | `/spiel/` | Web-App (gebaut aus `web/`); Beitrittslink `/spiel/?raum=CODE` |
 | `GET` | `/`, `/impressum`, `/datenschutz`, `/kontakt` | Landingpage mit Unterseiten (E-52, E-57); ohne Web-Build Weiterleitung auf `/spiel/` |
@@ -51,7 +52,7 @@ Jede Aktion wird höchstens einmal ausgeführt: Kommt dieselbe `id` erneut an, a
 
 | `typ` | Felder | Bedeutung |
 | --- | --- | --- |
-| `willkommen` | `raum`, `rolle`, `spieler_id`?, `token`? (nur beim ersten Beitritt), `gastgeber` (bool) | Antwort auf `hallo`. Das Handy speichert `token` lokal. |
+| `willkommen` | `raum`, `rolle`, `spieler_id`?, `token`? (nur beim ersten Beitritt), `gastgeber` (bool), `fassung`? | Antwort auf `hallo`. Das Handy speichert `token` lokal. `fassung` ist der Name des Hauptskripts der aktuellen Oberfläche; weicht er ab, lädt das Gerät die Seite in der Lobby neu (E-67) |
 | `sicht` | vollständige gefilterte Sicht, siehe unten | nach `hallo` und nach jeder Änderung |
 | `ereignis` | `version`, `art`, `daten`, `standardzug` (bool) | für Animationen, z. B. `karte_gespielt`, `stich_gewonnen`, `runde_gewertet`; `standardzug` markiert Züge nach Zeitablauf (R-15); Züge der Computer kommen als normale Ereignisse |
 | `fehler` | `code`, `regel` (z. B. `R-02`) \| null, `text`, `aktion_id` \| null | Aktion abgelehnt; der Client zeigt seinen eigenen Text zum `code` (E-60), `text` ist deutsch und nur Rückfall |
@@ -87,6 +88,7 @@ Fremde Hände, die verdeckten Karten des Ansagers (auch für ihn selbst bis zur 
 | `veraltet` | – | Aktion beruht auf einer alten Version |
 | `zu_viele_nachrichten` | – | Rate-Limit überschritten |
 | `speichern_fehlgeschlagen` | – | Die Änderung konnte nicht gespeichert werden und wurde zurückgenommen (E-65); danach folgt die unveränderte Sicht. REST: 503 |
+| `uebergabe` | – | Ein neuer Server übernimmt den Raum (E-67), die Verbindung wird beendet. Das Gerät verbindet sich von selbst neu und schickt eine unbeantwortete Aktion mit derselben `id` noch einmal. REST: 503 |
 | `zu_viele_raeume` | – | Nur REST `/api/raeume` (E-65): zu viele neue oder offene Räume, Antwort 429 |
 | `raum_unbekannt`, `token_ungueltig`, `raum_voll`, `spiel_laeuft` | – | Beitritt nicht möglich |
 | `spitzname_vergeben` | – | Spitzname im Raum schon vergeben |

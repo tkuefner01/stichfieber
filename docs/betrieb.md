@@ -111,7 +111,9 @@ Das Skript prüft Profil, Konto und Projekt und ob das Impressum vollständig is
 
 **Öffentlich erreichbar** ist der Dienst über `--no-invoker-iam-check` statt `--allow-unauthenticated`: Die Organisation erlaubt in IAM-Richtlinien nur Mitglieder der eigenen Domain (`iam.allowedPolicyMemberDomains`), eine Freigabe für `allUsers` scheitert deshalb. Die Organisationsrichtlinie bleibt unverändert; die Abschaltung der Aufruferprüfung gilt nur für diesen Dienst.
 
-**Nur ausrollen, wenn niemand spielt.** Während des Wechsels laufen alte und neue Instanz kurz nebeneinander; Räume liegen im Speicher. Die neue Instanz lädt beim Start alle Räume aus Firestore.
+**Ausrollen während des Spiels (E-67):** Alte und neue Instanz laufen kurz nebeneinander, aber nur eine führt; `betrieb/leitung` in Firestore hält fest, welche. Am Ende fragt das Skript `/api/status` ab, bis die neue Instanz übernommen hat; die Geräte verbinden sich von selbst neu. Meldet das Skript, dass sie nicht übernommen hat, zuerst die Logs ansehen (`stichfieber.leitung`).
+
+**Nur ausrollen, wenn niemand spielt,** gilt weiter für die Version, die E-67 einführt (die alte kennt die Übergabe nicht), und für jede Version, die Spielregeln oder gespeicherte Partien unverträglich ändert. Ob alte Partien ladbar bleiben, prüft `tests/server/test_stored_games.py`. Zurückrollen auf eine Version ab E-67 geht genauso, die abgelöste Instanz nimmt die Leitung frühestens nach 60 s wieder an.
 
 Prüfen nach dem ersten Ausrollen:
 - `/api/status` antwortet, `/spiel/` lädt, eine Partie mit einem Handy und zwei Computern läuft.

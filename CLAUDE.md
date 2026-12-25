@@ -67,6 +67,8 @@ scripts/firestore-emulator.sh             # Firestore-Emulator auf localhost:808
 FIRESTORE_EMULATOR_HOST=localhost:8080 uv run pytest  # inkl. Firestore-Tests (sonst übersprungen)
 FIRESTORE_EMULATOR_HOST=localhost:8080 uv run uvicorn server.app:create_app --factory --reload
 uv run python scripts/acceptance.py       # Abnahme Schritt 3: echter Server, Absturz, Neustart
+uv run python scripts/acceptance.py --uebergabe   # Serverwechsel mitten in der Partie (E-67)
+cd web && npm run e2e:uebergabe           # dasselbe mit vier Handys im Browser; beide brauchen den Emulator
 
 cd web && npm install && npx playwright install chromium webkit   # Frontend einmalig einrichten
 cd web && npm run typecheck && npm test   # TypeScript und Vitest

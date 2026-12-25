@@ -1043,3 +1043,17 @@ html[data-rolle="tisch"] .podest .name {
 html[data-rolle="tisch"] .sf-tabelle tr.rechenweg td {
   font-size: 16px;
 }
+
+/* E-67: a lost connection or a new version lasts seconds: lie on top instead of pushing the
+   game down, and leave the round buttons in the corner free. */
+.sf-banner:not(.pausiert) {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 5;
+  margin: 0;
+  text-align: left;
+  padding-right: 116px;
+}
+[data-rolle="tisch"] .sf-banner:not(.pausiert) {
+  padding-right: 184px;
+}

@@ -12,7 +12,8 @@ import {
 import type { Session, SessionStore, Role } from "./session";
 
 // "pausiert": idle pause (E-47); no automatic reconnect, resume() connects again with the same seat.
-export type Status = "verbinde" | "verbunden" | "getrennt" | "pausiert" | "beendet";
+// "umzug": a new server version takes over the room (E-67); reconnects like "getrennt".
+export type Status = "verbinde" | "verbunden" | "getrennt" | "umzug" | "pausiert" | "beendet";
 
 export interface SocketLike {
   readyState: number;
@@ -41,6 +42,9 @@ export interface Deps {
 
 export const PING_MS = 20_000;
 export const BACKOFF_MS = [500, 1000, 2000, 4000, 8000];
+const MOVING_ATTEMPTS = 8; // after that it is an ordinary lost connection
+/** E-67: an unanswered action is sent again after a reconnect, but not when it is this old. */
+export const REPEAT_MS = 30_000;
 const OPEN = 1;
 
 export interface JoinRequest {
@@ -57,6 +61,9 @@ export class GameConnection {
   private reconnectTimer: unknown = null;
   private stopped = false;
   private version = -1;
+  private unanswered: { message: Record<string, unknown>; id: string; version: number; at: number } | null = null;
+  private repeat = false;
+  private moves = 0;
   status: Status = "verbinde";
 
   constructor(
@@ -73,7 +80,7 @@ export class GameConnection {
 
   connect(): void {
     this.stopped = false;
-    this.setStatus("verbinde");
+    if (this.status !== "umzug") this.setStatus("verbinde");
     const socket = this.deps.createSocket(this.url);
     this.socket = socket;
     socket.onopen = () => {
@@ -90,7 +97,10 @@ export class GameConnection {
   act(art: ActionKind, daten: Record<string, unknown> = {}): string | null {
     if (!this.socket || this.socket.readyState !== OPEN || this.version < 0) return null;
     const id = this.deps.newId();
-    this.send({ typ: "aktion", id, art, daten, version: this.version });
+    const message = { typ: "aktion", id, art, daten, version: this.version };
+    this.unanswered = { message, id, version: this.version, at: Date.now() };
+    this.repeat = false;
+    this.send(message);
     return id;
   }
 
@@ -144,7 +154,9 @@ export class GameConnection {
     switch (message.typ) {
       case "sicht":
         this.version = message.version;
+        this.moves = 0;
         this.setStatus("verbunden");
+        this.repeatUnanswered(message.version);
         this.handlers.onView(message);
         break;
       case "willkommen":
@@ -155,6 +167,11 @@ export class GameConnection {
         this.handlers.onEvent(message);
         break;
       case "fehler":
+        if (message.code === "uebergabe") {
+          this.setStatus(++this.moves > MOVING_ATTEMPTS ? "getrennt" : "umzug"); // the server closes the socket next
+          break;
+        }
+        if (this.unanswered && message.aktion_id === this.unanswered.id) this.unanswered = null;
         if (message.code === "pausiert") {
           this.stopped = true; // the server closes the socket next; do not reconnect by ourselves
           this.setStatus("pausiert");
@@ -183,6 +200,15 @@ export class GameConnection {
     }
   }
 
+  /** The connection broke before the answer came: the id makes sure the action counts only once. */
+  private repeatUnanswered(version: number): void {
+    const open = this.unanswered;
+    if (!open) return;
+    if (version !== open.version || Date.now() - open.at > REPEAT_MS) this.unanswered = null;
+    else if (this.repeat) this.send(open.message);
+    this.repeat = false;
+  }
+
   private remember(welcome: Welcome): void {
     const current = this.session;
     this.sessions.save({
@@ -199,7 +225,8 @@ export class GameConnection {
     this.clearTimers();
     this.socket = null;
     if (this.stopped) return;
-    this.setStatus("getrennt");
+    this.repeat = true;
+    if (this.status !== "umzug") this.setStatus("getrennt");
     const delay = BACKOFF_MS[Math.min(this.attempt, BACKOFF_MS.length - 1)] ?? 8000;
     this.attempt += 1;
     this.reconnectTimer = this.deps.setTimer(() => this.connect(), delay);

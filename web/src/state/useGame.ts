@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 import { ruleSection, type RuleSection } from "../lib/help";
 import type { ToastItem } from "../components/Toast";
+import { ownBuild, shouldReload } from "../lib/build";
 import { eventText } from "../lib/events";
 import { playSound, soundFor } from "../lib/sound";
 import { websocketUrl } from "../net/api";
@@ -73,17 +74,24 @@ export function useGame(): Game {
       setFatal(null);
       setView(null);
       viewRef.current = null;
+      let build: string | null = null;
       const conn = new GameConnection(
         websocketUrl(location),
         { room: roomCode, role: joinRole, nickname: options.nickname, design: () => getSettings().design },
         sessions,
         {
           onView: (v) => {
+            if (shouldReload(ownBuild(), build, v.phase, window.sessionStorage)) {
+              // The address brings the device back to its seat, see App.
+              history.replaceState(null, "", `${location.pathname}?${joinRole === "tisch" ? "tisch" : "raum"}=${roomCode}`);
+              location.reload();
+              return;
+            }
             viewRef.current = v;
             setView(v);
             setReceivedAt(Date.now());
           },
-          onWelcome: () => {},
+          onWelcome: (w) => void (build = w.fassung ?? null),
           onEvent: (event) => {
             const me = viewRef.current?.ich?.sitz ?? null;
             const text = eventText(event, viewRef.current, me);
