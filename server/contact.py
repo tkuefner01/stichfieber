@@ -1,7 +1,7 @@
 """Contact form (E-57): checks a message, limits how often it may be sent, mails it on.
 
 Nothing is stored: the message goes out by e-mail, the sender's IP address is kept in memory
-only as long as its rate limit needs it.
+only for the hour its rate limit needs it (promised in the privacy policy, web/src/texts/de.ts).
 """
 
 from __future__ import annotations
@@ -18,8 +18,6 @@ from typing import Literal, Protocol
 
 from pydantic import BaseModel, Field
 
-from server.ratelimit import TokenBucket
-
 log = logging.getLogger("stichfieber.contact")
 
 MESSAGE_MIN = 10
@@ -29,7 +27,7 @@ EMAIL_MAX = 120
 PER_ADDRESS_PER_HOUR = 3
 PER_DAY = 30
 SMTP_TIMEOUT_SECONDS = 10.0
-_MAX_TRACKED_ADDRESSES = 1000
+ADDRESS_KEPT_SECONDS = 3600.0
 
 # Deliberately simple: one @, a dot in the domain, no spaces, commas or angle brackets,
 # so the address can never break out of the Reply-To header.
@@ -78,41 +76,38 @@ def check(body: ContactIn) -> Contact | None:
 
 
 class ContactLimiter:
-    """At most 3 messages per address and hour, at most 30 in all per day (E-57)."""
+    """At most 3 messages per address and hour, at most 30 in all per day (E-57).
+
+    An address is forgotten one hour after its last accepted message. `forget_expired` runs
+    in the background, so this also holds when nobody else writes.
+    """
 
     def __init__(self, clock: Callable[[], float]) -> None:
         self.clock = clock
-        self.buckets: dict[str, TokenBucket] = {}
+        self.accepted: dict[str, list[float]] = {}  # address -> times of the last hour
         self.day = -1
         self.today = 0
 
     def allow(self, address: str) -> bool:
+        self.forget_expired()
         now = self.clock()
         day = int(now // 86400)
         if day != self.day:
             self.day, self.today = day, 0
-        if self.today >= PER_DAY:
+        if self.today >= PER_DAY or len(self.accepted.get(address, ())) >= PER_ADDRESS_PER_HOUR:
             return False
-        if len(self.buckets) > _MAX_TRACKED_ADDRESSES:
-            self._forget_idle()
-        bucket = self.buckets.get(address)
-        if bucket is None:
-            rate = PER_ADDRESS_PER_HOUR / 3600
-            bucket = TokenBucket(rate=rate, burst=PER_ADDRESS_PER_HOUR, clock=self.clock)
-            self.buckets[address] = bucket
-        if not bucket.allow():
-            return False
+        self.accepted.setdefault(address, []).append(now)
         self.today += 1
         return True
 
-    def _forget_idle(self) -> None:
-        # A bucket that has refilled completely limits nothing any more.
+    def forget_expired(self) -> None:
         now = self.clock()
-        self.buckets = {
-            address: bucket
-            for address, bucket in self.buckets.items()
-            if bucket.tokens + (now - bucket.updated) * bucket.rate < bucket.capacity
-        }
+        for address, times in list(self.accepted.items()):
+            recent = [t for t in times if now - t < ADDRESS_KEPT_SECONDS]
+            if recent:
+                self.accepted[address] = recent
+            else:
+                del self.accepted[address]
 
 
 def client_address(forwarded_for: str | None, peer: str | None) -> str:

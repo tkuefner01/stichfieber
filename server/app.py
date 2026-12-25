@@ -121,6 +121,9 @@ def create_app(
         **timing,
     )
 
+    async def forget_contact_addresses() -> None:
+        contact_limiter.forget_expired()
+
     @contextlib.asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         await manager.load()
@@ -128,6 +131,9 @@ def create_app(
         if background:
             tasks.append(asyncio.create_task(_every(settings.tick_seconds, manager.tick)))
             tasks.append(asyncio.create_task(_every(settings.cleanup_seconds, manager.cleanup)))
+            tasks.append(
+                asyncio.create_task(_every(settings.tick_seconds, forget_contact_addresses))
+            )
             tasks.append(
                 asyncio.create_task(_every(settings.idle_check_seconds, manager.pause_idle))
             )
@@ -137,6 +143,7 @@ def create_app(
 
     app = FastAPI(title="Stichfieber", lifespan=lifespan)
     app.state.manager = manager
+    app.state.contact_limiter = contact_limiter
 
     # Cloud Run's front end reserves /healthz; /api/status is reachable there.
     @app.get("/healthz")

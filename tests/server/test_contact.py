@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import smtplib
+import time
 from collections.abc import Iterator
 from typing import Any, ClassVar
 
@@ -15,6 +16,7 @@ from server.config import Settings
 from server.contact import (
     PER_DAY,
     Contact,
+    ContactLimiter,
     DisabledMailer,
     LogMailer,
     MailerUnavailable,
@@ -114,6 +116,52 @@ def test_three_per_address_and_hour(
     clock.advance(3600)
     assert post(contact_client, GOOD).status_code == 202
     assert len(mailer.sent) == 5
+
+
+def test_address_is_forgotten_one_hour_after_the_last_message(clock: FakeClock) -> None:
+    limiter = ContactLimiter(clock)
+    assert limiter.allow("203.0.113.7")
+    clock.advance(1800)
+    assert limiter.allow("203.0.113.7")
+    clock.advance(3599)
+    limiter.forget_expired()
+    assert list(limiter.accepted) == ["203.0.113.7"]
+    clock.advance(1)
+    limiter.forget_expired()
+    assert limiter.accepted == {}
+
+
+def test_refused_messages_do_not_keep_the_address_longer(clock: FakeClock) -> None:
+    limiter = ContactLimiter(clock)
+    for _ in range(3):
+        assert limiter.allow("203.0.113.7")
+    clock.advance(3000)
+    assert not limiter.allow("203.0.113.7")
+    clock.advance(600)
+    limiter.forget_expired()
+    assert limiter.accepted == {}
+
+
+def test_background_job_forgets_addresses_without_new_messages(
+    clock: FakeClock, mailer: MemoryMailer
+) -> None:
+    app = create_app(
+        store=MemoryStore(),
+        clock=clock,
+        background=True,
+        settings=Settings(firestore_project=None, emulator_host=None, tick_seconds=0.01),
+        web_dist=None,
+        mailer=mailer,
+    )
+    with TestClient(app) as client:
+        assert post(client, GOOD).status_code == 202
+        limiter = app.state.contact_limiter
+        assert limiter.accepted
+        clock.advance(3600)
+        deadline = time.monotonic() + 5
+        while limiter.accepted and time.monotonic() < deadline:
+            time.sleep(0.01)
+        assert limiter.accepted == {}
 
 
 def test_daily_limit(contact_client: TestClient, mailer: MemoryMailer, clock: FakeClock) -> None:
