@@ -449,6 +449,13 @@ export const t = {
         ],
       },
       {
+        title: "Übermittlung in die USA",
+        text: [
+          "Für Hosting und E-Mail nutzt Stichfieber Dienste von Google. Dabei kann Google Daten auch in den USA verarbeiten, zum Beispiel Nachrichten aus dem Kontaktformular. Google LLC ist nach dem EU-US Data Privacy Framework zertifiziert. Für zertifizierte Unternehmen hat die EU-Kommission am 10. Juli 2023 ein angemessenes Datenschutzniveau festgestellt (Art. 45 DSGVO). Wo dieser Beschluss nicht greift, stützt sich Google nach eigenen Angaben auf Standardvertragsklauseln (Art. 46 DSGVO).",
+          "Mehr dazu steht bei Google unter policies.google.com/privacy/frameworks.",
+        ],
+      },
+      {
         title: "Keine Dienste Dritter",
         text: ["Schriften und alle anderen Dateien kommen vom eigenen Server. Es werden keine Inhalte von anderen Anbietern geladen. Nur Nachrichten aus dem Kontaktformular gehen über Google (Gmail), siehe oben."],
       },
