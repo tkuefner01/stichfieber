@@ -44,6 +44,7 @@ COUNTERS = {
     "design_stichfieber": "Geräte mit Design Stichfieber",
     "design_fieberglas": "Geräte mit Design Fieberglas",
     "design_nachtrunde": "Geräte mit Design Nachtrunde",
+    "design_klar": "Geräte mit Design Klar",
     "design_unbekannt": "Geräte mit unbekanntem Design",
     "kontakt_verschickt": "Kontakt: verschickt",
     "kontakt_abgewiesen": "Kontakt: zu viele, abgewiesen",

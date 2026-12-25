@@ -143,6 +143,7 @@ def test_day_changes_at_midnight_in_germany(clock: FakeClock) -> None:
 
 def test_names() -> None:
     assert design_counter("fieberglas") == "design_fieberglas"
+    assert design_counter("klar") == "design_klar"  # E-61
     assert design_counter("<böse>") == design_counter(None) == "design_unbekannt"
     assert [duration_counter(60 * m) for m in (14, 15, 30, 60)] == [
         "dauer_unter_15",
