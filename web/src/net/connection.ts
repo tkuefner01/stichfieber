@@ -47,6 +47,7 @@ export interface JoinRequest {
   room: string;
   role: Role;
   nickname?: string; // only for the very first join
+  design?: () => string; // current design, only for the anonymous counters (E-62)
 }
 
 export class GameConnection {
@@ -123,6 +124,7 @@ export class GameConnection {
       raum: this.join.room,
       rolle: this.join.role,
     };
+    if (this.join.design) message.client = { design: this.join.design() };
     if (session?.hostToken) message.gastgeber_token = session.hostToken;
     if (this.join.role === "spieler") {
       // After the first join the seat token is known: never join twice by nickname.

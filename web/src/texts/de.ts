@@ -414,7 +414,7 @@ export const t = {
   privacy: {
     title: "Datenschutz",
     intro:
-      "Stichfieber kommt ohne Konto, ohne Cookies, ohne Werbung und ohne Analysewerkzeuge aus. Hier steht, welche Daten trotzdem anfallen und wozu.",
+      "Stichfieber kommt ohne Konto, ohne Cookies, ohne Werbung und ohne Analysewerkzeuge anderer Anbieter aus. Hier steht, welche Daten trotzdem anfallen und wozu.",
     sections: [
       {
         title: "Verantwortlich",
@@ -438,6 +438,13 @@ export const t = {
         title: "Speicher auf deinem Gerät",
         text: [
           "Im lokalen Speicher deines Browsers (localStorage) liegen deine Einstellungen (Ton, Bewegung, Design, Farbschema) und der Schlüssel zu deinem Platz, damit du nach einem Neuladen weiterspielen kannst. Diese Daten verlassen dein Gerät nur, um dich wieder mit deinem Raum zu verbinden. Du kannst sie jederzeit über die Browsereinstellungen löschen.",
+        ],
+      },
+      {
+        title: "Anonyme Nutzungszahlen",
+        text: [
+          "Der Server zählt je Tag, wie oft die Seiten aufgerufen und wie viele Räume und Partien gespielt werden, dazu Spielerzahl, Runden, ungefähre Dauer, das gewählte Design und die Zahl der Kontaktnachrichten. Gespeichert werden nur diese Summen in Google Firestore (europe-west1), ohne IP-Adresse, Spitznamen, Raumcode oder Gerätekennung.",
+          "Um automatische Aufrufe nicht mitzuzählen, prüft der Server beim Aufruf kurz die Browserkennung. Aus den Summen lässt sich nicht auf einzelne Personen schließen. Sie helfen, das Spiel zu verbessern (Art. 6 Abs. 1 lit. f DSGVO).",
         ],
       },
       {

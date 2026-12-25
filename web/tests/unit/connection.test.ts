@@ -165,6 +165,15 @@ describe("GameConnection", () => {
     expect(sockets[0]!.sent.at(-1)).toEqual({ typ: "ping" });
   });
 
+  it("names the current design for the anonymous counters (E-62)", () => {
+    let design = "stichfieber";
+    const c = new GameConnection("ws://x/ws", { room: "ABCD", role: "tisch", design: () => design }, sessions, handlers, deps);
+    design = "nachtrunde";
+    c.connect();
+    sockets[0]!.open();
+    expect(sockets[0]!.sent[0]).toEqual({ typ: "hallo", raum: "ABCD", rolle: "tisch", client: { design: "nachtrunde" } });
+  });
+
   it("sends the host token of a table device", () => {
     sessions.save({ room: "ABCD", token: null, hostToken: "H", nickname: null });
     const c = new GameConnection("ws://x/ws", { room: "ABCD", role: "tisch" }, sessions, handlers, deps);

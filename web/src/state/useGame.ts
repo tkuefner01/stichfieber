@@ -9,6 +9,7 @@ import { websocketUrl } from "../net/api";
 import { browserDeps, GameConnection, type Status } from "../net/connection";
 import type { ActionKind, ErrorMessage, View } from "../net/protocol";
 import { SessionStore, type Role } from "../net/session";
+import { getSettings } from "../settings/settings";
 import { t } from "../texts/de";
 
 export const sessions = new SessionStore(window.localStorage);
@@ -74,7 +75,7 @@ export function useGame(): Game {
       viewRef.current = null;
       const conn = new GameConnection(
         websocketUrl(location),
-        { room: roomCode, role: joinRole, nickname: options.nickname },
+        { room: roomCode, role: joinRole, nickname: options.nickname, design: () => getSettings().design },
         sessions,
         {
           onView: (v) => {
