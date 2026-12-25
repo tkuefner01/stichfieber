@@ -14,7 +14,19 @@ const LABELS = new Set([20, 15, 9, 3, 1]);
 /** Fieberthermometer: 20 .. 1 plus the goal 0; E-23 for more than 20 points. Design variants: E-49. */
 export function Thermometer(props: ThermometerProps) {
   const fever = useDesign().fever;
+  if (fever === "zahl") return <PlainNumber {...props} />;
   return fever === "segmente" ? <Segments {...props} /> : <FeverGlass {...props} scale={fever === "skala"} />;
+}
+
+/** E-61: no scale, just the points. */
+function PlainNumber({ points }: ThermometerProps) {
+  return (
+    <div class="sf-fieber zahl" role="img" aria-label={t.thermo.label(points)}>
+      <span class="stand" data-testid="punkte">
+        {formatPoints(points)}
+      </span>
+    </div>
+  );
 }
 
 function Segments({ points, mini = false, compact = false, showNumber = true }: ThermometerProps) {

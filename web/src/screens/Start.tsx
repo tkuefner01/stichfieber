@@ -4,6 +4,8 @@ import { ApiError, checkRoom, createRoom } from "../net/api";
 import type { Session } from "../net/session";
 import { sessions, type JoinOptions } from "../state/useGame";
 import { Wordmark } from "../components/Wordmark";
+import { DEFAULT_DESIGN } from "../designs";
+import { updateSettings, useDesign } from "../settings/settings";
 import { errorText, t } from "../texts";
 
 interface StartProps {
@@ -21,6 +23,7 @@ export function Start({ initialCode, error, resume, onJoin }: StartProps) {
   const [message, setMessage] = useState<string | null>(error);
   const [busy, setBusy] = useState(false);
   const name = nickname.trim();
+  const reduced = useDesign().reduced;
   const joining = initialCode !== "";
   const [tableMode, setTableMode] = useState(false);
 
@@ -74,6 +77,13 @@ export function Start({ initialCode, error, resume, onJoin }: StartProps) {
         <Wordmark />
         <p class="tagline">{t.start.tagline}</p>
       </header>
+
+      {/* E-61: the way into the large view, before anything small has to be read or typed */}
+      {!reduced && (
+        <Button onClick={() => updateSettings({ design: "klar" })} testId="ansicht">
+          {t.start.clearView}
+        </Button>
+      )}
 
       {resume && (
         <Button kind="primaer" onClick={() => onJoin(resume.room)} testId="zurueck">
@@ -143,6 +153,11 @@ export function Start({ initialCode, error, resume, onJoin }: StartProps) {
       {!joining && (
         <Button kind="leise" onClick={() => setTableMode(true)} testId="als-tisch">
           {t.table.open}
+        </Button>
+      )}
+      {reduced && (
+        <Button kind="leise" onClick={() => updateSettings({ design: DEFAULT_DESIGN })} testId="ansicht">
+          {t.start.normalView}
         </Button>
       )}
     </main>

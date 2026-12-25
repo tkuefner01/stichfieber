@@ -6,12 +6,13 @@ import type { Game } from "../state/useGame";
 import { t } from "../texts";
 import { StandInPanel } from "./Game";
 
-export function joinLink(room: string): string {
-  return `${location.origin}/spiel/?raum=${room}`;
+/** `clear`: the link opens the large, plain view on the other device (E-61). */
+export function joinLink(room: string, clear = false): string {
+  return `${location.origin}/spiel/?raum=${room}${clear ? "&ansicht=klar" : ""}`;
 }
 
-async function shareOrCopy(room: string, notify: Game["notify"]) {
-  const url = joinLink(room);
+async function shareOrCopy(room: string, notify: Game["notify"], clear = false) {
+  const url = joinLink(room, clear);
   if (typeof navigator.share === "function") {
     try {
       await navigator.share({ title: t.appName, text: t.lobby.shareText(room), url });
@@ -58,6 +59,9 @@ export function Lobby({ view, game }: { view: View; game: Game }) {
           {typeof navigator.share === "function" ? t.lobby.share : t.lobby.copy}
         </Button>
         <p class="klein link">{joinLink(view.raum)}</p>
+        <Button kind="leise" onClick={() => void shareOrCopy(view.raum, game.notify, true)} testId="link-klar">
+          {t.lobby.shareClear}
+        </Button>
       </header>
 
       <LobbyPlayers view={view} game={game} />

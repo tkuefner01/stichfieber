@@ -59,6 +59,12 @@ describe("themes (E-30) of all designs (E-49)", () => {
     }
   }
 
+  it("klar: text reaches WCAG AAA 7:1 (E-61)", () => {
+    for (const theme of Object.values(getDesign("klar").themes) as Theme[])
+      for (const [fg, bg] of [...TEXT_PAIRS, ...ACCENT_PAIRS])
+        expect(contrast(theme.tokens[fg], theme.tokens[bg]), `${theme.id}: ${fg} on ${bg}`).toBeGreaterThanOrEqual(7);
+  });
+
   it("computes known contrast ratios", () => {
     expect(contrast("#000000", "#FFFFFF")).toBeCloseTo(21, 0);
     expect(contrast("#1A364E", "#FBF5E4")).toBeGreaterThan(10);

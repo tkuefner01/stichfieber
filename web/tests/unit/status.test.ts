@@ -44,4 +44,12 @@ describe("status line (E-55)", () => {
     const next = { letzter_stich: { gewinner: 1, karten: [] }, am_zug: 0, stich: [{ sitz: 1, karte: "H-A" }] };
     expect(statusParts(view(next as Partial<View>), 0).rest).toBe("Du bist dran!");
   });
+
+  it("says only who acts in a reduced design (E-61)", () => {
+    expect(statusParts(view({ am_zug: 1 }), 0, true)).toEqual({ name: "Otto", rest: "ist dran", mine: false });
+    expect(statusParts(view({ am_zug: 0 }), 0, true)).toEqual({ name: null, rest: "Du bist dran!", mine: true });
+    // After a trick the winner leads; the winning card is marked on the board.
+    expect(statusParts(view({ letzter_stich: { gewinner: 1, karten: [] }, am_zug: 1 }), 0, true).rest).toBe("ist dran");
+    expect(statusParts(view({ letzter_stich: { gewinner: 1, karten: [] }, am_zug: null }), 0, true).rest).toBe("sticht");
+  });
 });

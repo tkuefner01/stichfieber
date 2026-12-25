@@ -40,6 +40,7 @@ const SIZES = {
   stichfieber: { seat: { w: 235, h: 120 }, card: { w: 85, h: 131 } },
   fieberglas: { seat: { w: 172, h: 64 }, card: { w: 85, h: 131 } },
   nachtrunde: { seat: { w: 172, h: 64 }, card: { w: 85, h: 131 } },
+  klar: { seat: { w: 240, h: 78 }, card: { w: 106, h: 164 } }, // E-61: larger cards
 };
 
 function insideOval(p: { x: number; y: number }): number {

@@ -13,6 +13,7 @@ import { blockedCardText, openRules } from "../lib/help";
 import { rememberBox } from "../lib/motion";
 import { playSound } from "../lib/sound";
 import type { CardCode, PlayerInfo, SuitCode, View } from "../net/protocol";
+import { useDesign } from "../settings/settings";
 import type { Game } from "../state/useGame";
 import { t } from "../texts";
 
@@ -36,10 +37,10 @@ export function TurnStatus({ parts }: { parts: StatusParts }) {
   );
 }
 
-/** The list of the other players: on by default without a table device (E-39); the player's choice wins. */
-function useBoardToggle(tableConnected: boolean): [boolean, () => void] {
+/** The list of the other players: on by default without a table device (E-39) and never in a reduced design (E-61); the player's choice wins. */
+function useBoardToggle(hidden: boolean): [boolean, () => void] {
   const [choice, setChoice] = useState<boolean | null>(null);
-  const shown = choice ?? !tableConnected;
+  const shown = choice ?? !hidden;
   return [shown, () => setChoice(!shown)];
 }
 
@@ -75,6 +76,7 @@ function useCountdownTicks(deadline: number | null, active: boolean) {
 
 /** E-38: my nickname, large, with round, role and my own fever. */
 function MeHeader({ view, player, boardShown, toggleBoard }: { view: View; player: PlayerInfo | undefined; boardShown: boolean; toggleBoard: () => void }) {
+  const reduced = useDesign().reduced;
   const points = player?.punkte ?? 20;
   const parts: string[] = [];
   if (view.runde) parts.push(t.game.round(view.runde));
@@ -104,20 +106,23 @@ function MeHeader({ view, player, boardShown, toggleBoard }: { view: View; playe
         </button>
       </div>
       <Thermometer points={points} compact />
+      {reduced && <span class="punkte-wort">{t.game.pointsWord(points)}</span>}
     </header>
   );
 }
 
 export function GameScreen({ view, game }: { view: View; game: Game }) {
+  const reduced = useDesign().reduced ?? false; // E-61
   const me = view.ich;
   const meSeat = me?.sitz ?? null;
   const myPlayer = view.spieler.find((p) => p.sitz === meSeat);
   const allowed = me?.erlaubt ?? null;
   const standIn = !!me?.vertreten;
   const myTurn = meSeat !== null && view.am_zug === meSeat && !standIn;
-  const [boardShown, toggleBoard] = useBoardToggle(view.tisch_verbunden);
+  const [boardShown, toggleBoard] = useBoardToggle(view.tisch_verbunden || reduced);
   const [selected, setSelected] = useState<CardCode[]>([]);
   const deadline = deadlineOf(view, game.receivedAt);
+  const status = statusParts(view, meSeat, reduced);
 
   useTurnBuzz(myTurn);
   useCountdownTicks(deadline, myTurn);
@@ -171,8 +176,8 @@ export function GameScreen({ view, game }: { view: View; game: Game }) {
       <CompactBoard view={view} meSeat={meSeat} showPlayers={boardShown} />
 
       <section class="mein-stand">
-        <div class={statusParts(view, meSeat).mine ? "status dran" : "status"} data-testid="status" aria-live="polite">
-          <TurnStatus parts={statusParts(view, meSeat)} />
+        <div class={status.mine ? "status dran" : "status"} data-testid="status" aria-live="polite">
+          <TurnStatus parts={status} />
           {deadline !== null && view.phase !== "wertung" && <Countdown key={deadline} deadline={deadline} />}
         </div>
       </section>
@@ -194,7 +199,7 @@ export function GameScreen({ view, game }: { view: View; game: Game }) {
         {view.phase === "tauschen" && exchangeMax !== null && (
           <>
             <h3>{t.game.exchangeTitle(exchangeMax)}</h3>
-            {view.trumpf && <TrumpIndicator suit={view.trumpf} rule={view.punkte_regel} />}
+            {view.trumpf && !reduced && <TrumpIndicator suit={view.trumpf} rule={view.punkte_regel} />}
             {exchangeMax > 0 && <p class="klein">{t.game.exchangeHint}</p>}
             <Button kind="primaer" onClick={() => game.act("tauschen", { karten: selected })} testId="tauschen">
               {t.game.exchange(selected.length)}
@@ -205,7 +210,7 @@ export function GameScreen({ view, game }: { view: View; game: Game }) {
         {view.phase === "entscheiden" && allowed?.entscheiden && (
           <>
             <h3>{t.game.decideTitle}</h3>
-            {view.trumpf && <TrumpIndicator suit={view.trumpf} rule={view.punkte_regel} />}
+            {view.trumpf && !reduced && <TrumpIndicator suit={view.trumpf} rule={view.punkte_regel} />}
             <div class="reihe">
               <Button
                 onClick={() => {

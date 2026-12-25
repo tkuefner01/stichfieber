@@ -184,8 +184,9 @@ export function SettingsSheet({
           onChange={changeLanguage}
         />
 
-        <h3>{t.settings.motion}</h3>
-        <Choice<MotionSetting>
+        {/* E-61: nothing moves in a reduced design, so there is nothing to choose */}
+        {!getDesign(settings.design).reduced && <h3>{t.settings.motion}</h3>}
+        {!getDesign(settings.design).reduced && <Choice<MotionSetting>
           name={t.settings.motion}
           value={settings.motion}
           options={[
@@ -194,7 +195,7 @@ export function SettingsSheet({
             ["aus", t.settings.motionOff],
           ]}
           onChange={(motion) => updateSettings({ motion })}
-        />
+        />}
 
         {designIds().length > 1 && (
           <>

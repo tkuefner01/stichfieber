@@ -75,10 +75,9 @@ export function Hand({ cards, hidden = 0, round = null, scale: scaleProp, stateO
   const container = useRef<HTMLDivElement>(null);
   useSlide(container, order.join(","));
   const count = order.length + hidden;
-  const width = 118 * scale;
   const style = {
     "--k": String(scale),
-    gridTemplateColumns: `repeat(${Math.max(count - 1, 0)}, minmax(0, ${width + 6}px)) ${width}px`,
+    gridTemplateColumns: `repeat(${Math.max(count - 1, 0)}, minmax(0, calc(118px * var(--k) + 6px))) calc(118px * var(--k))`,
   } as Record<string, string>;
   return (
     <div class="sf-hand" style={style} data-testid="hand" ref={container}>

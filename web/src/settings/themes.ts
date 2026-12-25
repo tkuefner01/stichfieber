@@ -12,7 +12,9 @@ export type ThemeId =
   | "nachtrunde"
   | "morgen"
   | "blaustunde"
-  | "weinrot";
+  | "weinrot"
+  | "hell"
+  | "kontrast";
 
 export interface Theme {
   id: ThemeId;

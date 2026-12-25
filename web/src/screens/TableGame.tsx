@@ -31,7 +31,8 @@ function seatBox(area: HTMLElement | null, seat: number): Box | undefined {
 /** The tablet during a round (E-32): seats around an oval table, the trick in the middle. */
 export function TableGame({ view, game }: { view: View; game: Game }) {
   const count = view.spieler.length;
-  const places = useDesign().table(count); // E-49: each design has its own table geometry
+  const design = useDesign();
+  const places = design.table(count); // E-49: each design has its own table geometry
   const deadline = deadlineOf(view, game.receivedAt);
   const area = useRef<HTMLElement>(null);
   // Cards that appear after the table is on screen fly in; not on first render or reload.
@@ -50,7 +51,7 @@ export function TableGame({ view, game }: { view: View; game: Game }) {
   );
   const showLast = view.stich.length === 0 && last !== null && away !== lastKey;
   const plays = showLast ? last.karten : view.stich;
-  const status = statusParts(view, null);
+  const status = statusParts(view, null, design.reduced);
   // Seats are numbered in play order; the list index is the seat number.
   const indexOf = (seat: number) => view.spieler.findIndex((p) => p.sitz === seat);
 

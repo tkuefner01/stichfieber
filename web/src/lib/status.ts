@@ -17,12 +17,13 @@ export interface StatusParts {
 /**
  * E-55: one line for whoever acts. Right after a trick the winner leads, so the line says both:
  * "Otto sticht · spielt aus …". All of it comes from the server view.
+ * `simple` (E-61) says only who acts: "Du bist dran!" or "Otto ist dran".
  */
-export function statusParts(view: View, meSeat: number | null): StatusParts {
+export function statusParts(view: View, meSeat: number | null, simple = false): StatusParts {
   const none: StatusParts = { name: null, rest: "", mine: false };
   const last = view.letzter_stich;
   const trickJustTaken = last !== null && view.stich.length === 0 && (view.phase === "stiche" || view.phase === "wertung" || view.phase === "ende");
-  if (trickJustTaken && (view.am_zug === last.gewinner || view.am_zug === null)) {
+  if (trickJustTaken && ((view.am_zug === last.gewinner && !simple) || view.am_zug === null)) {
     const leads = view.am_zug !== null;
     if (last.gewinner === meSeat) return { name: null, rest: t.game.trickMine, mine: leads };
     const winner = nameOfSeat(view, last.gewinner, meSeat);
@@ -34,6 +35,7 @@ export function statusParts(view: View, meSeat: number | null): StatusParts {
     return view.am_zug === meSeat ? { name: null, rest: t.game.standInMeStatus, mine: false } : { name: null, rest: t.game.standIn(actor.spitzname), mine: false };
   if (view.am_zug === meSeat) return { name: null, rest: t.game.yourTurn, mine: true };
   const name = nameOfSeat(view, view.am_zug, meSeat);
+  if (simple) return { name, rest: t.game.turnRest, mine: false };
   if (actor?.computer) return { name, rest: t.game.thinkingRest, mine: false };
   switch (view.phase) {
     case "trumpf":

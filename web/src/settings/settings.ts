@@ -60,6 +60,7 @@ export function getSettings(): Settings {
 }
 
 export function motionEnabled(): boolean {
+  if (currentDesign().reduced) return false; // E-61
   return resolveMotion(current.motion, reducedQuery?.matches ?? false);
 }
 
@@ -89,6 +90,15 @@ export function forceDesign(design: DesignId): void {
   current = { ...current, design, theme: "system" };
   applySettings();
   listeners.forEach((fn) => fn(current));
+}
+
+/** E-61: a link with `?ansicht=klar` switches this device once; the parameter then leaves the address. */
+export function applyViewFromUrl(): void {
+  const url = new URL(location.href);
+  if (url.searchParams.get("ansicht") !== "klar") return;
+  updateSettings({ design: "klar" });
+  url.searchParams.delete("ansicht");
+  history.replaceState(null, "", url.pathname + url.search + url.hash);
 }
 
 let extraApplied: string[] = [];

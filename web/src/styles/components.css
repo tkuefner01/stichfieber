@@ -937,6 +937,12 @@ html[data-motion="aus"] *::after {
   color: var(--on-rot-tief);
   box-shadow: 0 3px 10px color-mix(in srgb, var(--rot-tief) 35%, transparent);
 }
+/* Four choices (the designs, E-61) do not fit side by side on a phone */
+.wahl:has(button:nth-child(4)) {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-radius: 24px;
+}
 .wahl button:focus-visible {
   outline: 3px solid var(--kuehl-blau);
   outline-offset: 1px;

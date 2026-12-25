@@ -9,7 +9,7 @@ import { websocketUrl } from "../net/api";
 import { browserDeps, GameConnection, type Status } from "../net/connection";
 import type { ActionKind, ErrorMessage, View } from "../net/protocol";
 import { SessionStore, type Role } from "../net/session";
-import { getSettings } from "../settings/settings";
+import { currentDesign, getSettings } from "../settings/settings";
 import { errorText } from "../texts";
 
 export const sessions = new SessionStore(window.localStorage);
@@ -87,7 +87,8 @@ export function useGame(): Game {
           onEvent: (event) => {
             const me = viewRef.current?.ich?.sitz ?? null;
             const text = eventText(event, viewRef.current, me);
-            if (text) notify(text);
+            // E-61: a reduced design tells only what happened to me (a move after a timeout).
+            if (text && (!currentDesign().reduced || event.daten.sitz === me)) notify(text);
             const sound = soundFor(event, me, {
               role: joinRole,
               tableConnected: viewRef.current?.tisch_verbunden ?? false,

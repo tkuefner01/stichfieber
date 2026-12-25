@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef } from "preact/hooks";
 import { parseCard } from "../lib/cards";
 import { boxOf, flyCopy, takeBox, type Box } from "../lib/motion";
 import { lastTrickOf, useTrickAway } from "../lib/trickAway";
-import { motionEnabled } from "../settings/settings";
+import { motionEnabled, useDesign } from "../settings/settings";
 import type { Play, PlayerInfo, View } from "../net/protocol";
 import { t } from "../texts";
 import { Card, rankLetter } from "./Card";
@@ -76,6 +76,7 @@ function rowBox(board: HTMLElement | null, seat: number): Box | undefined {
 
 /** Compact game field for phones: trump, current trick, all players with mini thermometer. */
 export function CompactBoard({ view, meSeat, showPlayers = true }: BoardProps) {
+  const reduced = useDesign().reduced; // E-61: no line about the last trick
   const board = useRef<HTMLElement>(null);
   // Cards that appear after the board is on screen fly in; not on first render or reload.
   const ready = useRef(false);
@@ -107,7 +108,7 @@ export function CompactBoard({ view, meSeat, showPlayers = true }: BoardProps) {
           <div class="kopf">
             {view.trumpf && <TrumpChip suit={view.trumpf} rule={view.punkte_regel} ruleMode="tippen" />}
             {/* While the next trick is running, the last one stays visible in this line. */}
-            {last && !showLast ? (
+            {reduced ? null : last && !showLast ? (
               <LastTrickLine
                 plays={last.karten}
                 winner={last.gewinner}

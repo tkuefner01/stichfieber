@@ -48,6 +48,8 @@ export const de = {
     code: "Raumcode",
     nickname: "Dein Spitzname",
     nicknameHint: "So sehen dich die anderen.",
+    clearView: "Große, klare Ansicht",
+    normalView: "Normale Ansicht",
     resume: (code: string) => `Zurück in Raum ${code}`,
     unknownRoom: "Diesen Raum gibt es nicht (mehr).",
     roomRunning: "In diesem Raum läuft schon ein Spiel.",
@@ -77,6 +79,7 @@ export const de = {
     share: "Link teilen",
     copy: "Link kopieren",
     copied: "Link kopiert!",
+    shareClear: "Link für die große, klare Ansicht",
     shareText: (code: string) => `Komm zu Stichfieber, Raum ${code}`,
     players: (n: number) => `${n} von 5 Spielern`,
     needMore: (n: number) => `Noch ${n} ${n === 1 ? "Spieler fehlt" : "Spieler fehlen"} (ab 3).`,
@@ -97,6 +100,8 @@ export const de = {
   game: {
     round: (n: number) => `Runde ${n}`,
     yourTurn: "Du bist dran!",
+    turnRest: "ist dran", // E-61
+    pointsWord: (n: number): string => (n === 1 ? "Punkt" : "Punkte"),
     skipPause: "Weiter zur Wertung",
     // E-55: the status line puts the name in front, bold; these are the words after it
     thinkingRest: "überlegt …",
@@ -227,9 +232,11 @@ export const de = {
       morgen: "Morgen",
       blaustunde: "Blaustunde",
       weinrot: "Weinrot",
+      hell: "Hell",
+      kontrast: "Dunkel",
     },
     design: "Design",
-    designs: { stichfieber: "Stichfieber", fieberglas: "Fieberglas", nachtrunde: "Nachtrunde" },
+    designs: { stichfieber: "Stichfieber", fieberglas: "Fieberglas", nachtrunde: "Nachtrunde", klar: "Klar" },
     home: "Zur Startseite",
     fullscreen: "Vollbild",
     fullscreenOn: "Vollbild an",

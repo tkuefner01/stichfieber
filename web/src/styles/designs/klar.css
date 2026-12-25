@@ -1,0 +1,593 @@
+/*
+ * Design "Klar" (E-61): large type, plain areas, strong contrast, nothing that moves.
+ * Every rule sits below [data-design="klar"]. Theme colours come from src/designs/klar.ts;
+ * what is left out altogether (players, last trick, thermometer) is decided in the components.
+ * Text is at least 18 px, buttons are at least 56 px high.
+ */
+
+[data-design="klar"] {
+  /* The same in both themes: cards are always white. Four suits, four clearly different colours. */
+  --card-face: #ffffff;
+  --card-ink: #111111;
+  --card-ink-muted: #3a3a3a;
+  --farbe-herz: #c4001a;
+  --farbe-karo: #b04500;
+  --farbe-kreuz: #00602f;
+  --farbe-pik: #111111;
+  --rot-tief: #a30d1c;
+  --kuehl-blau: var(--accent);
+  --fieber-orange: var(--accent);
+
+  --font-display: "Nunito", system-ui, sans-serif;
+  --radius-card: 10px;
+
+  /* No glass, no glow: plain areas with a clear edge */
+  --edge: 0 0 0 2px var(--line);
+  --glass: var(--surface);
+  --glass-strong: var(--surface);
+  --hairline: color-mix(in srgb, var(--ink) 40%, transparent);
+  --shadow-1: none;
+  --shadow-2: none;
+  --shadow-3: none;
+  --card-shadow: 0 0 0 1.5px #111111;
+  --glow-turn: 0 0 0 5px var(--accent);
+}
+[data-design="klar"] body {
+  font-size: 18px;
+  line-height: 26px;
+}
+[data-design="klar"][data-rolle="tisch"] body {
+  background: var(--bg);
+}
+[data-design="klar"] .klein,
+[data-design="klar"] .karte-form label,
+[data-design="klar"] .tagline {
+  font-size: 18px;
+  line-height: 25px;
+}
+[data-design="klar"] :focus-visible {
+  outline: 4px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* ---------------------------------------------------------------- buttons */
+[data-design="klar"] .sf-btn {
+  min-height: 60px;
+  padding: 8px var(--space-4);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--surface-ink);
+  box-shadow: inset var(--edge);
+  font: 700 21px/1.2 var(--font-text);
+}
+[data-design="klar"] .sf-btn.primaer {
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: none;
+}
+[data-design="klar"] .sf-btn:disabled {
+  opacity: 1;
+  background: var(--surface);
+  color: var(--surface-muted);
+  box-shadow: inset 0 0 0 2px var(--hairline);
+}
+[data-design="klar"] .sf-btn.leise {
+  min-height: 56px;
+  font-size: 19px;
+  background: transparent;
+  color: var(--ink);
+  box-shadow: none;
+  text-decoration-color: currentColor;
+}
+[data-design="klar"] .regel-link {
+  font-size: 18px;
+}
+[data-design="klar"] .einstellungen-knopf {
+  width: 48px;
+  height: 48px;
+  box-shadow: inset var(--edge);
+}
+[data-design="klar"] .hilfe-knopf {
+  right: calc(max(var(--space-2), calc((100vw - 520px) / 2 + var(--space-2))) + 56px);
+}
+[data-design="klar"][data-rolle="tisch"] .home-knopf {
+  right: 72px;
+}
+[data-design="klar"][data-rolle="tisch"] .hilfe-knopf {
+  right: 130px;
+}
+[data-design="klar"][data-rolle="tisch"] .tisch-kopf {
+  padding-right: 178px;
+}
+
+/* ---------------------------------------------------------------- start and lobby */
+[data-design="klar"] .karte-form input {
+  min-height: 60px;
+  border-radius: 14px;
+  font-size: 23px;
+  box-shadow: inset var(--edge);
+}
+[data-design="klar"] .karte-form input.code {
+  font-size: 28px;
+}
+[data-design="klar"] .raumcode {
+  padding-bottom: 10px;
+  text-shadow: none;
+}
+[data-design="klar"] .sf-players {
+  border-radius: 14px;
+  box-shadow: inset var(--edge);
+}
+[data-design="klar"] .sf-players .wer {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-size: 21px;
+}
+[data-design="klar"] .sf-players .wer small {
+  font-size: 18px;
+}
+
+/* ---------------------------------------------------------------- cards */
+[data-design="klar"] .sf-card .idx {
+  top: calc(8px * var(--k));
+  left: calc(6px * var(--k));
+  font-size: calc(42px * var(--k));
+  line-height: calc(40px * var(--k));
+  letter-spacing: -0.05em;
+}
+[data-design="klar"] .sf-card .idx .s {
+  font-size: calc(36px * var(--k));
+  line-height: calc(36px * var(--k));
+}
+/* One index is enough; the big pip names the suit. */
+[data-design="klar"] .sf-card .idx.unten {
+  display: none;
+}
+[data-design="klar"] .sf-card .mitte {
+  font-size: calc(74px * var(--k));
+  padding: calc(64px * var(--k)) 0 0 calc(24px * var(--k));
+}
+[data-design="klar"] .sf-hand > .sf-card,
+[data-design="klar"] .sf-filz .sf-card {
+  box-shadow: var(--card-shadow);
+}
+/* Not playable now: grey card, faded print. Opaque, so the card below does not show through. */
+[data-design="klar"] .sf-card.gesperrt {
+  filter: none;
+  background: #d6d6d6;
+}
+[data-design="klar"] .sf-card.gesperrt::after {
+  display: none;
+}
+[data-design="klar"] .sf-card.gesperrt .idx,
+[data-design="klar"] .sf-card.gesperrt .mitte {
+  opacity: 0.42;
+}
+[data-design="klar"] .sf-hand > .sf-card.gewaehlt,
+[data-design="klar"] .sf-hand > .sf-card.markiert,
+[data-design="klar"] .sf-hand > .sf-card.zieht {
+  box-shadow: 0 0 0 5px var(--accent);
+}
+[data-design="klar"] .sf-hand > .sf-card.gewaehlt,
+[data-design="klar"] .sf-hand > .sf-card.markiert {
+  transform: translateY(-20px);
+}
+
+/* ---------------------------------------------------------------- phone: game */
+[data-design="klar"] .spiel {
+  gap: 10px;
+}
+[data-design="klar"] .ich-kopf {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  align-items: center;
+  gap: 6px 8px;
+}
+[data-design="klar"] .ich-name {
+  grid-column: 1 / -1;
+  min-height: 48px;
+  padding-right: 116px;
+  font-size: 26px;
+  line-height: 48px;
+}
+[data-design="klar"] .ich-kopf .sf-fieber {
+  grid-area: 2 / 1;
+}
+[data-design="klar"] .ich-kopf .stand {
+  min-width: 0;
+  text-align: left;
+  font: 700 34px/40px var(--font-text);
+  color: var(--ink);
+  text-shadow: none;
+}
+[data-design="klar"] .punkte-wort {
+  grid-area: 2 / 2;
+  font-size: 21px;
+}
+[data-design="klar"] .unterzeile {
+  grid-area: 2 / 3;
+  justify-content: flex-end;
+  margin: 0;
+}
+[data-design="klar"] .unterzeile > span {
+  display: none;
+}
+[data-design="klar"] .umschalter {
+  min-height: 48px;
+  padding: 0 14px;
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--surface-ink);
+  box-shadow: inset var(--edge);
+  font: 700 18px/1 var(--font-text);
+  text-decoration: none;
+}
+
+[data-design="klar"] .sf-filz {
+  background: var(--felt);
+  box-shadow: none;
+}
+[data-design="klar"] .sf-filz::before,
+[data-design="klar"] .sf-trumpf-wasserzeichen {
+  display: none;
+}
+[data-design="klar"] .sf-board .filz {
+  border-radius: 14px;
+  padding: 8px 10px 10px;
+}
+[data-design="klar"] .sf-board .kopf {
+  min-height: 48px;
+}
+[data-design="klar"] .sf-trumpf-chip .chip,
+[data-design="klar"] .sf-trumpf-chip.fieber .chip,
+[data-design="klar"] .sf-filz .sf-trumpf-chip .chip {
+  padding: 0;
+  background: transparent;
+  color: var(--felt-ink);
+  box-shadow: none;
+}
+[data-design="klar"] .sf-trumpf-chip .sym,
+[data-design="klar"] .sf-filz .sf-trumpf-chip .sym {
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  font-size: 40px;
+}
+[data-design="klar"] .sf-trumpf-chip .titel,
+[data-design="klar"] .sf-filz .sf-trumpf-chip .titel {
+  font-size: 24px;
+}
+[data-design="klar"] .sf-trumpf-chip .sf-badge {
+  font-size: 18px;
+  line-height: 26px;
+}
+[data-design="klar"] .sf-trumpf-chip .regel,
+[data-design="klar"] .sf-filz .sf-trumpf-chip .regel {
+  padding-left: 0;
+  font-size: 18px;
+}
+[data-design="klar"][data-rolle="tisch"] .sf-trumpf-chip .chip,
+[data-design="klar"][data-rolle="tisch"] .sf-trumpf-chip .regel {
+  color: var(--ink);
+}
+
+[data-design="klar"] .sf-board .stich,
+[data-design="klar"] .sf-board:has(ul) .stich {
+  min-height: 0;
+  padding: 4px 2px 2px;
+  gap: 6px;
+}
+[data-design="klar"] .sf-board .stich .sf-card,
+[data-design="klar"] .sf-board:has(ul) .stich .sf-card {
+  --k: 0.57; /* four cards side by side on a 360 px phone */
+}
+/* Five players: five cards side by side */
+[data-design="klar"] .sf-board .stich:has(figure:nth-child(5)) .sf-card {
+  --k: 0.45;
+}
+[data-design="klar"] .sf-board .stich figcaption {
+  max-width: 70px;
+  font-size: 18px;
+  line-height: 24px;
+  color: var(--felt-ink);
+}
+[data-design="klar"] .sf-board .stich:has(figure:nth-child(5)) figcaption {
+  max-width: 53px;
+}
+[data-design="klar"] .sf-board .stich .gewinner .sf-card,
+[data-design="klar"] .oval .stichkarte.gewinner .sf-card {
+  box-shadow: 0 0 0 5px var(--accent);
+}
+/* Below the cards instead of on top of them */
+[data-design="klar"] .sf-board .stich:has(.stich-sieger) {
+  flex-wrap: wrap;
+  overflow: visible;
+}
+[data-design="klar"] .stich-sieger {
+  background: var(--accent);
+  color: var(--accent-ink);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+  text-shadow: none;
+  border-radius: 12px;
+}
+[data-design="klar"] .sf-board .stich-sieger {
+  position: static;
+  translate: none;
+  flex: 1 0 100%;
+  text-align: center;
+  font-size: 22px;
+}
+[data-design="klar"] .sf-board .stich:has(.stich-sieger) figcaption {
+  display: none;
+}
+
+[data-design="klar"] .sf-board li {
+  grid-template-columns: minmax(0, 1fr) auto;
+  min-height: 40px;
+}
+[data-design="klar"] .sf-board li.dran {
+  background: var(--surface-2);
+  color: var(--surface-ink);
+  box-shadow: none;
+}
+[data-design="klar"] .sf-board li.raus,
+[data-design="klar"] .platz.raus {
+  opacity: 1;
+  color: var(--ink-muted);
+}
+[data-design="klar"] .sf-board .name b {
+  font-size: 20px;
+  line-height: 26px;
+}
+[data-design="klar"] .sf-board .name small {
+  font-size: 18px;
+  line-height: 24px;
+}
+[data-design="klar"] .sf-fieber.mini .stand {
+  font: 700 22px/28px var(--font-text);
+}
+
+[data-design="klar"] .status {
+  min-height: 36px;
+  font: 700 26px/34px var(--font-text);
+  color: var(--ink);
+}
+[data-design="klar"] .status.dran {
+  font-size: 28px;
+  color: var(--turn-ink);
+}
+[data-design="klar"] .sf-countdown {
+  font-size: 22px;
+  line-height: 34px;
+}
+[data-design="klar"] .aktion h3 {
+  font-size: 22px;
+  line-height: 28px;
+}
+[data-design="klar"] .aktion .klein {
+  margin: 0;
+}
+[data-design="klar"] .hinweis {
+  font-size: 20px;
+  border-radius: 14px;
+}
+[data-design="klar"] .trumpf-wahl .sf-trumpf {
+  min-height: 76px;
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: inset 0 0 0 2px #111111;
+}
+[data-design="klar"] .trumpf-wahl .sf-trumpf .sym {
+  font-size: 42px;
+  width: 42px;
+}
+[data-design="klar"] .trumpf-wahl .sf-trumpf .titel {
+  font-size: 22px;
+  line-height: 28px;
+}
+[data-design="klar"] .trumpf-wahl .sf-trumpf .regel,
+[data-design="klar"] .trumpf-wahl .sf-badge {
+  display: none; /* the rules sheet explains the kinds of rounds */
+}
+
+/* Hints: large, over the header, wrapping instead of cut off */
+[data-design="klar"] .sf-toasts .sf-toast,
+[data-design="klar"] .spiel ~ .sf-toasts .sf-toast {
+  padding: 10px 16px;
+  border-radius: 12px;
+  background: var(--toast-bg);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  font-size: 19px;
+  line-height: 25px;
+  white-space: normal;
+}
+[data-design="klar"] .sf-toasts .sf-toast.fehler {
+  background: var(--rot-tief);
+}
+[data-design="klar"]:not([data-rolle="tisch"]) .spiel ~ .sf-toasts {
+  top: calc(env(safe-area-inset-top) + 60px);
+  right: 12px;
+  max-width: none;
+}
+
+/* ---------------------------------------------------------------- scoring and end */
+[data-design="klar"] .sf-tabelle th {
+  font-size: 18px;
+  color: var(--ink);
+}
+[data-design="klar"] .sf-tabelle td {
+  padding-block: 14px;
+  font-size: 22px;
+}
+[data-design="klar"] .sf-tabelle td.name {
+  max-width: 7.5em;
+  font-size: 22px;
+}
+[data-design="klar"] .sf-tabelle td.stand {
+  width: auto;
+}
+[data-design="klar"] .sf-tabelle .stand .stand {
+  font: 700 26px/30px var(--font-text);
+}
+[data-design="klar"] .sf-tabelle tr.ich td {
+  background: var(--surface-2);
+}
+[data-design="klar"] .sf-tabelle tr.rechenweg td,
+[data-design="klar"] .wertung .wie-gezaehlt {
+  font-size: 18px;
+}
+[data-design="klar"] .wertung .sf-trumpf.klein {
+  padding: 4px 14px;
+  border-radius: 12px;
+}
+[data-design="klar"] .wertung .sf-trumpf.klein .sym {
+  font-size: 34px;
+}
+[data-design="klar"] .wertung .sf-trumpf.klein .titel {
+  font-size: 22px;
+  line-height: 34px;
+}
+[data-design="klar"] .schneeflocken {
+  display: none;
+}
+[data-design="klar"] .podest .name {
+  font-size: 20px;
+}
+[data-design="klar"] .podest .punkte {
+  font-size: 20px;
+  color: var(--ink);
+}
+
+/* ---------------------------------------------------------------- sheets */
+[data-design="klar"] .blatt h3 {
+  font-size: 21px;
+}
+[data-design="klar"] .wahl button {
+  min-height: 56px;
+  font-size: 18px;
+}
+[data-design="klar"] .wahl button.an {
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: none;
+}
+[data-design="klar"] .blatt .sf-btn.gefahr {
+  color: var(--hot-ink);
+}
+[data-design="klar"] .regelblatt .inhalt {
+  font-size: 19px;
+  line-height: 28px;
+}
+
+/* ---------------------------------------------------------------- tablet as table */
+[data-design="klar"] .tischflaeche .oval {
+  background: var(--felt);
+  box-shadow: inset 0 0 0 3px var(--line);
+}
+[data-design="klar"] .tischflaeche .oval::before {
+  display: none;
+}
+[data-design="klar"] .oval .stichkarte .sf-card {
+  --k: 0.9;
+  box-shadow: var(--card-shadow);
+}
+[data-design="klar"] .oval .leer {
+  opacity: 1;
+}
+[data-design="klar"] .platz {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 12px;
+  width: 240px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: 0 0 0 2px var(--line);
+}
+[data-design="klar"] .platz.dran {
+  box-shadow: 0 0 0 6px var(--accent);
+}
+[data-design="klar"] .platz small {
+  grid-column: 1;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 18px;
+  line-height: 24px;
+}
+[data-design="klar"] .platz .sf-fieber {
+  grid-area: 1 / 2 / span 2;
+  width: auto;
+}
+[data-design="klar"] .platz .sf-fieber .stand {
+  font: 700 40px/1 var(--font-text);
+}
+/* The kind of round is in the rules sheet; the room is for who acts */
+[data-design="klar"] .tisch-kopf .sf-trumpf-chip .regel {
+  display: none;
+}
+[data-design="klar"] .tisch-kopf .status {
+  font-size: 30px;
+}
+[data-design="klar"] .tisch-kopf .letzter-stich {
+  font-size: 18px;
+}
+[data-design="klar"] .mini-karte {
+  font-size: 18px;
+  line-height: 25px;
+}
+
+/* ---------------------------------------------------------------- low phones: the hand stays in view */
+@media (max-height: 690px) {
+  html[data-design="klar"]:not([data-rolle="tisch"]) .sf-hand {
+    --k: 0.88 !important; /* over the inline size of the hand */
+  }
+}
+/* iPhone SE and the like with browser bars: points and players next to the round buttons, no name */
+@media (max-height: 650px) {
+  html[data-design="klar"]:not([data-rolle="tisch"]) .sf-hand {
+    --k: 0.76 !important;
+  }
+  html[data-design="klar"]:not([data-rolle="tisch"]) .ich-kopf {
+    grid-template-columns: auto auto;
+    justify-content: start;
+    column-gap: 14px;
+    padding-right: 112px;
+    min-height: 50px;
+  }
+  html[data-design="klar"]:not([data-rolle="tisch"]) .ich-kopf :is(.ich-name, .punkte-wort) {
+    display: none;
+  }
+  html[data-design="klar"]:not([data-rolle="tisch"]) .ich-kopf .sf-fieber {
+    grid-area: 1 / 1;
+  }
+  html[data-design="klar"]:not([data-rolle="tisch"]) .ich-kopf .unterzeile {
+    grid-area: 1 / 2;
+  }
+  html[data-design="klar"]:not([data-rolle="tisch"]) .sf-board .stich .sf-card {
+    --k: 0.48;
+  }
+  html[data-design="klar"]:not([data-rolle="tisch"]) .sf-board .kopf {
+    min-height: 40px;
+  }
+  html[data-design="klar"]:not([data-rolle="tisch"]) .sf-filz .sf-trumpf-chip .sym {
+    width: 40px;
+    height: 40px;
+    font-size: 34px;
+  }
+  html[data-design="klar"]:not([data-rolle="tisch"]) .sf-board .stich:has(figure:nth-child(5)) .sf-card {
+    --k: 0.45;
+  }
+  html[data-design="klar"]:not([data-rolle="tisch"]) .spiel {
+    gap: 7px;
+  }
+  html[data-design="klar"]:not([data-rolle="tisch"]) .unten {
+    padding-bottom: calc(8px + env(safe-area-inset-bottom));
+  }
+}
