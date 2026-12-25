@@ -16,11 +16,15 @@ class RoomStore(Protocol):
 
     async def delete(self, code: str) -> None: ...
 
+    async def add_stats(self, day: str, counts: dict[str, int]) -> None:
+        """Add anonymous usage counts (E-62) to the sums of ``day`` (YYYY-MM-DD)."""
+
 
 class MemoryStore:
     def __init__(self) -> None:
         self.rooms: dict[str, RoomJSON] = {}
         self.logs: dict[str, list[dict[str, Any]]] = {}
+        self.stats: dict[str, dict[str, int]] = {}
 
     async def save(self, room: RoomJSON, log: dict[str, Any] | None) -> None:
         self.rooms[room["code"]] = copy.deepcopy(room)
@@ -33,3 +37,8 @@ class MemoryStore:
     async def delete(self, code: str) -> None:
         self.rooms.pop(code, None)
         self.logs.pop(code, None)
+
+    async def add_stats(self, day: str, counts: dict[str, int]) -> None:
+        sums = self.stats.setdefault(day, {})
+        for name, count in counts.items():
+            sums[name] = sums.get(name, 0) + count

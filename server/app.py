@@ -18,6 +18,8 @@ from fastapi import FastAPI, HTTPException, Request, WebSocket, WebSocketDisconn
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import ValidationError
+from starlette.datastructures import Headers
+from starlette.types import Scope
 
 from engine.state import START_POINTS
 from server.config import Settings, load_settings
@@ -44,12 +46,26 @@ from server.protocol import (
 )
 from server.ratelimit import TokenBucket
 from server.rooms import ActionError, Client, RoomManager
+from server.stats import Stats, is_bot
 from server.store import MemoryStore, RoomStore
 from server.texts import text
 
 log = logging.getLogger("stichfieber.app")
 
 WEB_DIST = Path(__file__).resolve().parent.parent / "web" / "dist"
+
+
+class GameFiles(StaticFiles):
+    """The built game; counts when its page is opened (E-62), not its scripts and pictures."""
+
+    def __init__(self, directory: Path, opened: Callable[[Scope], None]) -> None:
+        super().__init__(directory=directory, html=True)
+        self.opened = opened
+
+    async def get_response(self, path: str, scope: Scope) -> Response:
+        if path == ".":
+            self.opened(scope)
+        return await super().get_response(path, scope)
 
 
 class WebSocketConnection:
@@ -104,6 +120,7 @@ def create_app(
     settings = settings or load_settings()
     mailer = mailer or default_mailer(settings)
     contact_limiter = ContactLimiter(clock)
+    stats = Stats(clock)
     if rng is None and settings.seed is not None:
         rng = random.Random(settings.seed)  # E-59: browser tests only, refused on Cloud Run
     timing: dict[str, Any] = {}
@@ -118,11 +135,15 @@ def create_app(
         rng,
         idle_seconds=settings.idle_seconds,
         start_points=settings.start_points or START_POINTS,
+        stats=stats,
         **timing,
     )
 
     async def forget_contact_addresses() -> None:
         contact_limiter.forget_expired()
+
+    async def flush_stats() -> None:
+        await stats.flush(manager.store)
 
     @contextlib.asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
@@ -137,9 +158,11 @@ def create_app(
             tasks.append(
                 asyncio.create_task(_every(settings.idle_check_seconds, manager.pause_idle))
             )
+            tasks.append(asyncio.create_task(_every(settings.stats_seconds, flush_stats)))
         yield
         for task in tasks:
             task.cancel()
+        await flush_stats()
 
     app = FastAPI(title="Stichfieber", lifespan=lifespan)
     app.state.manager = manager
@@ -175,10 +198,13 @@ def create_app(
                 peer = request.client.host if request.client else None
                 address = client_address(request.headers.get("x-forwarded-for"), peer)
                 if not contact_limiter.allow(address):
+                    stats.count("kontakt_abgewiesen")
                     raise ContactError("kontakt_zu_viele", 429)
                 try:
                     await mailer.send(message)
+                    stats.count("kontakt_verschickt")
                 except MailerUnavailable:
+                    stats.count("kontakt_fehlgeschlagen")
                     raise ContactError("kontakt_nicht_moeglich", 503) from None
         except ContactError as err:
             return JSONResponse(error_message(err.code, text(err.code)), status_code=err.status)
@@ -242,16 +268,22 @@ def create_app(
     # the web build; without a build (tests, API only) / still leads to the game (E-27).
     landing = web_dist / "landing.html" if web_dist is not None else None
 
+    def count_page(page: str, scope: Scope) -> None:
+        if scope["method"] == "GET" and not is_bot(Headers(scope=scope).get("user-agent")):
+            stats.count(f"aufruf_{page}")
+
     @app.get("/", include_in_schema=False)
     @app.get("/impressum", include_in_schema=False)
     @app.get("/datenschutz", include_in_schema=False)
     @app.get("/kontakt", include_in_schema=False)
-    async def landing_page() -> Response:
+    async def landing_page(request: Request) -> Response:
+        count_page(request.url.path.strip("/") or "start", request.scope)
         if landing is not None and landing.is_file():
             return FileResponse(landing, media_type="text/html")
         return RedirectResponse("/spiel/")
 
     if web_dist is not None and web_dist.is_dir():
-        app.mount("/spiel", StaticFiles(directory=web_dist, html=True), name="spiel")
+        files = GameFiles(web_dist, lambda scope: count_page("spiel", scope))
+        app.mount("/spiel", files, name="spiel")
 
     return app

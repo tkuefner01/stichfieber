@@ -46,6 +46,8 @@ class Room:
     updated_at: float = 0.0
     active_at: float = 0.0  # last action of a human (E-47); default and computer moves do not count
     closed: bool = False
+    games_started: int = 0  # E-62: usage counters only
+    game_started_at: float | None = None  # E-62
     table_connected: bool = False  # runtime only: a table device (tablet) is connected
 
     @property

@@ -1,0 +1,102 @@
+"""Anonymous usage counters (E-62): sums per day, nothing about devices, people or rooms.
+
+Counted is only what reaches the server anyway. Counters live in memory and are added to the
+store every few minutes and on shutdown; the store only ever sees sums.
+"""
+
+from __future__ import annotations
+
+import logging
+import re
+from collections import Counter
+from collections.abc import Callable
+from datetime import datetime
+from typing import Protocol
+from zoneinfo import ZoneInfo
+
+log = logging.getLogger("stichfieber.stats")
+
+TIMEZONE = ZoneInfo("Europe/Berlin")
+
+# Every counter with its label for scripts/statistik.py; other names are refused.
+COUNTERS = {
+    "aufruf_start": "Aufrufe Startseite",
+    "aufruf_spiel": "Aufrufe Spiel",
+    "aufruf_kontakt": "Aufrufe Kontakt",
+    "aufruf_impressum": "Aufrufe Impressum",
+    "aufruf_datenschutz": "Aufrufe Datenschutz",
+    "raum_erstellt": "Räume erstellt",
+    "raum_ohne_partie": "Räume ohne Partie geschlossen",
+    "raum_pausiert": "Räume pausiert (Leerlauf)",
+    "partie_gestartet": "Partien gestartet",
+    "partie_spieler_3": "  mit 3 Spielern",
+    "partie_spieler_4": "  mit 4 Spielern",
+    "partie_spieler_5": "  mit 5 Spielern",
+    "partie_mit_computer": "  mit Computergegnern",
+    "partie_mit_tisch": "  mit Tablet als Tisch",
+    "partie_beendet": "Partien zu Ende gespielt",
+    "partie_abgebrochen": "Partien abgebrochen",
+    "dauer_unter_15": "  Dauer unter 15 min",
+    "dauer_15_30": "  Dauer 15 bis 30 min",
+    "dauer_30_60": "  Dauer 30 bis 60 min",
+    "dauer_ueber_60": "  Dauer über 60 min",
+    "runde_gespielt": "Runden gespielt",
+    "design_stichfieber": "Geräte mit Design Stichfieber",
+    "design_fieberglas": "Geräte mit Design Fieberglas",
+    "design_nachtrunde": "Geräte mit Design Nachtrunde",
+    "design_unbekannt": "Geräte mit unbekanntem Design",
+    "kontakt_verschickt": "Kontakt: verschickt",
+    "kontakt_abgewiesen": "Kontakt: zu viele, abgewiesen",
+    "kontakt_fehlgeschlagen": "Kontakt: Versand gescheitert",
+}
+
+# Crawlers, link previews, monitoring and scripts; read once per request, never stored.
+_BOT = re.compile(
+    r"bot|crawl|spider|slurp|preview|headless|monitor|uptime|scan|facebookexternalhit|whatsapp"
+    r"|curl|wget|python|httpx|okhttp|java/|go-http|node|axios|libwww",
+    re.IGNORECASE,
+)
+
+
+def is_bot(user_agent: str | None) -> bool:
+    return not user_agent or _BOT.search(user_agent) is not None
+
+
+def design_counter(design: str | None) -> str:
+    name = f"design_{design}"
+    return name if name in COUNTERS else "design_unbekannt"
+
+
+def duration_counter(seconds: float) -> str:
+    minutes = seconds / 60
+    if minutes < 15:
+        return "dauer_unter_15"
+    if minutes < 30:
+        return "dauer_15_30"
+    return "dauer_30_60" if minutes < 60 else "dauer_ueber_60"
+
+
+class StatsStore(Protocol):
+    async def add_stats(self, day: str, counts: dict[str, int]) -> None: ...
+
+
+class Stats:
+    def __init__(self, clock: Callable[[], float]) -> None:
+        self.clock = clock
+        self.pending: dict[str, Counter[str]] = {}  # day -> counts not stored yet
+
+    def count(self, name: str) -> None:
+        if name not in COUNTERS:
+            raise ValueError(f"unknown counter: {name}")
+        day = datetime.fromtimestamp(self.clock(), TIMEZONE).date().isoformat()
+        self.pending.setdefault(day, Counter())[name] += 1
+
+    async def flush(self, store: StatsStore) -> None:
+        """Add the pending counts to the store; after a failure they wait for the next try."""
+        for day in list(self.pending):
+            counts = self.pending.pop(day)
+            try:
+                await store.add_stats(day, dict(counts))
+            except Exception:
+                self.pending.setdefault(day, Counter()).update(counts)
+                log.exception("statistics not stored day=%s", day)

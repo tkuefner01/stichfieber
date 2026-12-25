@@ -59,6 +59,18 @@ def test_store_roundtrip() -> None:
     asyncio.run(scenario())
 
 
+def test_stats_add_up() -> None:  # E-62
+    async def scenario() -> None:
+        store = FirestoreStore(project())
+        await store.add_stats("2026-12-25", {"raum_erstellt": 2})
+        await store.add_stats("2026-12-25", {"raum_erstellt": 1, "partie_gestartet": 1})
+        doc = await store.client.collection("statistik").document("2026-12-25").get()
+        assert doc.to_dict() == {"raum_erstellt": 3, "partie_gestartet": 1}
+        assert await store.load_all() == []
+
+    asyncio.run(scenario())
+
+
 def test_restart_in_the_middle_of_a_game_loses_nothing() -> None:
     project_id = project()
     clock = FakeClock()

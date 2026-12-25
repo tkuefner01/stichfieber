@@ -17,7 +17,7 @@ from typing import Any, Protocol
 from engine.actions import Action, Continue
 from engine.bot import SeatKnowledge, bot_action
 from engine.defaults import default_action
-from engine.events import Event, TrickWon
+from engine.events import Event, GameWon, RoundScored, TrickWon
 from engine.game import apply, new_game
 from engine.rules import RuleViolation
 from engine.state import MAX_PLAYERS, MIN_PLAYERS, START_POINTS, Phase
@@ -33,6 +33,7 @@ from server.protocol import (
     parse_order,
     to_engine_action,
 )
+from server.stats import Stats, design_counter, duration_counter
 from server.store import RoomStore
 from server.texts import text
 from server.views import player_view, table_view
@@ -75,6 +76,7 @@ class Client:
     role: str  # "spieler" | "tisch"
     member_id: str | None
     is_host: bool  # tables only: holds the host token; phones are checked by member id
+    design: str | None = None  # E-62: counted when a game starts
 
 
 def is_host(room: Room, client: Client) -> bool:
@@ -120,9 +122,11 @@ class RoomManager:
         computer_after_trick_seconds: float = COMPUTER_AFTER_TRICK_SECONDS,
         idle_seconds: float = IDLE_SECONDS,
         start_points: int = START_POINTS,
+        stats: Stats | None = None,
     ) -> None:
         self.store = store
         self.clock = clock
+        self.stats = stats or Stats(clock)  # E-62
         self.rng = rng if rng is not None else secrets.SystemRandom()  # E-20
         self.turn_seconds = turn_seconds
         self.continue_seconds = continue_seconds
@@ -203,6 +207,7 @@ class RoomManager:
             room.host_member_id = member_id
         self.rooms[code] = room
         await self._save(room, {"art": "raum_angelegt"})
+        self.stats.count("raum_erstellt")
         log.info("room created room=%s", code)
         return Created(room, host_token, member_token, member_id)
 
@@ -223,6 +228,7 @@ class RoomManager:
         for data in await self.store.load_all():
             room = room_from_json(data)
             if now - room.updated_at > ROOM_TTL_SECONDS:
+                self._count_closed(room)
                 await self.store.delete(room.code)
                 continue
             self.rooms[room.code] = room
@@ -235,7 +241,28 @@ class RoomManager:
             await self._close_room(self.rooms[code], "raum_geschlossen")
         return stale
 
+    def _count_closed(self, room: Room) -> None:
+        if room.games_started == 0:
+            self.stats.count("raum_ohne_partie")
+        self._count_abandoned(room)
+
+    def _count_abandoned(self, room: Room) -> None:
+        if room.game is not None and room.game.phase is not Phase.ENDE:
+            self.stats.count("partie_abgebrochen")
+
+    def _count_started(self, room: Room) -> None:
+        clients = self.clients.get(room.code, [])
+        self.stats.count("partie_gestartet")
+        self.stats.count(f"partie_spieler_{len(room.members)}")
+        if any(m.computer for m in room.members):
+            self.stats.count("partie_mit_computer")
+        if any(c.role == "tisch" for c in clients):
+            self.stats.count("partie_mit_tisch")
+        for client in clients:
+            self.stats.count(design_counter(client.design))
+
     async def _close_room(self, room: Room, reason: str) -> None:
+        self._count_closed(room)
         room.closed = True
         self.rooms.pop(room.code, None)
         await self.store.delete(room.code)
@@ -268,7 +295,12 @@ class RoomManager:
                 else:
                     raise ActionError("ungueltig")
             client = Client(
-                connection, room.code, hallo.rolle, member.id if member else None, host_token
+                connection,
+                room.code,
+                hallo.rolle,
+                member.id if member else None,
+                host_token,
+                hallo.client.design if hallo.client else None,
             )
             first_back = not self.clients.get(room.code)
             if first_back:
@@ -369,6 +401,7 @@ class RoomManager:
                     raise ActionError("falsche_phase")
                 if art == "neues_spiel" and room.game.phase is not Phase.ENDE:
                     raise ActionError("falsche_phase")
+                self._count_abandoned(room)
                 room.game = None
                 room.last_trick = None
                 return _Outcome(log=entry)
@@ -476,6 +509,9 @@ class RoomManager:
             raise ActionError("spieleranzahl")
         room.game, events = new_game(len(room.members), self.rng, start_points=self.start_points)
         room.last_trick = None
+        room.games_started += 1
+        room.game_started_at = self.clock()
+        self._count_started(room)
         return list(events)
 
     def _apply(self, room: Room, action: Action) -> list[Event]:
@@ -487,6 +523,12 @@ class RoomManager:
         for event in events:
             if isinstance(event, TrickWon):
                 room.last_trick = LastTrick(event.seat, tuple((s, c.code) for s, c in event.plays))
+            elif isinstance(event, RoundScored):
+                self.stats.count("runde_gespielt")
+            elif isinstance(event, GameWon):
+                self.stats.count("partie_beendet")
+                if room.game_started_at is not None:
+                    self.stats.count(duration_counter(self.clock() - room.game_started_at))
         return events
 
     async def _commit(self, room: Room, outcome: _Outcome, standard: bool) -> None:
@@ -557,6 +599,7 @@ class RoomManager:
                     await client.connection.close()
                 self._refresh_connected(room)
             paused.append(code)
+            self.stats.count("raum_pausiert")
             log.info("room paused room=%s", code)
         return paused
 

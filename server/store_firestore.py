@@ -2,6 +2,7 @@
 
 Layout: ``rooms/{code}`` holds the full snapshot as JSON text (Firestore does not allow
 nested arrays) plus ``updated_at``; ``rooms/{code}/actions/{auto}`` is the action history.
+``statistik/{YYYY-MM-DD}`` holds the anonymous usage sums of a day (E-62).
 """
 
 from __future__ import annotations
@@ -14,6 +15,7 @@ from google.cloud import firestore
 from server.store import RoomJSON
 
 COLLECTION = "rooms"
+STATS_COLLECTION = "statistik"
 
 
 class FirestoreStore:
@@ -42,6 +44,11 @@ class FirestoreStore:
         async for action in doc.collection("actions").stream():
             await action.reference.delete()
         await doc.delete()
+
+    async def add_stats(self, day: str, counts: dict[str, int]) -> None:
+        # Increments: during a deployment two instances may write the same day.
+        doc = self.client.collection(STATS_COLLECTION).document(day)
+        await doc.set({n: firestore.Increment(c) for n, c in counts.items()}, merge=True)
 
     async def actions(self, code: str) -> list[dict[str, Any]]:
         """Action history of a room (for tests and debugging)."""

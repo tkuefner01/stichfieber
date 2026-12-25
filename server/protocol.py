@@ -32,6 +32,13 @@ class _Strict(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
 
+class ClientInfo(BaseModel):
+    """How the device shows the game; only for the anonymous counters (E-62)."""
+
+    model_config = ConfigDict(extra="ignore")
+    design: Annotated[str, StringConstraints(max_length=32)] | None = None
+
+
 class Hallo(_Strict):
     typ: Literal["hallo"]
     raum: RoomCode
@@ -39,6 +46,7 @@ class Hallo(_Strict):
     token: Token | None = None
     gastgeber_token: Token | None = None
     spitzname: Nickname | None = None
+    client: ClientInfo | None = None
 
 
 class Aktion(_Strict):
