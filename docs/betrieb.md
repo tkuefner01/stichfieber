@@ -144,10 +144,10 @@ Domain-Mappings sind bei Cloud Run als Vorschau gekennzeichnet; europe-west1 unt
 Nachrichten aus `/kontakt` gehen per SMTP über das Gmail-Konto, dessen Adresse im Impressum steht (`web/src/texts/impressum.ts`); es ist zugleich Absender und Empfänger. Bis das Secret existiert, antwortet das Formular mit „gerade nicht möglich“ und nennt die E-Mail-Adresse; Ausrollen funktioniert trotzdem.
 
 1. **App-Passwort anlegen** (selbst, im Browser): Google-Konto → Sicherheit → Bestätigung in zwei Schritten muss an sein → „App-Passwörter“ → Name „Stichfieber“. Google zeigt 16 Zeichen einmal an.
-2. **Secret anlegen** (Profil `stichfieber`, `P` wie in Schritt 5); das Passwort wird abgefragt und landet nicht im Shell-Verlauf:
+2. **Secret anlegen** (Profil `stichfieber`, `P` wie in Schritt 5); das Passwort wird abgefragt und landet nicht im Shell-Verlauf. Im eigenen Terminal eingeben, Zeile für Zeile; die Abfrage ist für zsh (Standard auf dem Mac), in bash heißt sie `read -rs -p "App-Passwort: " PW`:
    ```bash
    gcloud services enable secretmanager.googleapis.com
-   read -rs -p "App-Passwort: " PW && printf '%s' "${PW// /}" | \
+   read -rs "PW?App-Passwort: " && printf '%s' "${PW// /}" | \
      gcloud secrets create smtp-passwort --replication-policy=user-managed --locations=europe-west1 --data-file=- ; unset PW
    ```
 3. **Leserecht nur für den Dienst:**
