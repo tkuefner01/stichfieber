@@ -54,7 +54,7 @@ Jede Aktion wird höchstens einmal ausgeführt: Kommt dieselbe `id` erneut an, a
 | `willkommen` | `raum`, `rolle`, `spieler_id`?, `token`? (nur beim ersten Beitritt), `gastgeber` (bool) | Antwort auf `hallo`. Das Handy speichert `token` lokal. |
 | `sicht` | vollständige gefilterte Sicht, siehe unten | nach `hallo` und nach jeder Änderung |
 | `ereignis` | `version`, `art`, `daten`, `standardzug` (bool) | für Animationen, z. B. `karte_gespielt`, `stich_gewonnen`, `runde_gewertet`; `standardzug` markiert Züge nach Zeitablauf (R-15); Züge der Computer kommen als normale Ereignisse |
-| `fehler` | `code`, `regel` (z. B. `R-02`) \| null, `text`, `aktion_id` \| null | Aktion abgelehnt; `text` ist deutsch und für die Anzeige gedacht |
+| `fehler` | `code`, `regel` (z. B. `R-02`) \| null, `text`, `aktion_id` \| null | Aktion abgelehnt; der Client zeigt seinen eigenen Text zum `code` (E-60), `text` ist deutsch und nur Rückfall |
 | `gastgeber` | `gastgeber_token` | Dieses Tablet ist jetzt Gastgeber (E-46); es speichert den neuen Token |
 | `pong` | – | Antwort auf `ping` |
 
