@@ -161,7 +161,17 @@ Nachrichten aus `/kontakt` gehen per SMTP über das Gmail-Konto, dessen Adresse 
 
 Neues Passwort: `gcloud secrets versions add smtp-passwort --data-file=-` (wie oben), dann neu ausrollen. Kosten: Secret Manager bleibt im kostenlosen Kontingent (6 aktive Versionen, 10.000 Zugriffe im Monat).
 
-## 10. Im Blick behalten
+## 10. Nutzungszahlen (E-62)
+
+```bash
+uv run python scripts/statistik.py               # die letzten 7 Tage
+uv run python scripts/statistik.py --tage 14
+uv run python scripts/statistik.py --wochen 8    # Kalenderwochen
+```
+
+Das Skript liest nur und nutzt die Anmeldung des gcloud-Profils `stichfieber` (sonst `gcloud auth login`). Der Server schreibt alle 10 Minuten und beim Herunterfahren, die letzten Minuten können also fehlen. Eigene Testpartien zählen mit. Die Summen liegen in Firestore unter `statistik/JJJJ-MM-TT`; eine Einrichtung ist nicht nötig, `roles/datastore.user` reicht.
+
+## 11. Im Blick behalten
 
 - Konsole → Abrechnung → Berichte, gefiltert auf das Projekt.
 - Cloud Run → stichfieber → Messwerte: Instanzzahl und abgerechnete Instanzzeit.

@@ -21,7 +21,7 @@ Raumcodes bestehen aus 4 Zeichen aus `ABCDEFGHJKLMNPQRSTUVWXYZ23456789` (ohne O,
 
 | `typ` | Felder | Bedeutung |
 | --- | --- | --- |
-| `hallo` | `raum`, `rolle` (`spieler` \| `tisch`), `token`?, `gastgeber_token`?, `spitzname`? | Erste Nachricht jeder Verbindung. Spieler mit `token`: Wiederverbinden auf seinen Platz. Spieler mit `spitzname` (1–20 Zeichen) ohne Token: Beitritt, nur in der Lobby und bei höchstens 5 Spielern. Tisch: öffentliche Sicht; mit `gastgeber_token` darf er Gastgeber-Aktionen senden. |
+| `hallo` | `raum`, `rolle` (`spieler` \| `tisch`), `token`?, `gastgeber_token`?, `spitzname`?, `client`? | Erste Nachricht jeder Verbindung. Spieler mit `token`: Wiederverbinden auf seinen Platz. Spieler mit `spitzname` (1–20 Zeichen) ohne Token: Beitritt, nur in der Lobby und bei höchstens 5 Spielern. Tisch: öffentliche Sicht; mit `gastgeber_token` darf er Gastgeber-Aktionen senden. `client` ist `{"design": "…"}` und dient nur den anonymen Nutzungszahlen (E-62); unbekannte Felder darin ignoriert der Server. |
 | `aktion` | `id` (1–64 Zeichen, eindeutig), `art`, `daten`, `version` | Ein Spielzug oder eine Lobby-Aktion. `version` ist die zuletzt bekannte Version der Sicht. |
 | `ping` | – | Lebenszeichen, etwa alle 20 Sekunden; Antwort `pong`. |
 
