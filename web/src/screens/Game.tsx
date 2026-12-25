@@ -11,6 +11,7 @@ import { sortHand } from "../lib/cards";
 import { feverLevel } from "../lib/fever";
 import { blockedCardText, openRules } from "../lib/help";
 import { rememberBox } from "../lib/motion";
+import { keepChoice, PLAN_EXCHANGE_MAX, planning } from "../lib/preselect";
 import { playSound } from "../lib/sound";
 import type { CardCode, PlayerInfo, SuitCode, View } from "../net/protocol";
 import { useDesign } from "../settings/settings";
@@ -55,6 +56,9 @@ function useTurnBuzz(myTurn: boolean) {
     before.current = myTurn;
   }, [myTurn]);
 }
+
+/** A tap meant to take back a choice must not play the card because my turn began that very moment. */
+const TURN_GUARD_MS = 600;
 
 export const TICK_SECONDS = 5;
 
@@ -120,18 +124,35 @@ export function GameScreen({ view, game }: { view: View; game: Game }) {
   const standIn = !!me?.vertreten;
   const myTurn = meSeat !== null && view.am_zug === meSeat && !standIn;
   const [boardShown, toggleBoard] = useBoardToggle(view.tisch_verbunden || reduced);
-  const [selected, setSelected] = useState<CardCode[]>([]);
+  const plan = planning(view);
+  // E-64: a choice outlives new views, but not its phase; keepChoice drops what is no longer possible.
+  const step = `${view.runde}/${view.phase}`;
+  const [choice, setChoice] = useState<{ step: string; cards: CardCode[]; early?: boolean }>({ step, cards: [] });
+  const chosen = choice.step === step ? choice.cards : [];
+  const selected = keepChoice(chosen, view);
+  const setSelected = (cards: CardCode[]) => setChoice({ step, cards, early: plan !== null });
   const deadline = deadlineOf(view, game.receivedAt);
   const status = statusParts(view, meSeat, reduced);
 
   useTurnBuzz(myTurn);
   useCountdownTicks(deadline, myTurn);
-  // A new view (move made, timeout, reconnect) invalidates a half-made selection.
-  useEffect(() => setSelected([]), [view.version]);
+  const turnBegan = useRef(0);
+  useEffect(() => {
+    if (myTurn) turnBegan.current = Date.now();
+  }, [myTurn]);
+  // My turn came, but the card chosen before cannot be played: say why (E-56, R-02).
+  const dropped = view.phase === "stiche" && allowed?.karten ? chosen.find((c) => !selected.includes(c) && me?.hand.includes(c)) : undefined;
+  useEffect(() => {
+    if (!dropped) return;
+    const why = blockedCardText(view, dropped);
+    if (why) game.notify(why, "info", "stiche");
+    setSelected([]);
+  }, [dropped]);
 
   const hand = sortHand(me?.hand ?? [], view.trumpf);
   const playable = new Set(allowed?.karten ?? []);
   const exchangeMax = allowed?.tauschen_max ?? null;
+  const choosable = exchangeMax ?? (plan === "tauschen" ? PLAN_EXCHANGE_MAX : null);
 
   function play(code: CardCode) {
     if (!playable.has(code)) return;
@@ -150,11 +171,13 @@ export function GameScreen({ view, game }: { view: View; game: Game }) {
         if (why) game.notify(why, "info", "stiche");
         return;
       }
-      if (selected[0] === code) play(code);
-      else setSelected([code]);
-    } else if (view.phase === "tauschen" && exchangeMax !== null) {
+      if (selected[0] !== code) setSelected([code]);
+      else if (!choice.early || Date.now() - turnBegan.current > TURN_GUARD_MS) play(code);
+    } else if (plan === "karte") {
+      setSelected(selected[0] === code ? [] : [code]);
+    } else if (view.phase === "tauschen" && choosable !== null) {
       if (selected.includes(code)) setSelected(selected.filter((c) => c !== code));
-      else if (selected.length < exchangeMax) setSelected([...selected, code]);
+      else if (selected.length < choosable) setSelected([...selected, code]);
     }
   }
 
@@ -163,11 +186,12 @@ export function GameScreen({ view, game }: { view: View; game: Game }) {
       if (!playable.has(code)) return "gesperrt" as const;
       return selected[0] === code ? ("gewaehlt" as const) : null;
     }
-    if (view.phase === "tauschen" && exchangeMax !== null) return selected.includes(code) ? ("markiert" as const) : null;
+    if (plan === "karte") return selected[0] === code ? ("gewaehlt" as const) : null;
+    if (view.phase === "tauschen" && choosable !== null) return selected.includes(code) ? ("markiert" as const) : null;
     return null;
   }
 
-  const interactive = (view.phase === "stiche" && !!allowed?.karten) || (view.phase === "tauschen" && exchangeMax !== null);
+  const interactive = (view.phase === "stiche" && !!allowed?.karten) || (view.phase === "tauschen" && choosable !== null) || plan === "karte";
 
   return (
     <main class="screen spiel" data-phase={view.phase} data-am-zug={myTurn ? "ja" : "nein"} data-version={view.version}>
@@ -242,6 +266,11 @@ export function GameScreen({ view, game }: { view: View; game: Game }) {
           </>
         )}
 
+        {plan && (
+          <p class="hinweis" data-testid="vorauswahl">
+            {selected.length === 0 ? t.game.planHint[plan] : plan === "karte" ? t.game.planned(cardName(selected[0]!)) : t.game.plannedSwap(selected.length)}
+          </p>
+        )}
         {view.phase === "stiche" && myPlayer?.aktiv === false && <p class="hinweis">{t.game.sitsOut}</p>}
         {view.phase === "stiche" && allowed?.karten && (
           <>

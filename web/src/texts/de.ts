@@ -156,6 +156,10 @@ export const de = {
 
     playHint: "Antippen oder hochwischen",
     playCard: (card: string) => `${card} spielen`,
+    // E-64: choosing before it is my turn
+    planHint: { karte: "Du kannst schon eine Karte auswählen.", tauschen: "Du kannst schon Karten zum Tauschen auswählen." },
+    planned: (card: string) => `${card} ist vorgemerkt.`,
+    plannedSwap: (n: number) => `${n} ${n === 1 ? "Karte" : "Karten"} zum Tauschen vorgemerkt.`,
     countdown: (s: number) => `${s} s`,
   },
 

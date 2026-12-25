@@ -160,6 +160,9 @@ export const en: Texts = {
 
     playHint: "Tap or swipe up",
     playCard: (card) => `Play ${card}`,
+    planHint: { karte: "You can already choose a card.", tauschen: "You can already choose cards to swap." },
+    planned: (card) => `${card} is ready to play.`,
+    plannedSwap: (n) => `${cards(n)} ready to swap.`,
     countdown: (s) => `${s} s`,
   },
 
