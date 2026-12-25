@@ -1,7 +1,6 @@
 // Design "Klar" (E-61): large and plain, for people who find the other designs too small or too busy.
 // `reduced` hides what is not needed to play; sizes and spacing live in styles/designs/klar.css.
 
-import { rimTable } from "../lib/table";
 import type { Theme, ThemeId } from "../settings/themes";
 import type { Design } from "./types";
 
@@ -71,6 +70,5 @@ export const KLAR: Design = {
   dark: "kontrast",
   fever: "zahl",
   handScale: 1, // 25 % larger than the default design
-  reduced: true,
-  table: rimTable, // E-53
+  reduced: true, // the table shows columns instead of seats around an oval (E-63)
 };

@@ -7,7 +7,7 @@ import { PlayerIcon } from "../components/StatusIcon";
 import { Thermometer } from "../components/Thermometer";
 import { TrumpChip, TrumpWatermark } from "../components/TrumpIndicator";
 import { boxOf, flyCopy, type Box } from "../lib/motion";
-import type { Point } from "../lib/table";
+import { rimTable, type Point } from "../lib/table";
 import { lastTrickOf, useTrickAway } from "../lib/trickAway";
 import type { Play, PlayerInfo, View } from "../net/protocol";
 import { useDesign } from "../settings/settings";
@@ -15,6 +15,7 @@ import type { Game } from "../state/useGame";
 import { t } from "../texts";
 import { deadlineOf, statusParts, TurnStatus } from "./Game";
 import { joinLink } from "./Lobby";
+import { PlainTable } from "./PlainTable";
 
 const pct = (p: { x: number; y: number }) => ({ left: `${p.x}%`, top: `${p.y}%` });
 
@@ -28,11 +29,15 @@ function seatBox(area: HTMLElement | null, seat: number): Box | undefined {
   return { left: r.left + (r.width - width) / 2, top: r.top + (r.height - height) / 2, width, height };
 }
 
-/** The tablet during a round (E-32): seats around an oval table, the trick in the middle. */
-export function TableGame({ view, game }: { view: View; game: Game }) {
+/** The tablet during a round: the round table, or plain columns in a reduced design (E-63). */
+export function TableGame(props: { view: View; game: Game }) {
+  return useDesign().reduced ? <PlainTable {...props} /> : <RoundTable {...props} />;
+}
+
+/** E-32: seats around an oval table, the trick in the middle. */
+function RoundTable({ view, game }: { view: View; game: Game }) {
   const count = view.spieler.length;
-  const design = useDesign();
-  const places = design.table(count); // E-49: each design has its own table geometry
+  const places = (useDesign().table ?? rimTable)(count); // E-49: each design has its own table geometry
   const deadline = deadlineOf(view, game.receivedAt);
   const area = useRef<HTMLElement>(null);
   // Cards that appear after the table is on screen fly in; not on first render or reload.
@@ -51,7 +56,7 @@ export function TableGame({ view, game }: { view: View; game: Game }) {
   );
   const showLast = view.stich.length === 0 && last !== null && away !== lastKey;
   const plays = showLast ? last.karten : view.stich;
-  const status = statusParts(view, null, design.reduced);
+  const status = statusParts(view, null);
   // Seats are numbered in play order; the list index is the seat number.
   const indexOf = (seat: number) => view.spieler.findIndex((p) => p.sitz === seat);
 

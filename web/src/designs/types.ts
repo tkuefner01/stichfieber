@@ -23,5 +23,5 @@ export interface Design {
   /** E-61: show only what is needed to play, never move anything. */
   reduced?: boolean;
   /** Seats and played cards on the table (E-32): seat 0 at the bottom, then clockwise. */
-  table(count: number): TablePlace[];
+  table?(count: number): TablePlace[]; // reduced designs have columns instead (E-63)
 }

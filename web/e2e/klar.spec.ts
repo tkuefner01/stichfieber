@@ -36,6 +36,25 @@ function below(page: Page): Promise<number> {
 
 let ownCards = 0;
 
+/** Parts of the table that cover each other or stick out of the screen (E-63). */
+function tableProblems(tablet: Page): Promise<string[]> {
+  return tablet.evaluate(() => {
+    const parts = [...document.querySelectorAll(".einstellungen-knopf, .spalten-kopf .sf-trumpf-chip, .spalten-kopf .zug, .schild, .kartenplatz .sf-card, .spalten-fuss .runde, .ansage b, .nachzuegler")]
+      .map((el) => ({ name: el.className.toString() || el.tagName, r: el.getBoundingClientRect() }))
+      .filter(({ r }) => r.width > 0 && r.height > 0);
+    const found: string[] = [];
+    parts.forEach((a, i) => {
+      if (a.r.left < 0 || a.r.top < 0 || a.r.right > innerWidth + 1 || a.r.bottom > innerHeight + 1) found.push(`${a.name} outside`);
+      for (const b of parts.slice(i + 1)) {
+        const w = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left);
+        const h = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
+        if (w > 1 && h > 1) found.push(`${a.name} covers ${b.name}`);
+      }
+    });
+    return found;
+  });
+}
+
 /** The simplest legal move; a view that changed in between is tried again in the next round.
  *  The middle of a card lies under the next one, so tap where its rank and suit are. */
 async function play(page: Page, phase: string) {
@@ -134,6 +153,11 @@ test("Eine Runde in „Klar“, Tablet als Tisch dabei", async ({ page, context,
       if (phase === "stiche" && (await page.locator(".stich figure").count()) >= 3) {
         await once("4-voller-stich");
         check(((await tablet.getByTestId("status").boundingBox())?.width ?? 0) > 100, "table: no room for the status");
+        // iPads across and upright, with Safari's bars.
+        for (const [width, height] of seen.has("5-tisch") ? [] : [[1024, 660], [810, 1010], [1366, 950], [1080, 735]] as const) {
+          await tablet.setViewportSize({ width, height });
+          for (const text of await tableProblems(tablet)) problems.add(`table ${width}x${height}: ${text}`);
+        }
         await once("5-tisch", tablet);
         // iPhone 13 and iPhone SE with Safari's bars: the hand still fits.
         for (const [width, height] of seen.has("se") ? [] : [[390, 664], [375, 553]] as const) {
