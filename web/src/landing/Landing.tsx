@@ -6,7 +6,7 @@ import { Thermometer } from "../components/Thermometer";
 import { Wordmark } from "../components/Wordmark";
 import { IMPRESSUM, imprintEmail } from "../texts/impressum";
 import { contactProblem, MESSAGE_MAX, originFrom, sendContact, type ContactCode, type ContactForm } from "./contact";
-import { changeLanguage, type Language } from "../settings/language";
+import { LanguageSwitch } from "./LanguageSwitch";
 import { language, t } from "../texts";
 
 const L = t.landing;
@@ -35,23 +35,6 @@ export function LandingApp({ path }: { path: string }) {
       <LanguageSwitch />
       {page === "start" ? <Home /> : page === "impressum" ? <Imprint /> : page === "datenschutz" ? <Privacy /> : <Contact />}
       <Footer page={page} />
-    </div>
-  );
-}
-
-/** DE | EN in the corner (E-60); loads the page again. */
-function LanguageSwitch() {
-  const names: [Language, string][] = [
-    ["de", "Deutsch"],
-    ["en", "English"],
-  ];
-  return (
-    <div class="sprachwahl" role="group" aria-label={t.settings.language}>
-      {names.map(([id, name]) => (
-        <button key={id} type="button" lang={id} aria-label={name} aria-pressed={id === language} onClick={() => id !== language && changeLanguage(id)} data-testid={`sprache-${id}`}>
-          {id.toUpperCase()}
-        </button>
-      ))}
     </div>
   );
 }

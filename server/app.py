@@ -16,13 +16,22 @@ from collections.abc import AsyncIterator, Callable
 from pathlib import Path
 from typing import Any
 
-from fastapi import FastAPI, HTTPException, Request, WebSocket, WebSocketDisconnect
+from fastapi import (
+    FastAPI,
+    Header,
+    HTTPException,
+    Query,
+    Request,
+    WebSocket,
+    WebSocketDisconnect,
+)
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import ValidationError
 from starlette.datastructures import Headers
 from starlette.middleware.gzip import GZipMiddleware
 from starlette.types import Scope
+from starlette.websockets import WebSocketDisconnected
 
 from engine.state import START_POINTS
 from server.config import Settings, load_settings
@@ -50,9 +59,10 @@ from server.protocol import (
 )
 from server.ratelimit import TokenBucket
 from server.rooms import ActionError, Client, RoomManager
-from server.stats import Stats, is_bot
+from server.stats import Stats, is_bot, periods, sums
 from server.store import MemoryStore, RoomStore
 from server.texts import text
+from server.zahlen import Gate, usable_password
 
 log = logging.getLogger("stichfieber.app")
 
@@ -67,6 +77,8 @@ class GameFiles(StaticFiles):
         self.opened = opened
 
     async def get_response(self, path: str, scope: Scope) -> Response:
+        if path == "zahlen.html":
+            raise HTTPException(status_code=404)  # only under /zahlen, if at all (E-68)
         if path == ".":
             self.opened(scope)
         response = await super().get_response(path, scope)
@@ -95,11 +107,13 @@ def cache_control(path: str) -> str:
 class WebSocketConnection:
     def __init__(self, websocket: WebSocket) -> None:
         self.websocket = websocket
+        self.closed = False  # by the server
 
     async def send(self, message: dict[str, Any]) -> None:
         await self.websocket.send_json(message)
 
     async def close(self) -> None:
+        self.closed = True
         with contextlib.suppress(Exception):
             await self.websocket.close()
 
@@ -332,6 +346,9 @@ def create_app(
                     await manager.handle(client, message)
         except WebSocketDisconnect:
             pass
+        except WebSocketDisconnected:  # reading on after the server itself has closed
+            if not connection.closed:
+                raise
         finally:
             if client is not None:
                 # Tell the others even if this connection is being torn down meanwhile.
@@ -357,6 +374,45 @@ def create_app(
                 landing, media_type="text/html", headers={"cache-control": "no-cache"}
             )
         return RedirectResponse("/spiel/")
+
+    # E-68: the usage numbers for the operator; without a password there is no such page.
+    password = usable_password(settings.stats_password)
+    gate = Gate(password, clock) if password else None
+    numbers = web_dist / "zahlen.html" if web_dist is not None else None
+
+    @app.get("/zahlen", include_in_schema=False)
+    async def numbers_page() -> Response:
+        if gate is None or numbers is None or not numbers.is_file():
+            raise HTTPException(status_code=404)
+        return FileResponse(
+            numbers,
+            media_type="text/html",
+            headers={"cache-control": "no-cache", "x-robots-tag": "noindex, nofollow"},
+        )
+
+    @app.get("/api/zahlen", include_in_schema=False)
+    async def numbers_data(
+        tage: int = Query(30, ge=1, le=92),
+        wochen: int | None = Query(None, ge=1, le=26),
+        x_zahlen_passwort: str | None = Header(None),
+    ) -> JSONResponse:
+        if gate is None:
+            raise HTTPException(status_code=404)
+        headers = {"cache-control": "no-store"}
+        answer = gate.check(x_zahlen_passwort)
+        if answer != "ok":
+            status_code = 429 if answer == "gesperrt" else 401
+            return JSONResponse({"code": answer}, status_code=status_code, headers=headers)
+        first, columns = periods(stats.today(), tage, wochen)
+        try:
+            data = await asyncio.wait_for(stats.read(manager.store, first), 10)
+        except Exception:
+            log.exception("usage numbers not read")
+            return JSONResponse({"code": "nicht_lesbar"}, status_code=503, headers=headers)
+        weekly = wochen is not None
+        return JSONResponse(
+            {"spalten": columns, "werte": sums(data, columns, weekly)}, headers=headers
+        )
 
     if web_dist is not None and web_dist.is_dir():
         files = GameFiles(web_dist, lambda scope: count_page("spiel", scope))

@@ -16,7 +16,8 @@ export default defineConfig({
     outDir: "dist",
     emptyOutDir: true,
     // E-52: second entry for the landing page; uvicorn serves dist/landing.html under /.
-    rollupOptions: { input: { spiel: "index.html", landing: "landing.html" } },
+    // E-68: third entry for the usage numbers under /zahlen.
+    rollupOptions: { input: { spiel: "index.html", landing: "landing.html", zahlen: "zahlen.html" } },
   },
   test: { include: ["tests/unit/**/*.test.ts"], environment: "node" },
 });

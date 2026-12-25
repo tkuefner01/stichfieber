@@ -30,6 +30,7 @@ class Settings:
     smtp_user: str | None = None
     smtp_password: str | None = None
     contact_to: str | None = None
+    stats_password: str | None = None  # E-68: page /zahlen; without it the page does not exist
     on_cloud_run: bool = False
 
     @property
@@ -68,6 +69,7 @@ def load_settings() -> Settings:
         smtp_user=_optional("SMTP_USER"),
         smtp_password=_optional("SMTP_PASSWORD"),
         contact_to=_optional("KONTAKT_AN"),
+        stats_password=_optional("ZAHLEN_PASSWORT"),
         instance=os.environ.get("K_REVISION") or "lokal",
         on_cloud_run=bool(os.environ.get("K_SERVICE")),
     )

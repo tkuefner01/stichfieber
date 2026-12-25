@@ -21,14 +21,14 @@ export default defineConfig({
     locale: "de-DE", // E-60: Playwright's default is English; english.spec.ts sets its own
   },
   projects: [
-    { name: "iphone", testMatch: ["game.spec.ts", "landing.spec.ts", "english.spec.ts", "klar.spec.ts", "preselect.spec.ts", "fassung.spec.ts"], use: { ...devices["iPhone 13"] } },
+    { name: "iphone", testMatch: ["game.spec.ts", "landing.spec.ts", "english.spec.ts", "klar.spec.ts", "preselect.spec.ts", "fassung.spec.ts", "zahlen.spec.ts"], use: { ...devices["iPhone 13"] } },
     // Abnahme Schritt 5: the tablet as table, phones join by its QR code.
-    { name: "tablet", testMatch: ["table.spec.ts", "landing.spec.ts"], use: { ...devices["iPad (gen 7) landscape"] } },
+    { name: "tablet", testMatch: ["table.spec.ts", "landing.spec.ts", "zahlen.spec.ts"], use: { ...devices["iPad (gen 7) landscape"] } },
   ],
   webServer: {
     // E-59 test mode: fixed shuffle (same game every run), quick computers and a short game;
     // 11 points: a round costs at most 10, so there is always a scoring before the end.
-    command: `env -u FIRESTORE_EMULATOR_HOST -u GOOGLE_CLOUD_PROJECT STICHFIEBER_TEST_SEED=7 STICHFIEBER_TEST_START_POINTS=11 STICHFIEBER_TEST_COMPUTER_SECONDS=0.6 uv run uvicorn server.app:create_app --factory --port ${PORT}`,
+    command: `env -u FIRESTORE_EMULATOR_HOST -u GOOGLE_CLOUD_PROJECT STICHFIEBER_TEST_SEED=7 STICHFIEBER_TEST_START_POINTS=11 STICHFIEBER_TEST_COMPUTER_SECONDS=0.6 ZAHLEN_PASSWORT=nur-fuer-den-browsertest uv run uvicorn server.app:create_app --factory --port ${PORT}`,
     cwd: "..",
     url: `http://localhost:${PORT}/healthz`,
     reuseExistingServer: false,

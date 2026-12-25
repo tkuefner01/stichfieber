@@ -28,6 +28,10 @@ class RoomStore(Protocol):
     async def add_stats(self, day: str, counts: dict[str, int]) -> None:
         """Add anonymous usage counts (E-62) to the sums of ``day`` (YYYY-MM-DD)."""
 
+    async def read_stats(self, first_day: str) -> dict[str, dict[str, int]]:
+        """The usage sums from ``first_day`` on, by day (E-68)."""
+        ...
+
     async def claim(self, instance: str) -> int:
         """Lead from now on; returns the new number, one higher than the last."""
         ...
@@ -72,6 +76,9 @@ class MemoryStore:
         sums = self.stats.setdefault(day, {})
         for name, count in counts.items():
             sums[name] = sums.get(name, 0) + count
+
+    async def read_stats(self, first_day: str) -> dict[str, dict[str, int]]:
+        return {day: dict(counts) for day, counts in self.stats.items() if day >= first_day}
 
     async def claim(self, instance: str) -> int:
         self.leader += 1

@@ -94,6 +94,13 @@ class FirestoreStore:
         doc = self.client.collection(STATS_COLLECTION).document(day)
         await doc.set({n: firestore.Increment(c) for n, c in counts.items()}, merge=True)
 
+    async def read_stats(self, first_day: str) -> dict[str, dict[str, int]]:
+        collection = self.client.collection(STATS_COLLECTION)
+        query = collection.order_by("__name__").start_at(
+            {"__name__": collection.document(first_day)}
+        )
+        return {doc.id: doc.to_dict() async for doc in query.stream()}
+
     async def actions(self, code: str) -> list[dict[str, Any]]:
         """Action history of a room (for tests and debugging)."""
         result = []

@@ -13,44 +13,25 @@ import argparse
 import os
 import subprocess
 import sys
-from collections import Counter
 from collections.abc import Mapping
-from datetime import date, datetime, timedelta
+from datetime import date, datetime
 from pathlib import Path
 from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from server.stats import COUNTERS, TIMEZONE
+from server.stats import COUNTERS, TIMEZONE, periods, sums
 
 PROFILE = "stichfieber"
 
 
-def week(day: date) -> str:
-    year, number, _ = day.isocalendar()
-    return f"{year}-W{number:02d}"
-
-
-def periods(today: date, days: int, weeks: int | None) -> tuple[date, list[str]]:
-    """First day to read and the column titles, oldest first."""
-    if weeks is None:
-        first = today - timedelta(days=days - 1)
-        return first, [(first + timedelta(days=i)).isoformat() for i in range(days)]
-    first = today - timedelta(days=today.weekday(), weeks=weeks - 1)
-    return first, [week(first + timedelta(weeks=i)) for i in range(weeks)]
-
-
 def table(data: Mapping[str, Mapping[str, int]], columns: list[str], weekly: bool) -> str:
-    sums: dict[str, Counter[str]] = {c: Counter() for c in columns}
-    for day, counts in data.items():
-        column = week(date.fromisoformat(day)) if weekly else day
-        if column in sums:
-            sums[column].update(counts)
     heads = [c[5:] if weekly else f"{c[8:]}.{c[5:7]}." for c in columns] + ["Summe"]
     width = max(len(label) for label in COUNTERS.values()) + 1
     lines = [" " * width + "".join(f"{h:>8}" for h in heads)]
+    values_of = sums(data, columns, weekly)
     for name, label in COUNTERS.items():
-        values = [sums[c][name] for c in columns]
+        values = values_of[name]
         cells = "".join(f"{v or '·':>8}" for v in [*values, sum(values)])
         lines.append(f"{label:<{width}}{cells}")
     return "\n".join(lines)

@@ -98,6 +98,12 @@ def test_stats_add_up() -> None:  # E-62
         store = FirestoreStore(project())
         await store.add_stats("2026-12-25", {"raum_erstellt": 2})
         await store.add_stats("2026-12-25", {"raum_erstellt": 1, "partie_gestartet": 1})
+        await store.add_stats("2026-12-23", {"raum_erstellt": 9})
+        await store.add_stats("2026-12-26", {"raum_erstellt": 1})
+        assert await store.read_stats("2026-12-24") == {  # E-68
+            "2026-12-25": {"raum_erstellt": 3, "partie_gestartet": 1},
+            "2026-12-26": {"raum_erstellt": 1},
+        }
         doc = await store.client.collection("statistik").document("2026-12-25").get()
         assert doc.to_dict() == {"raum_erstellt": 3, "partie_gestartet": 1}
         assert await store.load_all() == []

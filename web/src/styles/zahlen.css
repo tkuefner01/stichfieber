@@ -1,0 +1,283 @@
+/*
+ * Usage numbers under /zahlen (E-68), on top of landing.css. Phones first.
+ * --balken: the accent of the light theme is too grey for a data colour, so it has its own.
+ */
+
+[data-design="fieberglas"] .zahlen {
+  --balken: #008f80;
+  --haarlinie: color-mix(in srgb, var(--ink) 12%, transparent);
+}
+@media (prefers-color-scheme: dark) {
+  [data-design="fieberglas"] .zahlen {
+    --balken: #2ea39b;
+  }
+}
+
+[data-design="fieberglas"] .zahlen-kopf {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 16px;
+  margin-bottom: 16px;
+}
+[data-design="fieberglas"] .zahlen-kopf h1 {
+  font: 800 30px/1.1 var(--font-display);
+}
+[data-design="fieberglas"] .zahlen-knoepfe {
+  display: flex;
+  gap: 16px;
+}
+[data-design="fieberglas"] .zahlen-knoepfe button {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: 700 15px/1 var(--font-text);
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+[data-design="fieberglas"] .kontakt-form .merken {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+}
+[data-design="fieberglas"] .kontakt-form .merken input {
+  width: 22px;
+  height: 22px;
+  min-height: 0;
+  padding: 0;
+  box-shadow: none;
+  accent-color: var(--accent);
+}
+
+/* Keep the old numbers in place while new ones load. */
+[data-design="fieberglas"] .zahlen-inhalt {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+[data-design="fieberglas"] .zahlen-inhalt[data-laedt="true"] {
+  opacity: 0.55;
+}
+
+/* ---------------------------------------------------------------- today and the last 7 days */
+[data-design="fieberglas"] .kacheln {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+[data-design="fieberglas"] .kacheln li,
+[data-design="fieberglas"] .zahlen-karte {
+  padding: 14px 16px;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+[data-design="fieberglas"] .kacheln h2,
+[data-design="fieberglas"] .zahlen-karte h2 {
+  font-size: 17px;
+  margin-bottom: 8px;
+}
+[data-design="fieberglas"] .kacheln dl {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+}
+[data-design="fieberglas"] .kacheln dl div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+[data-design="fieberglas"] .kacheln dt {
+  color: var(--ink-muted);
+  font-size: 14px;
+}
+[data-design="fieberglas"] .kacheln dd {
+  margin: 0;
+  font: 700 17px/1.2 var(--font-text);
+}
+[data-design="fieberglas"] .kacheln dl div:first-child dd {
+  font-size: 26px;
+}
+
+/* ---------------------------------------------------------------- switches */
+[data-design="fieberglas"] .zahlen-wahl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+[data-design="fieberglas"] .auswahl {
+  display: flex;
+  max-width: 100%;
+  padding: 3px;
+  border-radius: var(--r-md);
+  background: var(--surface-subtle);
+}
+[data-design="fieberglas"] .auswahl button {
+  min-height: 44px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: calc(var(--r-md) - 3px);
+  background: none;
+  color: var(--ink);
+  font: 700 15px/1 var(--font-text);
+  cursor: pointer;
+}
+[data-design="fieberglas"] .auswahl button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+/* ---------------------------------------------------------------- bars */
+[data-design="fieberglas"] .balken {
+  padding: 30px 14px 26px 34px;
+  border-radius: var(--r-md);
+}
+[data-design="fieberglas"] .balken-flaeche {
+  position: relative;
+  height: 190px;
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+}
+[data-design="fieberglas"] .balken .linie {
+  position: absolute;
+  inset-inline: 0;
+  border-bottom: 1px solid var(--haarlinie);
+}
+[data-design="fieberglas"] .balken .linie span {
+  position: absolute;
+  right: calc(100% + 8px);
+  bottom: -8px;
+  color: var(--ink-muted);
+  font-size: 13px;
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
+}
+[data-design="fieberglas"] .balken .spalte {
+  position: relative;
+  height: 100%;
+}
+[data-design="fieberglas"] .balken .wert {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  translate: -50% 0;
+  width: min(24px, calc(100% - 2px));
+  border-radius: 4px 4px 0 0;
+  background: var(--balken);
+}
+[data-design="fieberglas"] .balken .spalte[data-aktiv="true"] {
+  background: var(--haarlinie);
+}
+[data-design="fieberglas"] .balken :is(.datum, .spitze) {
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  font-size: 13px;
+  line-height: 16px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+[data-design="fieberglas"] .balken .datum {
+  top: calc(100% + 6px);
+  color: var(--ink-muted);
+}
+[data-design="fieberglas"] .balken .spitze {
+  margin-bottom: 3px;
+  font-weight: 700;
+}
+[data-design="fieberglas"] .balken .hinweis {
+  --halb: 82px;
+  position: absolute;
+  bottom: calc(100% + 4px);
+  left: clamp(var(--halb) - 34px, calc(var(--x) * 100%), calc(100% + 14px - var(--halb)));
+  translate: -50% 0;
+  width: calc(2 * var(--halb));
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: var(--toast-bg);
+  color: var(--toast-ink);
+  font-size: 14px;
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+}
+[data-design="fieberglas"] .balken .leer {
+  position: absolute;
+  inset: 40% 0 auto;
+  margin: 0 auto;
+  text-align: center;
+  color: var(--ink-muted);
+}
+
+/* ---------------------------------------------------------------- all counters */
+[data-design="fieberglas"] .zahlen-tabelle {
+  overflow-x: auto;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+[data-design="fieberglas"] .zahlen-tabelle table {
+  border-collapse: separate; /* the sticky column keeps its lines */
+  border-spacing: 0;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+[data-design="fieberglas"] .zahlen-tabelle :is(th, td) {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--haarlinie);
+  text-align: right;
+  white-space: nowrap;
+}
+[data-design="fieberglas"] .zahlen-tabelle tr:last-child > * {
+  border-bottom: 0;
+}
+[data-design="fieberglas"] .zahlen-tabelle thead th {
+  color: var(--ink-muted);
+  font-size: 13px;
+}
+[data-design="fieberglas"] .zahlen-tabelle th:first-child {
+  position: sticky;
+  left: 0;
+  width: 46vw;
+  min-width: 170px;
+  max-width: 260px;
+  padding-left: 16px;
+  background: var(--surface);
+  text-align: left;
+  white-space: normal;
+  font-weight: 600;
+}
+[data-design="fieberglas"] .zahlen-tabelle th.teil {
+  padding-left: 30px;
+  font-weight: 400;
+}
+[data-design="fieberglas"] .zahlen-tabelle .summe {
+  font-weight: 700;
+}
+[data-design="fieberglas"] .zahlen-tabelle .null {
+  color: var(--ink-muted);
+}
+
+[data-design="fieberglas"] .zahlen :is(button, .balken, .zahlen-tabelle):focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+@media (min-width: 700px) {
+  [data-design="fieberglas"] .kacheln {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  [data-design="fieberglas"] .balken-flaeche {
+    height: 240px;
+  }
+}
