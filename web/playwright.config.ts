@@ -14,7 +14,10 @@ export default defineConfig({
   reporter: [["list"]],
   use: {
     baseURL: `http://localhost:${PORT}`,
-    trace: "retain-on-failure",
+    // Recording a trace costs more time than the games themselves (tablet test 3.4 min instead of 1).
+    // The games are repeatable (E-59), so record one only when needed: E2E_TRACE=1 npm run e2e
+    trace: process.env.E2E_TRACE ? "retain-on-failure" : "off",
+    screenshot: "only-on-failure",
     locale: "de-DE", // E-60: Playwright's default is English; english.spec.ts sets its own
   },
   projects: [
