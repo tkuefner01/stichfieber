@@ -61,7 +61,7 @@ uv run mypy                               # Typprüfung von engine/ und server/ 
 uv run python scripts/simulate.py --games 10000       # Simulation mit Balancing-Statistik
 uv run python scripts/simulate.py --games 2000 --bots 1   # Gewinnquote des Computergegners (engine/bot.py, E-41 bis E-43)
 
-uv run python scripts/statistik.py --tage 7   # anonyme Nutzungszahlen aus Firestore (E-62), liest nur
+uv run python scripts/statistik.py --tage 7   # anonyme Nutzungszahlen aus Firestore (E-62), liest nur; als Seite: /zahlen (E-68)
 
 scripts/firestore-emulator.sh             # Firestore-Emulator auf localhost:8080 (braucht Java + gcloud aus Homebrew)
 FIRESTORE_EMULATOR_HOST=localhost:8080 uv run pytest  # inkl. Firestore-Tests (sonst übersprungen)

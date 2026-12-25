@@ -40,6 +40,14 @@ else
   echo "Hinweis: Secret smtp-passwort fehlt – das Kontaktformular verweist auf die E-Mail-Adresse (docs/betrieb.md, Schritt 9)."
 fi
 
+# E-68: the page /zahlen exists once the secret zahlen-passwort does (docs/betrieb.md, step 10).
+if gcloud secrets describe zahlen-passwort >/dev/null 2>&1; then
+  SUBSTITUTIONS="$SUBSTITUTIONS,_ZAHLEN=ja"
+  echo "Nutzungszahlen: Seite /zahlen eingeschaltet"
+else
+  echo "Hinweis: Secret zahlen-passwort fehlt – die Seite /zahlen bleibt aus (docs/betrieb.md, Schritt 10)."
+fi
+
 TAG="$(git rev-parse --short HEAD)"
 if [[ -n "$(git status --porcelain -- engine server web Dockerfile pyproject.toml uv.lock)" ]]; then
   TAG="${TAG}-lokal"

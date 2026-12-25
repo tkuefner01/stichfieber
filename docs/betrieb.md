@@ -15,6 +15,7 @@ Platzhalter: `<PROJEKT>` ist die Projekt-ID, `<KONTO>` dein privates Google-Kont
 | Budget | 5 € pro Monat, Warnung bei 50, 90, 100 % | – |
 | Domain-Mapping | stichfieber.de, www.stichfieber.de | kostenlos (kein Load Balancer) |
 | Secret Manager `smtp-passwort` | App-Passwort für den Versand des Kontaktformulars (E-57) | 6 aktive Versionen und 10.000 Zugriffe pro Monat frei |
+| Secret Manager `zahlen-passwort` | Passwort der Seite `/zahlen` (E-68) | im selben Kontingent |
 
 Kosten entstehen nur, solange mindestens ein Gerät verbunden ist. Damit vergessene Tabs nichts kosten, pausiert der Server Räume nach 30 Minuten ohne Aktion, und Geräte im Hintergrund trennen nach 2 Minuten (E-47). Ohne Verbindung fährt Cloud Run die Instanz nach spätestens 15 Minuten herunter. Der erste Aufruf danach dauert einige Sekunden (Kaltstart).
 
@@ -163,7 +164,27 @@ Nachrichten aus `/kontakt` gehen per SMTP über das Gmail-Konto, dessen Adresse 
 
 Neues Passwort: `gcloud secrets versions add smtp-passwort --data-file=-` (wie oben), dann neu ausrollen. Kosten: Secret Manager bleibt im kostenlosen Kontingent (6 aktive Versionen, 10.000 Zugriffe im Monat).
 
-## 10. Nutzungszahlen (E-62)
+## 10. Nutzungszahlen (E-62, E-68)
+
+Seite mit Passwort: https://stichfieber.de/zahlen. Es gibt sie erst, wenn das Secret `zahlen-passwort` existiert.
+
+1. **Secret anlegen** (Profil `stichfieber`), im eigenen Terminal (zsh). Das Passwort hat mindestens 16 Zeichen, am besten aus einem Passwortmanager; es wird unsichtbar abgefragt und landet nicht im Shell-Verlauf:
+   ```bash
+   read -rs "PW?Passwort für /zahlen: "; echo
+   (( ${#PW} >= 16 )) && printf '%s' "$PW" | \
+     gcloud secrets create zahlen-passwort --replication-policy=user-managed --locations=europe-west1 --data-file=- \
+     || echo "nicht angelegt (mindestens 16 Zeichen)"; unset PW
+   ```
+2. **Leserecht nur für den Dienst**, vor dem Ausrollen, sonst schlägt das Ausrollen fehl (`P` wie in Schritt 5):
+   ```bash
+   gcloud secrets add-iam-policy-binding zahlen-passwort \
+     --member=serviceAccount:stichfieber-run@$P.iam.gserviceaccount.com --role=roles/secretmanager.secretAccessor
+   ```
+3. **Ausrollen** mit `scripts/deploy.sh`; es meldet „Seite /zahlen eingeschaltet“.
+
+Neues Passwort: wie in Schritt 1, aber `gcloud secrets versions add zahlen-passwort --data-file=-`, dann neu ausrollen. Geräte mit gemerktem altem Passwort fragen danach wieder. Nach 10 falschen Versuchen ist der Zugang eine Minute lang für alle gesperrt.
+
+Dieselben Zahlen im Terminal:
 
 ```bash
 uv run python scripts/statistik.py               # die letzten 7 Tage
@@ -171,7 +192,7 @@ uv run python scripts/statistik.py --tage 14
 uv run python scripts/statistik.py --wochen 8    # Kalenderwochen
 ```
 
-Das Skript liest nur und nutzt die Anmeldung des gcloud-Profils `stichfieber` (sonst `gcloud auth login`). Der Server schreibt alle 10 Minuten und beim Herunterfahren, die letzten Minuten können also fehlen. Eigene Testpartien zählen mit. Die Summen liegen in Firestore unter `statistik/JJJJ-MM-TT`; eine Einrichtung ist nicht nötig, `roles/datastore.user` reicht.
+Das Skript liest nur und nutzt die Anmeldung des gcloud-Profils `stichfieber` (sonst `gcloud auth login`). Der Server schreibt alle 10 Minuten und beim Herunterfahren, im Skript können die letzten Minuten also fehlen, auf der Seite nicht. Eigene Testpartien zählen mit. Die Summen liegen in Firestore unter `statistik/JJJJ-MM-TT`; eine Einrichtung ist nicht nötig, `roles/datastore.user` reicht.
 
 ## 11. Im Blick behalten
 
