@@ -39,7 +39,7 @@ from server.protocol import (
 )
 from server.ratelimit import TokenBucket
 from server.stats import Stats, design_counter, duration_counter
-from server.store import RoomStore
+from server.store import RoomStore, Superseded
 from server.texts import text
 from server.views import player_view, table_view
 
@@ -108,8 +108,8 @@ class ActionError(Exception):
 class StoreUnavailable(ActionError):
     """The change could not be stored (E-65); it was taken back or must be."""
 
-    def __init__(self) -> None:
-        super().__init__("speichern_fehlgeschlagen")
+    def __init__(self, code: str = "speichern_fehlgeschlagen") -> None:
+        super().__init__(code)
 
 
 def checkpoint(room: Room) -> dict[str, Any]:
@@ -169,6 +169,10 @@ class RoomManager:
         self.rooms: dict[str, Room] = {}
         self.clients: dict[str, list[Client]] = {}
         self._locks: dict[str, asyncio.Lock] = {}
+        # E-67: only the leading server acts; `number` guards its writes, None checks nothing.
+        self.leading = True
+        self.number: int | None = None
+        self.on_superseded: Callable[[], None] = lambda: None
         self._moves: dict[str, asyncio.Task[None]] = {}  # rooms with a timed move under way
         self._new_rooms = TokenBucket(rooms_per_hour / 3600, rooms_per_hour, clock)
 
@@ -181,7 +185,10 @@ class RoomManager:
         room.updated_at = self.clock()
         try:
             async with asyncio.timeout(SAVE_SECONDS):
-                await self.store.save(room_to_json(room), entry)
+                await self.store.save(room_to_json(room), entry, self.number)
+        except Superseded as err:
+            self.on_superseded()
+            raise StoreUnavailable("uebergabe") from err
         except Exception as err:
             log.exception("room not stored room=%s version=%s", room.code, room.version)
             raise StoreUnavailable from err
@@ -251,11 +258,46 @@ class RoomManager:
             member.connected = member.computer or member.id in online
         room.table_connected = any(c.role == "tisch" for c in clients)
 
+    # ----------------------------------------------------------------- handover (E-67)
+
+    def _check_leading(self) -> None:
+        if not self.leading:
+            raise ActionError("uebergabe")
+
+    async def take_over(self, number: int) -> None:
+        self.number = number
+        self.rooms.clear()
+        await self.load()
+        self.leading = True
+
+    async def pause(self) -> None:
+        """Accept nothing more and wait until everything under way is stored."""
+        self.leading = False
+        await self.finish_moves()
+        for lock in list(self._locks.values()):
+            async with lock:
+                pass
+        await self.stats.flush(self.store)
+
+    async def dismiss(self) -> None:
+        """Send the devices to the new server and forget the rooms."""
+        clients = [c for group in self.clients.values() for c in group]
+        self.clients.clear()
+        self.rooms.clear()
+        self._locks.clear()
+
+        async def send_off(client: Client) -> None:
+            await self._send(client, error_message("uebergabe", text("uebergabe")))
+            await self._close(client)
+
+        await asyncio.gather(*(send_off(c) for c in clients))
+
     # ----------------------------------------------------------------- rooms
 
     async def create_room(self, role: str, nickname: str | None) -> Created:
         if role == "spieler" and not nickname:
             raise ActionError("ungueltig")
+        self._check_leading()
         if len(self.rooms) >= MAX_ROOMS or not self._new_rooms.allow():
             log.warning("too many rooms open=%d", len(self.rooms))
             raise ActionError("zu_viele_raeume")
@@ -298,12 +340,14 @@ class RoomManager:
             room = room_from_json(data)
             if now - room.updated_at > ROOM_TTL_SECONDS:
                 self._count_closed(room)
-                await self.store.delete(room.code)
+                await self.store.delete(room.code, self.number)
                 continue
             self.rooms[room.code] = room
         log.info("rooms restored count=%d", len(self.rooms))
 
     async def cleanup(self) -> list[str]:
+        if not self.leading:
+            return []
         now = self.clock()
         stale = [c for c, r in self.rooms.items() if now - r.updated_at > ROOM_TTL_SECONDS]
         for code in stale:
@@ -342,7 +386,7 @@ class RoomManager:
         self.rooms.pop(room.code, None)
         self._locks.pop(room.code, None)
         try:
-            await self.store.delete(room.code)
+            await self.store.delete(room.code, self.number)
         except Exception:  # the devices are told anyway; load() drops the rest after 12 hours
             log.exception("room not deleted room=%s", room.code)
         for client in self.clients.pop(room.code, []):
@@ -354,10 +398,12 @@ class RoomManager:
 
     async def connect(self, connection: Connection, hallo: Hallo) -> Client:
         """Handle ``hallo``; raises ``ActionError`` if the device may not enter."""
+        self._check_leading()
         room = self.rooms.get(hallo.raum)
         if room is None:
             raise ActionError("raum_unbekannt")
         async with self._lock(room.code):
+            self._check_leading()  # may have changed while waiting for the lock
             if room.closed:
                 raise ActionError("raum_unbekannt")
             host_token = token_matches(hallo.gastgeber_token, room.host_token_hash)
@@ -441,11 +487,17 @@ class RoomManager:
     # ----------------------------------------------------------------- actions
 
     async def handle(self, client: Client, aktion: Aktion) -> None:
+        if not self.leading:
+            await self._refuse(client, aktion)
+            return
         room = self.rooms.get(client.room_code)
         if room is None:
             await self._send(client, error_message("raum_geschlossen", text("raum_geschlossen")))
             return
         async with self._lock(room.code):
+            if not self.leading:
+                await self._refuse(client, aktion)
+                return
             if room.closed:
                 await self._send(
                     client, error_message("raum_geschlossen", text("raum_geschlossen"))
@@ -474,8 +526,14 @@ class RoomManager:
                 )
                 if isinstance(err, StoreUnavailable):
                     self._take_back(room, before)
-                    await self._send(client, self.view_for(room, client))
+                    if self.leading and err.code != "uebergabe":
+                        await self._send(client, self.view_for(room, client))
                 return
+
+    async def _refuse(self, client: Client, aktion: Aktion) -> None:
+        """E-67: the device repeats this action, with the same id, on the new server."""
+        message = error_message("uebergabe", text("uebergabe"), action_id=aktion.id)
+        await self._send(client, message)
 
     def _perform(self, room: Room, client: Client, aktion: Aktion) -> _Outcome:
         art = aktion.art
@@ -666,7 +724,7 @@ class RoomManager:
     # ----------------------------------------------------------------- timer
 
     def _due(self, room: Room) -> bool:
-        if room.closed or room.deadline is None or room.game is None:
+        if not self.leading or room.closed or room.deadline is None or room.game is None:
             return False
         # E-47: nobody watches, nothing moves
         return room.deadline <= self.clock() and bool(self.clients.get(room.code))
@@ -717,6 +775,8 @@ class RoomManager:
         """Disconnect every device of rooms without human action for a while (E-47).
 
         The devices do not reconnect by themselves; the room and its game stay."""
+        if not self.leading:
+            return []
         now = self.clock()
         paused = []
         for code, clients in list(self.clients.items()):

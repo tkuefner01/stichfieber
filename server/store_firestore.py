@@ -3,19 +3,26 @@
 Layout: ``rooms/{code}`` holds the full snapshot as JSON text (Firestore does not allow
 nested arrays) plus ``updated_at``; ``rooms/{code}/actions/{auto}`` is the action history.
 ``statistik/{YYYY-MM-DD}`` holds the anonymous usage sums of a day (E-62).
+``betrieb/leitung`` says which server leads: ``nummer``, ``instanz``, ``uebergeben`` (E-67).
 """
 
 from __future__ import annotations
 
 import json
+from collections.abc import Callable
 from typing import Any
 
 from google.cloud import firestore
 
-from server.store import RoomJSON
+from server.store import RoomJSON, Superseded
 
 COLLECTION = "rooms"
 STATS_COLLECTION = "statistik"
+OPERATION_COLLECTION = "betrieb"
+
+
+def _number(snapshot: Any, name: str) -> int:
+    return int((snapshot.to_dict() or {}).get(name, 0))
 
 
 class FirestoreStore:
@@ -25,13 +32,49 @@ class FirestoreStore:
     def _room(self, code: str) -> Any:
         return self.client.collection(COLLECTION).document(code)
 
-    async def save(self, room: RoomJSON, log: dict[str, Any] | None) -> None:
+    @property
+    def _leader(self) -> Any:
+        return self.client.collection(OPERATION_COLLECTION).document("leitung")
+
+    async def _guarded(self, number: int | None, write: Callable[[Any], None]) -> None:
+        """Write only while ``number`` leads (E-67): check and write are one transaction."""
+
+        @firestore.async_transactional
+        async def run(transaction: Any) -> None:
+            if number is not None:
+                leader = await self._leader.get(transaction=transaction)
+                if _number(leader, "nummer") != number:
+                    raise Superseded
+            write(transaction)
+
+        await run(self.client.transaction())
+
+    async def save(
+        self, room: RoomJSON, log: dict[str, Any] | None, number: int | None = None
+    ) -> None:
         doc = self._room(room["code"])
-        batch = self.client.batch()
-        batch.set(doc, {"data": json.dumps(room), "updated_at": room["updated_at"]})
-        if log is not None:
-            batch.set(doc.collection("actions").document(), {"data": json.dumps(log, default=str)})
-        await batch.commit()
+
+        def write(batch: Any) -> None:
+            batch.set(doc, {"data": json.dumps(room), "updated_at": room["updated_at"]})
+            if log is not None:
+                entry = {"data": json.dumps(log, default=str)}
+                batch.set(doc.collection("actions").document(), entry)
+
+        await self._guarded(number, write)
+
+    async def claim(self, instance: str) -> int:
+        # One atomic increment; read and write in a transaction would block rival claims.
+        result = await self._leader.set(
+            {"nummer": firestore.Increment(1), "instanz": instance}, merge=True
+        )
+        return int(result.transform_results[0].integer_value)
+
+    async def leadership(self) -> tuple[int, int]:
+        leader = await self._leader.get()
+        return _number(leader, "nummer"), _number(leader, "uebergeben")
+
+    async def release(self, number: int) -> None:
+        await self._leader.set({"uebergeben": firestore.Maximum(number)}, merge=True)
 
     async def load_all(self) -> list[RoomJSON]:
         rooms: list[RoomJSON] = []
@@ -39,11 +82,12 @@ class FirestoreStore:
             rooms.append(json.loads(snapshot.get("data")))
         return rooms
 
-    async def delete(self, code: str) -> None:
+    async def delete(self, code: str, number: int | None = None) -> None:
+        await self._guarded(number, lambda _: None)
         doc = self._room(code)
         async for action in doc.collection("actions").stream():
             await action.reference.delete()
-        await doc.delete()
+        await self._guarded(number, lambda batch: batch.delete(doc))
 
     async def add_stats(self, day: str, counts: dict[str, int]) -> None:
         # Increments: during a deployment two instances may write the same day.

@@ -9,6 +9,7 @@ import asyncio
 import contextlib
 import logging
 import random
+import secrets
 import time
 from collections.abc import AsyncIterator, Callable
 from pathlib import Path
@@ -36,6 +37,7 @@ from server.contact import (
     check,
     client_address,
 )
+from server.leitung import Leadership, NotLeading
 from server.protocol import (
     MAX_MESSAGE_BYTES,
     Aktion,
@@ -152,6 +154,16 @@ def create_app(
         **timing,
     )
 
+    leadership = Leadership(
+        manager.store,
+        manager,
+        clock,
+        f"{settings.instance}-{secrets.token_hex(4)}",
+        settings.handover_seconds,
+    )
+    manager.on_superseded = leadership.superseded
+    manager.leading = False  # until take_over; rooms are loaded when the first request comes
+
     async def forget_contact_addresses() -> None:
         contact_limiter.forget_expired()
 
@@ -163,10 +175,10 @@ def create_app(
 
     @contextlib.asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-        await manager.load()
         tasks = []
         if background:
             tasks.append(asyncio.create_task(_every(settings.tick_seconds, start_moves)))
+            tasks.append(asyncio.create_task(_every(settings.leader_seconds, leadership.watch)))
             tasks.append(asyncio.create_task(_every(settings.cleanup_seconds, manager.cleanup)))
             tasks.append(
                 asyncio.create_task(_every(settings.tick_seconds, forget_contact_addresses))
@@ -178,26 +190,47 @@ def create_app(
         yield
         for task in tasks:
             task.cancel()
-        await manager.finish_moves()
+        await leadership.shutdown()
         await flush_stats()
 
     app = FastAPI(title="Stichfieber", lifespan=lifespan)
     app.add_middleware(GZipMiddleware, minimum_size=1000)  # E-65; leaves WebSockets alone
     app.state.manager = manager
+    app.state.leadership = leadership
     app.state.contact_limiter = contact_limiter
 
     # Cloud Run's front end reserves /healthz; /api/status is reachable there.
     @app.get("/healthz")
-    @app.get("/api/status")
     async def healthz() -> dict[str, Any]:
-        return {"status": "ok", "raeume": len(manager.rooms)}
+        return {"status": "ok"}
+
+    @app.get("/api/status")
+    async def status() -> JSONResponse:
+        """scripts/deploy.sh asks this after a deployment, so the new server takes over (E-67)."""
+        with contextlib.suppress(NotLeading):
+            await leadership.ensure()
+        leads = leadership.state == "fuehrt"
+        body = {
+            "status": "ok" if leads else "wartet",
+            "raeume": len(manager.rooms),
+            "leitung": leadership.state,
+            "instanz": settings.instance,
+        }
+        return JSONResponse(body, status_code=200 if leads else 503)
 
     @app.post("/api/raeume")
     async def create_room(body: CreateRoom) -> JSONResponse:
         try:
+            await leadership.ensure()
             created = await manager.create_room(body.rolle, body.spitzname)
+        except NotLeading:
+            return JSONResponse(error_message("uebergabe", text("uebergabe")), status_code=503)
         except ActionError as err:
-            status = {"zu_viele_raeume": 429, "speichern_fehlgeschlagen": 503}.get(err.code, 400)
+            status = {
+                "zu_viele_raeume": 429,
+                "speichern_fehlgeschlagen": 503,
+                "uebergabe": 503,
+            }.get(err.code, 400)
             return JSONResponse(error_message(err.code, text(err.code)), status_code=status)
         return JSONResponse(
             {
@@ -231,6 +264,10 @@ def create_app(
 
     @app.get("/api/raeume/{code}")
     async def check_room(code: str) -> dict[str, Any]:
+        try:
+            await leadership.ensure()
+        except NotLeading:
+            raise HTTPException(status_code=503, detail=text("uebergabe")) from None
         info = manager.info(code)
         if info is None:
             raise HTTPException(status_code=404, detail=text("raum_unbekannt"))
@@ -267,7 +304,12 @@ def create_app(
                         await fail("ungueltig")
                         continue
                     try:
+                        await leadership.ensure()
                         client = await manager.connect(connection, message)
+                    except NotLeading:
+                        await fail("uebergabe")
+                        await connection.close()
+                        return
                     except ActionError as err:
                         await fail(err.code)
                         await connection.close()
@@ -291,6 +333,7 @@ def create_app(
     def count_page(page: str, scope: Scope) -> None:
         if scope["method"] == "GET" and not is_bot(Headers(scope=scope).get("user-agent")):
             stats.count(f"aufruf_{page}")
+            leadership.prepare()  # rooms are loaded by the time the page asks for them
 
     @app.get("/", include_in_schema=False)
     @app.get("/impressum", include_in_schema=False)

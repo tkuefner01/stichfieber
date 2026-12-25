@@ -7,7 +7,15 @@ from tests.server.conftest import create_room
 
 
 def test_health(client: TestClient) -> None:
-    assert client.get("/healthz").json() == {"status": "ok", "raeume": 0}
+    assert client.get("/healthz").json() == {"status": "ok"}
+    status = client.get("/api/status")
+    assert status.status_code == 200
+    assert status.json() == {
+        "status": "ok",
+        "raeume": 0,
+        "leitung": "fuehrt",
+        "instanz": "lokal",
+    }
 
 
 def test_create_room_as_table(client: TestClient) -> None:

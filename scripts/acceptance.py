@@ -3,6 +3,9 @@ Server-Absturz mitten im Spiel, Neustart, Partie läuft ohne Datenverlust zu End
 
 Voraussetzung: Firestore-Emulator läuft (scripts/firestore-emulator.sh).
 Aufruf: uv run python scripts/acceptance.py [--players 4] [--seed 1]
+
+Mit --uebergabe (E-67) statt des Absturzes: Dreimal übernimmt ein neuer Server die laufende
+Partie, beim Tauschen, mitten im Stich und in der Wertung, wie beim Ausrollen.
 """
 
 from __future__ import annotations
@@ -272,10 +275,72 @@ async def run(num_players: int, seed: int) -> None:
         server.stop()
 
 
+def same_game(player: Player, old: dict[str, Any]) -> None:
+    for key in ("version", "phase", "trumpf", "stich", "am_zug", "runde"):
+        assert player.view[key] == old[key], f"{player.name}: {key} verändert"
+    assert player.view["ich"]["hand"] == old["ich"]["hand"], f"{player.name}: Hand verändert"
+    assert [s["punkte"] for s in player.view["spieler"]] == [s["punkte"] for s in old["spieler"]]
+
+
+async def run_handover(num_players: int, seed: int) -> None:
+    rng = random.Random(seed)
+    project = f"uebergabe-{uuid.uuid4().hex[:8]}"
+    servers = [Server(free_port(), project)]
+    servers[0].start()
+    base = f"127.0.0.1:{servers[0].port}"
+    try:
+        body = {"rolle": "spieler", "spitzname": "Spieler0"}
+        room = http("POST", f"http://{base}/api/raeume", body)
+        code = room["raum"]
+        players = [Player(f"Spieler{i}") for i in range(num_players)]
+        await players[0].connect(f"ws://{base}/ws", code, token=room["token"])
+        players[0].token = room["token"]
+        await players[0].wait_version(0)
+        for i, p in enumerate(players[1:], start=1):
+            await p.connect(f"ws://{base}/ws", code, spitzname=p.name)
+            await p.wait_version(i)
+        await players[0].act("start", {})
+        for p in players:
+            await p.wait_version(num_players)
+
+        for phase in ("tauschen", "stiche", "wertung"):
+            while players[0].view["phase"] != phase or (
+                phase == "stiche" and not players[0].view["stich"]
+            ):
+                assert players[0].view["phase"] != "ende", "Partie zu kurz für alle Wechsel"
+                await step(players, rng)
+            before = [p.view for p in players]
+            new = Server(free_port(), project)
+            servers.append(new)
+            new.start()
+            began = time.monotonic()
+            base = f"127.0.0.1:{new.port}"
+            status = await asyncio.to_thread(http, "GET", f"http://{base}/api/status")
+            assert status["leitung"] == "fuehrt" and status["raeume"] == 1, status
+            for p in players:
+                await asyncio.wait_for(p.ws.wait_closed(), TIMEOUT)
+                assert p.errors[-1]["code"] == "uebergabe", p.errors
+                p.errors, p.view = [], {}
+                await p.connect(f"ws://{base}/ws", code, token=p.token)
+            for p, old in zip(players, before, strict=True):
+                await p.wait_version(old["version"])
+                same_game(p, old)
+            print(f"Wechsel in Phase {phase}: {time.monotonic() - began:.1f} s, Stand identisch")
+        while players[0].view["phase"] != "ende":
+            await step(players, rng)
+        print(f"Partie beendet nach {players[0].view['runde']} Runden auf dem vierten Server")
+        for p in players:
+            await p.close()
+    finally:
+        for server in servers:
+            server.stop()
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--players", type=int, default=4)
     parser.add_argument("--seed", type=int, default=1)
+    parser.add_argument("--uebergabe", action="store_true")
     args = parser.parse_args()
     os.environ.setdefault("FIRESTORE_EMULATOR_HOST", "localhost:8080")
     host, _, port = os.environ["FIRESTORE_EMULATOR_HOST"].partition(":")
@@ -285,7 +350,8 @@ def main() -> int:
         print("Firestore-Emulator läuft nicht - erst scripts/firestore-emulator.sh starten.")
         return 2
     try:
-        asyncio.run(run(args.players, args.seed))
+        scenario = run_handover if args.uebergabe else run
+        asyncio.run(scenario(args.players, args.seed))
     except Exception as err:
         print(f"ABNAHME FEHLGESCHLAGEN: {err!r}")
         return 1

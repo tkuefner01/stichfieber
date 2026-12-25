@@ -22,12 +22,14 @@ class Store(MemoryStore):
     broken = False
     hanging: str | None = None  # room whose saves never end
 
-    async def save(self, room: dict[str, Any], log: dict[str, Any] | None) -> None:
+    async def save(
+        self, room: dict[str, Any], log: dict[str, Any] | None, number: int | None = None
+    ) -> None:
         if self.broken:
             raise RuntimeError("storage gone")
         if room["code"] == self.hanging:
             await asyncio.Event().wait()
-        await super().save(room, log)
+        await super().save(room, log, number)
 
 
 class Phone:

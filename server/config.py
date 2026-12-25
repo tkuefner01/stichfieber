@@ -16,6 +16,9 @@ class Settings:
     idle_seconds: float = 1800.0  # E-47: pause rooms without human action
     idle_check_seconds: float = 30.0
     rooms_per_hour: int = 60  # E-65: new rooms, all devices together
+    leader_seconds: float = 2.0  # E-67: how often the leading server looks for a new one
+    handover_seconds: float = 6.0  # E-67: wait this long for the old server, then take over
+    instance: str = "lokal"  # Cloud Run revision
     stats_seconds: float = 600.0  # E-62: add the usage counters to the store
     # Test mode for the browser tests only (E-59); refused on Cloud Run.
     seed: int | None = None
@@ -65,5 +68,6 @@ def load_settings() -> Settings:
         smtp_user=_optional("SMTP_USER"),
         smtp_password=_optional("SMTP_PASSWORD"),
         contact_to=_optional("KONTAKT_AN"),
+        instance=os.environ.get("K_REVISION") or "lokal",
         on_cloud_run=bool(os.environ.get("K_SERVICE")),
     )

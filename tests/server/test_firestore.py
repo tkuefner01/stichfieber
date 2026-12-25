@@ -18,6 +18,7 @@ from fastapi.testclient import TestClient
 
 from server.app import create_app
 from server.config import Settings
+from server.store import Superseded
 from server.store_firestore import FirestoreStore
 from tests.server.conftest import Device, FakeClock
 from tests.server.game_helpers import play_until, setup_game, sync
@@ -55,6 +56,39 @@ def test_store_roundtrip() -> None:
         assert [a["art"] for a in await store.actions("ABCD")] != []
         await store.delete("ABCD")
         assert await store.load_all() == []
+
+    asyncio.run(scenario())
+
+
+def test_only_the_leading_server_writes() -> None:  # E-67
+    async def scenario() -> None:
+        name = project()
+        old, new = FirestoreStore(name), FirestoreStore(name)
+        room = {"code": "ABCD", "updated_at": 1.0}
+        assert await old.claim("a") == 1
+        await old.save(room, {"art": "x"}, 1)
+        assert await old.leadership() == (1, 0)
+        assert await new.claim("b") == 2
+        with pytest.raises(Superseded):
+            await old.save({**room, "updated_at": 9.0}, None, 1)
+        with pytest.raises(Superseded):
+            await old.delete("ABCD", 1)
+        assert await new.load_all() == [room]
+        await old.release(1)
+        assert await new.leadership() == (2, 1)
+        await new.save({**room, "updated_at": 2.0}, None, 2)
+        await new.delete("ABCD", 2)
+        assert await new.load_all() == []
+
+    asyncio.run(scenario())
+
+
+def test_two_servers_claim_at_the_same_time() -> None:  # E-67
+    async def scenario() -> None:
+        name = project()
+        stores = [FirestoreStore(name) for _ in range(4)]
+        numbers = await asyncio.gather(*(s.claim(str(i)) for i, s in enumerate(stores)))
+        assert sorted(numbers) == [1, 2, 3, 4]
 
     asyncio.run(scenario())
 
