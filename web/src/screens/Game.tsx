@@ -31,7 +31,7 @@ export function TurnStatus({ parts }: { parts: StatusParts }) {
   return (
     <span class="zug">
       {parts.name && <b>{parts.name}</b>}
-      {parts.name ? " " : ""}
+      {parts.name && !parts.rest.startsWith("'") ? " " : ""}
       {parts.rest}
     </span>
   );

@@ -513,7 +513,7 @@
   box-shadow: 0 0 0 6px var(--accent);
 }
 [data-design="klar"] .platz small {
-  grid-column: 1;
+  grid-column: 1 / -1; /* full width: "0 tricks, First player" */
   margin: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -522,7 +522,7 @@
   line-height: 24px;
 }
 [data-design="klar"] .platz .sf-fieber {
-  grid-area: 1 / 2 / span 2;
+  grid-area: 1 / 2;
   width: auto;
 }
 [data-design="klar"] .platz .sf-fieber .stand {

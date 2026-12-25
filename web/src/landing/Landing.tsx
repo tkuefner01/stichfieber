@@ -1,6 +1,6 @@
 // Landing page, imprint, privacy policy and contact form under /, /impressum, /datenschutz
 // and /kontakt (E-52, E-57).
-import { useEffect, useState } from "preact/hooks";
+import { useEffect, useLayoutEffect, useState } from "preact/hooks";
 import { Card } from "../components/Card";
 import { Thermometer } from "../components/Thermometer";
 import { Wordmark } from "../components/Wordmark";
@@ -26,7 +26,7 @@ export function pageFor(path: string): Page {
 
 export function LandingApp({ path }: { path: string }) {
   const page = pageFor(path);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const titles = { impressum: t.imprint.title, datenschutz: t.privacy.title, kontakt: t.contact.title };
     document.title = page === "start" ? L.title : `${titles[page]} – ${t.appName}`;
   }, [page]);

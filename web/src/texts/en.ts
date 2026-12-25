@@ -106,14 +106,14 @@ export const en: Texts = {
   game: {
     round: (n) => `Round ${n}`,
     yourTurn: "It's your turn!",
-    turnRest: "is up", // E-61
+    turnRest: "'s turn", // E-61: joined to the name without a space
     pointsWord: (n) => (n === 1 ? "point" : "points"),
     skipPause: "Go to scoring",
     thinkingRest: "is thinking …",
     trumpWaitRest: "is choosing trump …",
     exchangeWaitRest: "is swapping …",
     playWaitRest: "is playing …",
-    waitingRest: "is up …",
+    waitingRest: "'s turn …",
     trickTaken: "takes it",
     trickTakenLeads: "takes it · leads …",
     standIn: (name) => `Computer is playing for ${name} …`,
@@ -124,7 +124,7 @@ export const en: Texts = {
     standingIn: "Computer is playing",
     computer: "Computer",
     dealer: "Dealer",
-    first: "First",
+    first: "First player",
     out: "sits out",
     tricks,
     board: "Table",
@@ -164,7 +164,7 @@ export const en: Texts = {
   },
 
   scoring: {
-    title: (n) => `Scoring round ${n}`,
+    title: (n) => `Round ${n} scores`,
     player: "Player",
     tricks: "Tricks",
     delta: "Points",
@@ -217,13 +217,13 @@ export const en: Texts = {
     soundOff: "off",
     soundTest: "Test sound",
     language: "Language",
-    languageSystem: "like phone",
+    languageSystem: "Same as phone",
     motion: "Animations",
-    motionSystem: "like phone",
+    motionSystem: "Same as phone",
     motionOn: "on",
     motionOff: "off",
     theme: "Appearance",
-    themeSystem: "like phone (light or dark)",
+    themeSystem: "Same as phone (light or dark)",
     themes: {
       creme: "Cream",
       dunkel: "Dark",
