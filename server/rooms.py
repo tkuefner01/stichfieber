@@ -54,6 +54,7 @@ IDLE_SECONDS = 30 * 60.0  # E-47
 SAVE_SECONDS = 8.0  # E-65: a save that takes longer counts as failed
 RETRY_SECONDS = 2.0  # E-65: next try of a computer or default move that could not be stored
 SEND_SECONDS = 5.0  # E-65: a device that takes no data for this long is disconnected
+RECENT_NAMES = 20  # E-66: computer names not given again so soon
 MAX_ROOMS = 300  # E-65: open rooms at the same time
 ROOMS_PER_HOUR = 60  # E-65: new rooms, all devices together
 
@@ -156,6 +157,9 @@ class RoomManager:
         self.clock = clock
         self.stats = stats or Stats(clock)  # E-62
         self.rng = rng if rng is not None else secrets.SystemRandom()  # E-20
+        # E-66: a generator of its own, so names never change the cards of a seeded game (E-59)
+        self._name_rng = random.Random(0) if rng is not None else secrets.SystemRandom()
+        self._recent_names: deque[str] = deque(maxlen=RECENT_NAMES)
         self.turn_seconds = turn_seconds
         self.continue_seconds = continue_seconds
         self.computer_seconds = computer_seconds
@@ -407,11 +411,14 @@ class RoomManager:
             raise ActionError("spiel_laeuft")
         if len(room.members) >= MAX_PLAYERS:
             raise ActionError("raum_voll")
-        if any(m.nickname.casefold() == nickname.casefold() for m in room.members):
+        same = next((m for m in room.members if m.nickname.casefold() == nickname.casefold()), None)
+        if same is not None and not same.computer:
             raise ActionError("spitzname_vergeben")
         token = new_token()
         member = Member(new_member_id(), nickname, hash_token(token))
         before = checkpoint(room)
+        if same is not None:
+            same.nickname = self._computer_name(room)  # E-66: a computer gives way to a human
         room.members.append(member)
         room.version += 1
         try:
@@ -584,16 +591,21 @@ class RoomManager:
         member.away = True
 
     def _add_computer(self, room: Room) -> None:
-        """Add a computer opponent with a free name (E-41)."""
+        """Add a computer opponent with a free name (E-41, E-66)."""
         if room.game is not None:
             raise ActionError("falsche_phase")
         if len(room.members) >= MAX_PLAYERS:
             raise ActionError("raum_voll")
+        room.members.append(Member(new_member_id(), self._computer_name(room), "", computer=True))
+
+    def _computer_name(self, room: Room) -> str:
+        """Drawn by lot from the names free in this room, recently given ones last (E-66)."""
         taken = {m.nickname.casefold() for m in room.members}
         names = [n.strip() for n in text("computer_namen").split(",")]
-        names += [f"Computer {i}" for i in range(1, MAX_PLAYERS + 1)]
-        name = next(n for n in names if n.casefold() not in taken)
-        room.members.append(Member(new_member_id(), name, "", computer=True))
+        free = [n for n in names if n.casefold() not in taken]
+        name = self._name_rng.choice([n for n in free if n not in self._recent_names] or free)
+        self._recent_names.append(name)
+        return name
 
     def _start(self, room: Room) -> list[Event]:
         if room.game is not None:

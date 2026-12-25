@@ -9,8 +9,12 @@ from typing import Any
 from fastapi.testclient import TestClient
 
 from server.codec import room_from_json, room_to_json
+from server.rooms import RECENT_NAMES
+from server.texts import text
 from tests.server.conftest import Device, FakeClock, create_room, manager_of
 from tests.server.game_helpers import assert_no_leak, choose
+
+NAMES = text("computer_namen").split(",")
 
 
 def tick(client: TestClient) -> None:
@@ -35,7 +39,9 @@ def test_host_adds_and_removes_computers(client: TestClient) -> None:
     with contextlib.ExitStack() as stack:
         _, anna = host_with_computers(client, stack, 2)
         players = anna.view["spieler"]
-        assert [p["spitzname"] for p in players] == ["Anna", "Kalle", "Rosi"]
+        names = [p["spitzname"] for p in players]
+        assert names[0] == "Anna"
+        assert len(set(names)) == 3 and set(names[1:]) <= set(NAMES)
         assert [p["computer"] for p in players] == [False, True, True]
         assert all(p["verbunden"] for p in players[1:])
         assert anna.view["gastgeber_aktionen"]["start"] is True
@@ -44,17 +50,38 @@ def test_host_adds_and_removes_computers(client: TestClient) -> None:
         version = anna.view["version"]
         anna.act("entfernen", {"spieler": players[1]["id"]})
         view = anna.until_view(version + 1)
-        assert [p["spitzname"] for p in view["spieler"]] == ["Anna", "Rosi"]
+        assert [p["spitzname"] for p in view["spieler"]] == ["Anna", names[2]]
 
 
-def test_computer_names_skip_taken_nicknames(client: TestClient) -> None:
-    room = create_room(client, "Kalle")
-    with client.websocket_connect("/ws") as ws:
-        host = Device(ws)
-        host.hello(room["raum"], rolle="spieler", token=room["token"])
-        host.act("computer_hinzufuegen")
-        view = host.until_view(host.view["version"] + 1)
-        assert [p["spitzname"] for p in view["spieler"]] == ["Kalle", "Rosi"]
+def test_computer_names_are_short_and_differ() -> None:
+    assert len(NAMES) == len({n.casefold() for n in NAMES}) == 40
+    assert max(len(n) for n in NAMES) <= 6  # fits the narrow columns of E-63
+
+
+def test_computer_names_do_not_repeat_soon(client: TestClient) -> None:
+    """E-66: over several rooms no name comes back among the last 20."""
+    given: list[str] = []
+    for _ in range(12):
+        with contextlib.ExitStack() as stack:
+            _, anna = host_with_computers(client, stack, 4)
+            given += [p["spitzname"] for p in anna.view["spieler"][1:]]
+    for i, name in enumerate(given):
+        assert name not in given[max(0, i - RECENT_NAMES) : i]
+    assert given[:4] != NAMES[:4]  # drawn by lot, not in the order of the list
+
+
+def test_computer_gives_its_name_to_a_human(client: TestClient) -> None:
+    with contextlib.ExitStack() as stack:
+        room, anna = host_with_computers(client, stack, 2)
+        before = [p["spitzname"] for p in anna.view["spieler"]]
+        human = Device(stack.enter_context(client.websocket_connect("/ws")))
+        view = human.hello(room["raum"], rolle="spieler", spitzname=before[1].upper())
+        names = [p["spitzname"] for p in view["spieler"]]
+        assert names[0] == "Anna" and names[2:] == [before[2], before[1].upper()]
+        assert names[1] in NAMES and names[1] not in before
+        other = Device(stack.enter_context(client.websocket_connect("/ws")))
+        refused = other.hello(room["raum"], rolle="spieler", spitzname="anna")
+        assert refused["code"] == "spitzname_vergeben"
 
 
 def test_only_host_adds_computers_and_room_limit(client: TestClient) -> None:
