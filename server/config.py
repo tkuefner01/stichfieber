@@ -15,6 +15,7 @@ class Settings:
     cleanup_seconds: float = 600.0
     idle_seconds: float = 1800.0  # E-47: pause rooms without human action
     idle_check_seconds: float = 30.0
+    rooms_per_hour: int = 60  # E-65: new rooms, all devices together
     stats_seconds: float = 600.0  # E-62: add the usage counters to the store
     # Test mode for the browser tests only (E-59); refused on Cloud Run.
     seed: int | None = None

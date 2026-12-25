@@ -2,6 +2,8 @@
   "ungueltig": "Die Nachricht konnte nicht verstanden werden.",
   "veraltet": "Der Spielstand hat sich inzwischen geändert.",
   "zu_viele_nachrichten": "Zu viele Nachrichten – bitte kurz warten.",
+  "speichern_fehlgeschlagen": "Das konnte gerade nicht gespeichert werden. Bitte noch einmal versuchen.",
+  "zu_viele_raeume": "Gerade werden zu viele Räume angelegt. Bitte versuch es in ein paar Minuten noch einmal.",
   "raum_unbekannt": "Diesen Raum gibt es nicht.",
   "token_ungueltig": "Dein Platz wurde nicht gefunden. Bitte neu beitreten.",
   "raum_voll": "Der Raum ist voll (höchstens 5 Spieler).",

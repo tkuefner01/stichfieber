@@ -1,17 +1,21 @@
 """Room management: lobby, actions, timers (R-15, E-19), persistence and broadcasting.
 
 The manager is transport-agnostic: connections are objects with an async ``send``.
-Every accepted change is stored before any device is notified (Konzept Abschnitt 9).
+Every accepted change is stored before any device is notified (Konzept Abschnitt 9); if it
+cannot be stored it is taken back (E-65). Rooms never wait for each other.
 """
 
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import logging
 import random
 import secrets
+from collections import deque
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, fields, replace
+from functools import partial
 from typing import Any, Protocol
 
 from engine.actions import Action, Continue
@@ -20,7 +24,7 @@ from engine.defaults import default_action
 from engine.events import Event, GameWon, RoundScored, TrickWon
 from engine.game import apply, new_game
 from engine.rules import RuleViolation
-from engine.state import MAX_PLAYERS, MIN_PLAYERS, START_POINTS, Phase
+from engine.state import MAX_PLAYERS, MIN_PLAYERS, START_POINTS, GameState, Phase
 from server.codec import room_from_json, room_to_json
 from server.codes import hash_token, new_member_id, new_room_code, new_token, token_matches
 from server.model import LastTrick, Member, Room
@@ -33,6 +37,7 @@ from server.protocol import (
     parse_order,
     to_engine_action,
 )
+from server.ratelimit import TokenBucket
 from server.stats import Stats, design_counter, duration_counter
 from server.store import RoomStore
 from server.texts import text
@@ -46,6 +51,11 @@ COMPUTER_SECONDS = 1.5  # E-43
 COMPUTER_AFTER_TRICK_SECONDS = 2.5  # E-43: let the trick winner banner (E-40) finish
 ROOM_TTL_SECONDS = 12 * 3600.0  # Konzept Abschnitt 8
 IDLE_SECONDS = 30 * 60.0  # E-47
+SAVE_SECONDS = 8.0  # E-65: a save that takes longer counts as failed
+RETRY_SECONDS = 2.0  # E-65: next try of a computer or default move that could not be stored
+SEND_SECONDS = 5.0  # E-65: a device that takes no data for this long is disconnected
+MAX_ROOMS = 300  # E-65: open rooms at the same time
+ROOMS_PER_HOUR = 60  # E-65: new rooms, all devices together
 
 TIMED_PHASES = {Phase.TRUMPF, Phase.TAUSCHEN, Phase.ENTSCHEIDEN, Phase.STICHE}
 HOST_ACTIONS = {
@@ -77,6 +87,7 @@ class Client:
     member_id: str | None
     is_host: bool  # tables only: holds the host token; phones are checked by member id
     design: str | None = None  # E-62: counted when a game starts
+    stuck: bool = False  # E-65: takes no data any more
 
 
 def is_host(room: Room, client: Client) -> bool:
@@ -91,6 +102,21 @@ class ActionError(Exception):
         super().__init__(code)
         self.code = code
         self.rule = rule
+
+
+class StoreUnavailable(ActionError):
+    """The change could not be stored (E-65); it was taken back or must be."""
+
+    def __init__(self) -> None:
+        super().__init__("speichern_fehlgeschlagen")
+
+
+def checkpoint(room: Room) -> dict[str, Any]:
+    """The room's current values; the game itself is immutable and need not be copied."""
+    values = {f.name: getattr(room, f.name) for f in fields(room)}
+    values["members"] = [replace(m) for m in room.members]
+    values["processed_actions"] = deque(room.processed_actions, room.processed_actions.maxlen)
+    return values
 
 
 @dataclass
@@ -108,6 +134,7 @@ class _Outcome:
     close_reason: str | None = None  # room closed
     removed: str | None = None  # member removed from the lobby
     table_host_token: str | None = None  # host role passed to the table devices (E-46)
+    counts: list[str] = field(default_factory=list)  # E-62: counted once the change is stored
 
 
 class RoomManager:
@@ -123,6 +150,7 @@ class RoomManager:
         idle_seconds: float = IDLE_SECONDS,
         start_points: int = START_POINTS,
         stats: Stats | None = None,
+        rooms_per_hour: int = ROOMS_PER_HOUR,
     ) -> None:
         self.store = store
         self.clock = clock
@@ -137,6 +165,8 @@ class RoomManager:
         self.rooms: dict[str, Room] = {}
         self.clients: dict[str, list[Client]] = {}
         self._locks: dict[str, asyncio.Lock] = {}
+        self._moves: dict[str, asyncio.Task[None]] = {}  # rooms with a timed move under way
+        self._new_rooms = TokenBucket(rooms_per_hour / 3600, rooms_per_hour, clock)
 
     # ----------------------------------------------------------------- helpers
 
@@ -145,7 +175,17 @@ class RoomManager:
 
     async def _save(self, room: Room, entry: dict[str, Any] | None) -> None:
         room.updated_at = self.clock()
-        await self.store.save(room_to_json(room), entry)
+        try:
+            async with asyncio.timeout(SAVE_SECONDS):
+                await self.store.save(room_to_json(room), entry)
+        except Exception as err:
+            log.exception("room not stored room=%s version=%s", room.code, room.version)
+            raise StoreUnavailable from err
+
+    def _take_back(self, room: Room, before: dict[str, Any]) -> None:
+        for name, value in before.items():
+            setattr(room, name, value)
+        self._refresh_connected(room)
 
     def _set_deadline(self, room: Room) -> None:
         game = room.game
@@ -171,17 +211,34 @@ class RoomManager:
         return {"typ": "sicht", **view}
 
     async def _send(self, client: Client, message: dict[str, Any]) -> None:
+        if client.stuck:
+            return
         try:
-            await client.connection.send(message)
+            async with asyncio.timeout(SEND_SECONDS):
+                await client.connection.send(message)
+        except TimeoutError:
+            client.stuck = True  # its connection is closed; it comes back by itself
+            log.info("device stuck room=%s member=%s", client.room_code, client.member_id)
+            await self._close(client)
         except Exception:  # connection gone; it will be cleaned up on disconnect
             log.debug("send failed room=%s member=%s", client.room_code, client.member_id)
 
+    async def _close(self, client: Client) -> None:
+        with contextlib.suppress(TimeoutError):
+            async with asyncio.timeout(SEND_SECONDS):
+                await client.connection.close()
+
     async def _broadcast(self, room: Room, events: list[Event], standard: bool) -> None:
         messages = [event_message(e, room.version, standard) for e in events]
-        for client in list(self.clients.get(room.code, [])):
+
+        async def tell(client: Client) -> None:
+            view = self.view_for(room, client)
             for message in messages:
                 await self._send(client, message)
-            await self._send(client, self.view_for(room, client))
+            await self._send(client, view)
+
+        # Side by side: a slow phone does not keep the others waiting (E-65).
+        await asyncio.gather(*(tell(c) for c in list(self.clients.get(room.code, []))))
 
     def _refresh_connected(self, room: Room) -> None:
         clients = self.clients.get(room.code, [])
@@ -193,20 +250,28 @@ class RoomManager:
     # ----------------------------------------------------------------- rooms
 
     async def create_room(self, role: str, nickname: str | None) -> Created:
+        if role == "spieler" and not nickname:
+            raise ActionError("ungueltig")
+        if len(self.rooms) >= MAX_ROOMS or not self._new_rooms.allow():
+            log.warning("too many rooms open=%d", len(self.rooms))
+            raise ActionError("zu_viele_raeume")
         host_token = new_token()
         code = new_room_code(set(self.rooms))
         room = Room(code=code, host_token_hash=hash_token(host_token), host_member_id=None)
         room.active_at = self.clock()
         member_token = member_id = None
         if role == "spieler":
-            if not nickname:
-                raise ActionError("ungueltig")
+            assert nickname
             member_token = new_token()
             member_id = new_member_id()
             room.members.append(Member(member_id, nickname, hash_token(member_token)))
             room.host_member_id = member_id
         self.rooms[code] = room
-        await self._save(room, {"art": "raum_angelegt"})
+        try:
+            await self._save(room, {"art": "raum_angelegt"})
+        except StoreUnavailable:
+            del self.rooms[code]
+            raise
         self.stats.count("raum_erstellt")
         log.info("room created room=%s", code)
         return Created(room, host_token, member_token, member_id)
@@ -238,8 +303,14 @@ class RoomManager:
         now = self.clock()
         stale = [c for c, r in self.rooms.items() if now - r.updated_at > ROOM_TTL_SECONDS]
         for code in stale:
-            await self._close_room(self.rooms[code], "raum_geschlossen")
+            async with self._lock(code):
+                if (room := self.rooms.get(code)) is not None:
+                    await self._close_room(room, "raum_geschlossen")
         return stale
+
+    def _count(self, names: list[str]) -> None:
+        for name in names:
+            self.stats.count(name)
 
     def _count_closed(self, room: Room) -> None:
         if room.games_started == 0:
@@ -265,10 +336,14 @@ class RoomManager:
         self._count_closed(room)
         room.closed = True
         self.rooms.pop(room.code, None)
-        await self.store.delete(room.code)
+        self._locks.pop(room.code, None)
+        try:
+            await self.store.delete(room.code)
+        except Exception:  # the devices are told anyway; load() drops the rest after 12 hours
+            log.exception("room not deleted room=%s", room.code)
         for client in self.clients.pop(room.code, []):
             await self._send(client, error_message(reason, text(reason)))
-            await client.connection.close()
+            await self._close(client)
         log.info("room closed room=%s", room.code)
 
     # ----------------------------------------------------------------- connections
@@ -279,6 +354,8 @@ class RoomManager:
         if room is None:
             raise ActionError("raum_unbekannt")
         async with self._lock(room.code):
+            if room.closed:
+                raise ActionError("raum_unbekannt")
             host_token = token_matches(hallo.gastgeber_token, room.host_token_hash)
             new_member_token: str | None = None
             member: Member | None = None
@@ -334,9 +411,14 @@ class RoomManager:
             raise ActionError("spitzname_vergeben")
         token = new_token()
         member = Member(new_member_id(), nickname, hash_token(token))
+        before = checkpoint(room)
         room.members.append(member)
         room.version += 1
-        await self._save(room, {"art": "beitritt", "spieler": member.id})
+        try:
+            await self._save(room, {"art": "beitritt", "spieler": member.id})
+        except StoreUnavailable:
+            self._take_back(room, before)  # the phone tries again by itself
+            raise
         return member, token
 
     async def disconnect(self, client: Client) -> None:
@@ -357,6 +439,11 @@ class RoomManager:
             await self._send(client, error_message("raum_geschlossen", text("raum_geschlossen")))
             return
         async with self._lock(room.code):
+            if room.closed:
+                await self._send(
+                    client, error_message("raum_geschlossen", text("raum_geschlossen"))
+                )
+                return
             if aktion.id in room.processed_actions:
                 await self._send(client, self.view_for(room, client))  # duplicate: ignore
                 return
@@ -366,16 +453,22 @@ class RoomManager:
                 )
                 await self._send(client, self.view_for(room, client))
                 return
+            before = checkpoint(room)
             try:
-                outcome = self._perform(room, client, aktion)
+                with self.stats.hold() as counts:
+                    outcome = self._perform(room, client, aktion)
+                outcome.counts = counts
+                room.processed_actions.append(aktion.id)
+                room.active_at = self.clock()
+                await self._commit(room, outcome, standard=False)
             except ActionError as err:
                 await self._send(
                     client, error_message(err.code, text(err.code), err.rule, aktion.id)
                 )
+                if isinstance(err, StoreUnavailable):
+                    self._take_back(room, before)
+                    await self._send(client, self.view_for(room, client))
                 return
-            room.processed_actions.append(aktion.id)
-            room.active_at = self.clock()
-            await self._commit(room, outcome, standard=False)
 
     def _perform(self, room: Room, client: Client, aktion: Aktion) -> _Outcome:
         art = aktion.art
@@ -544,6 +637,7 @@ class RoomManager:
             "zeit": self.clock(),
         }
         await self._save(room, entry)  # store before anybody is notified
+        self._count(outcome.counts)
         if outcome.table_host_token is not None:
             message = {"typ": "gastgeber", "gastgeber_token": outcome.table_host_token}
             for client in list(self.clients.get(room.code, [])):
@@ -554,34 +648,58 @@ class RoomManager:
                 if client.member_id == outcome.removed:
                     await self._send(client, error_message("entfernt", text("entfernt")))
                     self.clients[room.code].remove(client)
-                    await client.connection.close()
+                    await self._close(client)
         await self._broadcast(room, outcome.events, standard)
 
     # ----------------------------------------------------------------- timer
 
+    def _due(self, room: Room) -> bool:
+        if room.closed or room.deadline is None or room.game is None:
+            return False
+        # E-47: nobody watches, nothing moves
+        return room.deadline <= self.clock() and bool(self.clients.get(room.code))
+
+    def start_moves(self) -> None:
+        """Start the due moves without waiting for them: no room holds up another (E-65)."""
+        for code, room in list(self.rooms.items()):
+            if code not in self._moves and self._due(room):
+                task = asyncio.create_task(self._timed_move(room))
+                self._moves[code] = task
+                task.add_done_callback(partial(self._move_done, code))
+
+    def _move_done(self, code: str, _: asyncio.Task[None]) -> None:
+        self._moves.pop(code, None)
+
+    async def finish_moves(self) -> None:
+        """Wait until the moves under way are stored (shutdown)."""
+        await asyncio.gather(*list(self._moves.values()), return_exceptions=True)
+
     async def tick(self) -> None:
         """Make the default move (R-15) or continue (E-19) where the deadline has passed."""
-        now = self.clock()
-        for room in list(self.rooms.values()):
-            if room.deadline is None or room.deadline > now or room.game is None:
-                continue
-            if not self.clients.get(room.code):
-                continue  # E-47: nobody watches, nothing moves
-            async with self._lock(room.code):
-                if room.deadline is None or room.deadline > now or room.game is None:
-                    continue
-                game = room.game
-                if room.computer_to_act:
-                    await self._computer_move(room)
-                    continue
-                action = Continue() if game.phase is Phase.WERTUNG else default_action(game)
-                if action is None:
+        self.start_moves()
+        await self.finish_moves()
+
+    async def _timed_move(self, room: Room) -> None:
+        async with self._lock(room.code):
+            game = room.game
+            if game is None or not self._due(room):
+                return
+            before = checkpoint(room)
+            standard = not room.computer_to_act
+            try:
+                with self.stats.hold() as counts:
+                    outcome = self._timed_outcome(room, game)
+                if outcome is None:
                     room.deadline = None
-                    continue
-                entry = {"art": "standardzug", "spieler": None, "daten": repr(action)}
-                outcome = _Outcome(events=self._apply(room, action), log=entry)
-                log.info("default move room=%s seat=%s", room.code, game.to_act)
-                await self._commit(room, outcome, standard=True)
+                    return
+                outcome.counts = counts
+                await self._commit(room, outcome, standard=standard)
+            except Exception as err:  # taken back and tried again soon
+                if not isinstance(err, StoreUnavailable):
+                    log.exception("timed move failed room=%s", room.code)
+                self._take_back(room, before)
+                room.deadline = self.clock() + RETRY_SECONDS
+                return
 
     async def pause_idle(self) -> list[str]:
         """Disconnect every device of rooms without human action for a while (E-47).
@@ -596,19 +714,27 @@ class RoomManager:
             async with self._lock(code):
                 for client in self.clients.pop(code, []):
                     await self._send(client, error_message("pausiert", text("pausiert")))
-                    await client.connection.close()
+                    await self._close(client)
                 self._refresh_connected(room)
             paused.append(code)
             self.stats.count("raum_pausiert")
             log.info("room paused room=%s", code)
         return paused
 
-    async def _computer_move(self, room: Room) -> None:
-        """The computer opponent to act makes its move (E-41 to E-43)."""
-        game = room.game
-        assert game is not None and game.to_act is not None
-        seat = game.to_act
-        action = bot_action(SeatKnowledge.from_state(game, seat), self.rng)
-        entry = {"art": "computer", "spieler": room.members[seat].id, "daten": repr(action)}
-        outcome = _Outcome(events=self._apply(room, action), log=entry)
-        await self._commit(room, outcome, standard=False)
+    def _timed_outcome(self, room: Room, game: GameState) -> _Outcome | None:
+        """The computer opponent's move (E-41 to E-43), or the default move for a human."""
+        if room.computer_to_act:
+            assert game.to_act is not None
+            action = bot_action(SeatKnowledge.from_state(game, game.to_act), self.rng)
+            entry: dict[str, Any] = {
+                "art": "computer",
+                "spieler": room.members[game.to_act].id,
+                "daten": repr(action),
+            }
+            return _Outcome(events=self._apply(room, action), log=entry)
+        default = Continue() if game.phase is Phase.WERTUNG else default_action(game)
+        if default is None:
+            return None
+        log.info("default move room=%s seat=%s", room.code, game.to_act)
+        entry = {"art": "standardzug", "spieler": None, "daten": repr(default)}
+        return _Outcome(events=self._apply(room, default), log=entry)

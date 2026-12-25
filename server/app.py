@@ -19,6 +19,7 @@ from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Resp
 from fastapi.staticfiles import StaticFiles
 from pydantic import ValidationError
 from starlette.datastructures import Headers
+from starlette.middleware.gzip import GZipMiddleware
 from starlette.types import Scope
 
 from engine.state import START_POINTS
@@ -65,7 +66,18 @@ class GameFiles(StaticFiles):
     async def get_response(self, path: str, scope: Scope) -> Response:
         if path == ".":
             self.opened(scope)
-        return await super().get_response(path, scope)
+        response = await super().get_response(path, scope)
+        response.headers["cache-control"] = cache_control(path)
+        return response
+
+
+def cache_control(path: str) -> str:
+    """E-65: file names under assets/ carry a hash of their content and never change."""
+    if path.startswith("assets/"):
+        return "public, max-age=31536000, immutable"
+    if path.startswith("fonts/"):
+        return "public, max-age=2592000"
+    return "no-cache"  # ask every time; unchanged files are answered with 304
 
 
 class WebSocketConnection:
@@ -136,11 +148,15 @@ def create_app(
         idle_seconds=settings.idle_seconds,
         start_points=settings.start_points or START_POINTS,
         stats=stats,
+        rooms_per_hour=settings.rooms_per_hour,
         **timing,
     )
 
     async def forget_contact_addresses() -> None:
         contact_limiter.forget_expired()
+
+    async def start_moves() -> None:
+        manager.start_moves()
 
     async def flush_stats() -> None:
         await stats.flush(manager.store)
@@ -150,7 +166,7 @@ def create_app(
         await manager.load()
         tasks = []
         if background:
-            tasks.append(asyncio.create_task(_every(settings.tick_seconds, manager.tick)))
+            tasks.append(asyncio.create_task(_every(settings.tick_seconds, start_moves)))
             tasks.append(asyncio.create_task(_every(settings.cleanup_seconds, manager.cleanup)))
             tasks.append(
                 asyncio.create_task(_every(settings.tick_seconds, forget_contact_addresses))
@@ -162,9 +178,11 @@ def create_app(
         yield
         for task in tasks:
             task.cancel()
+        await manager.finish_moves()
         await flush_stats()
 
     app = FastAPI(title="Stichfieber", lifespan=lifespan)
+    app.add_middleware(GZipMiddleware, minimum_size=1000)  # E-65; leaves WebSockets alone
     app.state.manager = manager
     app.state.contact_limiter = contact_limiter
 
@@ -179,7 +197,8 @@ def create_app(
         try:
             created = await manager.create_room(body.rolle, body.spitzname)
         except ActionError as err:
-            return JSONResponse(error_message(err.code, text(err.code)), status_code=400)
+            status = {"zu_viele_raeume": 429, "speichern_fehlgeschlagen": 503}.get(err.code, 400)
+            return JSONResponse(error_message(err.code, text(err.code)), status_code=status)
         return JSONResponse(
             {
                 "raum": created.room.code,
@@ -262,7 +281,8 @@ def create_app(
             pass
         finally:
             if client is not None:
-                await manager.disconnect(client)
+                # Tell the others even if this connection is being torn down meanwhile.
+                await asyncio.shield(manager.disconnect(client))
 
     # E-52, E-57: landing page, imprint, privacy policy and contact form share one page from
     # the web build; without a build (tests, API only) / still leads to the game (E-27).
@@ -279,7 +299,9 @@ def create_app(
     async def landing_page(request: Request) -> Response:
         count_page(request.url.path.strip("/") or "start", request.scope)
         if landing is not None and landing.is_file():
-            return FileResponse(landing, media_type="text/html")
+            return FileResponse(
+                landing, media_type="text/html", headers={"cache-control": "no-cache"}
+            )
         return RedirectResponse("/spiel/")
 
     if web_dist is not None and web_dist.is_dir():

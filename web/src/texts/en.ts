@@ -268,6 +268,8 @@ export const en: Texts = {
       ungueltig: "The message could not be understood.",
       veraltet: "The game has moved on in the meantime.",
       zu_viele_nachrichten: "Too many messages – please wait a moment.",
+      speichern_fehlgeschlagen: "That could not be saved just now. Please try again.",
+      zu_viele_raeume: "Too many rooms are being created right now. Please try again in a few minutes.",
       raum_unbekannt: "This room doesn't exist.",
       token_ungueltig: "Your seat was not found. Please join again.",
       raum_voll: "The room is full (5 players at most).",

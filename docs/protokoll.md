@@ -86,6 +86,8 @@ Fremde Hände, die verdeckten Karten des Ansagers (auch für ihn selbst bis zur 
 | `ungueltig` | – | Nachricht entspricht nicht dem Protokoll |
 | `veraltet` | – | Aktion beruht auf einer alten Version |
 | `zu_viele_nachrichten` | – | Rate-Limit überschritten |
+| `speichern_fehlgeschlagen` | – | Die Änderung konnte nicht gespeichert werden und wurde zurückgenommen (E-65); danach folgt die unveränderte Sicht. REST: 503 |
+| `zu_viele_raeume` | – | Nur REST `/api/raeume` (E-65): zu viele neue oder offene Räume, Antwort 429 |
 | `raum_unbekannt`, `token_ungueltig`, `raum_voll`, `spiel_laeuft` | – | Beitritt nicht möglich |
 | `spitzname_vergeben` | – | Spitzname im Raum schon vergeben |
 | `entfernt`, `raum_geschlossen` | – | Gastgeber hat den Spieler entfernt bzw. den Raum geschlossen; die Verbindung wird beendet |

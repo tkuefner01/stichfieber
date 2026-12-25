@@ -9,7 +9,8 @@ from __future__ import annotations
 import logging
 import re
 from collections import Counter
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 from datetime import datetime
 from typing import Protocol
 from zoneinfo import ZoneInfo
@@ -85,10 +86,26 @@ class Stats:
     def __init__(self, clock: Callable[[], float]) -> None:
         self.clock = clock
         self.pending: dict[str, Counter[str]] = {}  # day -> counts not stored yet
+        self._held: list[str] | None = None
+
+    @contextmanager
+    def hold(self) -> Iterator[list[str]]:
+        """Collect names instead of counting; for a change that may still be taken back (E-65).
+
+        Only around code without ``await``, otherwise counts of other rooms would be caught."""
+        held: list[str] = []
+        self._held = held
+        try:
+            yield held
+        finally:
+            self._held = None
 
     def count(self, name: str) -> None:
         if name not in COUNTERS:
             raise ValueError(f"unknown counter: {name}")
+        if self._held is not None:
+            self._held.append(name)
+            return
         day = datetime.fromtimestamp(self.clock(), TIMEZONE).date().isoformat()
         self.pending.setdefault(day, Counter())[name] += 1
 
