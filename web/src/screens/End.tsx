@@ -1,5 +1,6 @@
 import { Button } from "../components/Button";
 import { Medal } from "../components/Medal";
+import { PracticeHint } from "../components/PracticeHint";
 import { PlayerIcon } from "../components/StatusIcon";
 import { medalRanks, type Ranked } from "../lib/ranking";
 import type { PlayerInfo, View } from "../net/protocol";
@@ -69,17 +70,24 @@ export function End({ view, game }: { view: View; game: Game }) {
           ))}
         </ol>
       )}
+      <PracticeHint view={view} />
       <footer class="fuss breit">
-        {view.gastgeber_aktionen?.neues_spiel ? (
+        {view.uebung ? (
+          <Button kind="primaer" onClick={() => game.act("schliessen")} testId="uebung-fertig">
+            {t.practice.done}
+          </Button>
+        ) : view.gastgeber_aktionen?.neues_spiel ? (
           <Button kind="primaer" onClick={() => game.act("neues_spiel")} testId="neues-spiel">
             {t.end.newGame}
           </Button>
         ) : (
           <p class="warte">{t.end.waitHost(host)}</p>
         )}
-        <Button kind="leise" onClick={game.leave}>
-          {t.end.leave}
-        </Button>
+        {!view.uebung && (
+          <Button kind="leise" onClick={game.leave}>
+            {t.end.leave}
+          </Button>
+        )}
       </footer>
     </main>
   );

@@ -187,6 +187,7 @@ export class GameConnection {
       case "gastgeber": {
         const current = this.session;
         this.sessions.save({
+          ...current,
           room: this.join.room,
           token: current?.token ?? null,
           hostToken: message.gastgeber_token,
@@ -212,6 +213,7 @@ export class GameConnection {
   private remember(welcome: Welcome): void {
     const current = this.session;
     this.sessions.save({
+      ...current,
       room: welcome.raum,
       token: welcome.token ?? current?.token ?? null,
       hostToken: current?.hostToken ?? null,

@@ -83,6 +83,50 @@ export function viewOf(moment: Moment, options: { away?: boolean; table?: boolea
   } as View;
 }
 
+/** Every moment of a practice round (E-76): three players with long names, no time limit. */
+export function practiceMoments(): Record<string, View> {
+  const make = (moment: Moment, change: (v: View) => Partial<View> = () => ({})): View => {
+    const base = viewOf(moment, { away: false });
+    const first = base.spieler.slice(0, 3).map((p, i) => ({ ...p, computer: i > 0, geber: i === 2 }));
+    const three: View = {
+      ...base,
+      uebung: true,
+      frist: null,
+      spieler: first,
+      stich: base.stich.filter((c) => c.sitz < 3),
+      letzter_stich: base.letzter_stich && { ...base.letzter_stich, karten: base.letzter_stich.karten.filter((c) => c.sitz < 3) },
+      wertung: base.wertung && { ...base.wertung, sitze: base.wertung.sitze.slice(0, 3) },
+      punkte_regel: base.punkte_regel && { stich: -2, ohne_stich: 10 },
+      gastgeber_aktionen: { start: false, computer: false, weiter: moment === "wertung", neues_spiel: false, abbrechen: false, vertreten: [] },
+    };
+    return { ...three, ...change(three) };
+  };
+  const allow = (v: View, erlaubt: Partial<NonNullable<NonNullable<View["ich"]>["erlaubt"]>>, hand = v.ich!.hand) => ({
+    ich: { ...v.ich!, hand, erlaubt: { ...v.ich!.erlaubt!, ...erlaubt } },
+  });
+  const other = (v: View) => ({ am_zug: 1, ...allow(v, { trumpf: false, tauschen_max: null, entscheiden: null, karten: null }) });
+  const led = [{ sitz: 2, karte: "K-10" }];
+  return {
+    trumpf: make("trumpf"),
+    "trumpf andere": make("trumpf", other),
+    tauschen: make("tauschen"),
+    "tauschen ohne Stock": make("tauschen", (v) => allow(v, { tauschen_max: 0 })),
+    "tauschen andere": make("tauschen", other),
+    entscheiden: make("entscheiden", (v) => allow(v, { entscheiden: { aussetzen: true, regel: null } })),
+    "entscheiden gesperrt": make("entscheiden", (v) => allow(v, { entscheiden: { aussetzen: false, regel: "R-10" } })),
+    "entscheiden andere": make("entscheiden", other),
+    ausspielen: make("stich"),
+    bedienen: make("stiche"),
+    stechen: make("stiche", (v) => ({ stich: led, ...allow(v, { karten: ["H-A", "X-10"] }, ["H-A", "H-9", "X-10", "P-K"]) })),
+    abwerfen: make("stiche", (v) => ({ stich: led, ...allow(v, { karten: ["X-10", "P-K"] }, ["X-10", "P-K"]) })),
+    "stich andere": make("warten"),
+    aussetzen: make("warten", (v) => ({ spieler: v.spieler.map((p) => (p.sitz === 0 ? { ...p, aktiv: false } : p)), ...allow(v, {}, []) })),
+    wertung: make("wertung"),
+    "wertung ohne Stich": make("wertung", (v) => ({ wertung: { ...v.wertung!, sitze: v.wertung!.sitze.map((s) => (s.sitz === 0 ? { ...s, stiche: 0, punkte: 10 } : s)) } })),
+    ende: make("ende"),
+  };
+}
+
 export interface Stage {
   show: (view: View) => void;
   send: (message: object) => void;

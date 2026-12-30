@@ -1,6 +1,7 @@
 import { useState } from "preact/hooks";
 import { Button } from "../components/Button";
 import { Countdown } from "../components/Countdown";
+import { PracticeHint } from "../components/PracticeHint";
 import { PlayerIcon, StatusIcon } from "../components/StatusIcon";
 import { Thermometer } from "../components/Thermometer";
 import { TrumpIndicator } from "../components/TrumpIndicator";
@@ -26,6 +27,7 @@ export function Scoring({ view, game }: { view: View; game: Game }) {
     <main class="screen wertung" data-phase="wertung" data-version={view.version}>
       <h1 class="titel-2">{t.scoring.title(view.runde ?? 0)}</h1>
       {result && <TrumpIndicator suit={result.trumpf} small />}
+      <PracticeHint view={view} />
       {result?.alle_anderen_ausgesetzt && <p class="hinweis">{t.scoring.allOut}</p>}
       <button type="button" class="regel-link wie-gezaehlt" onClick={() => openRules("wertung")} data-testid="wie-gezaehlt">
         {t.help.howCounted}
@@ -88,7 +90,7 @@ export function Scoring({ view, game }: { view: View; game: Game }) {
       <footer class="fuss">
         {view.gastgeber_aktionen?.weiter ? (
           <Button kind="primaer" onClick={() => game.act("weiter")} testId="weiter">
-            {t.scoring.next}
+            {view.uebung ? t.practice.again : t.scoring.next}
             {deadline !== null && <Countdown key={deadline} deadline={deadline} />}
           </Button>
         ) : (
@@ -97,6 +99,11 @@ export function Scoring({ view, game }: { view: View; game: Game }) {
               {t.scoring.auto} <Countdown key={deadline} deadline={deadline} />
             </p>
           )
+        )}
+        {view.uebung && (
+          <Button onClick={() => game.act("schliessen")} testId="uebung-fertig">
+            {t.practice.done}
+          </Button>
         )}
       </footer>
     </main>

@@ -42,6 +42,8 @@ export function App() {
   const hash = useHash();
   const game = useGame();
   const [urlRoom] = useState(roomFromUrl);
+  // The address of a practice room (E-76) only serves a reload, it is no invitation.
+  const [invited] = useState(() => (sessions.load(urlRoom)?.practice ? "" : urlRoom));
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [rulesAt, setRulesAt] = useState<RuleSection | null>(null); // E-56: open rules sheet and its section
   useEffect(() => onOpenRules(setRulesAt), []);
@@ -68,10 +70,10 @@ export function App() {
 
   let screen;
   if (game.room === null || game.fatal) {
-    const resume = !urlRoom && !game.fatal ? sessions.lastRoom() : null;
+    const resume = !invited && !game.fatal ? sessions.lastRoom() : null;
     screen = (
       <Start
-        initialCode={game.fatal ? "" : urlRoom}
+        initialCode={game.fatal ? "" : invited}
         error={game.fatal ? errorText(game.fatal.code, game.fatal.text) : null}
         resume={resume?.token || resume?.role === "tisch" ? resume : null}
         onJoin={game.join}
@@ -139,6 +141,9 @@ export function App() {
 function gameActions(game: Game): GameAction[] {
   const view = game.view;
   if (!view || game.fatal) return [];
+  if (view.uebung) {
+    return [{ label: t.practice.end, confirm: t.practice.endConfirm, run: () => game.act("schliessen"), testId: "uebung-beenden" }];
+  }
   const actions: GameAction[] = [];
   const running = view.phase !== "lobby";
   if (running && view.ich && !view.ich.vertreten) {

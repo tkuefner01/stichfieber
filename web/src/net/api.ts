@@ -24,8 +24,9 @@ export class ApiError extends Error {
   }
 }
 
-export async function createRoom(nickname: string | null): Promise<CreatedRoom> {
-  const body = nickname ? { rolle: "spieler", spitzname: nickname } : { rolle: "tisch" };
+/** A player's room, a table's room (no nickname), or a practice room that starts at once (E-76). */
+export async function createRoom(nickname: string | null, practice = false): Promise<CreatedRoom> {
+  const body = nickname ? { rolle: practice ? "uebung" : "spieler", spitzname: nickname } : { rolle: "tisch" };
   const response = await fetch("/api/raeume", {
     method: "POST",
     headers: { "Content-Type": "application/json" },

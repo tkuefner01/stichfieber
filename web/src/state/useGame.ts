@@ -64,6 +64,18 @@ export function useGame(): Game {
     window.setTimeout(() => setToasts((items) => items.filter((i) => i.id !== id)), rule ? TOAST_RULE_MS : TOAST_MS);
   }, []);
 
+  /** Back to the start page; what is remembered about the room stays. */
+  const reset = useCallback(() => {
+    connection.current?.close();
+    connection.current = null;
+    viewRef.current = null;
+    setRoom(null);
+    setView(null);
+    setStatus(null);
+    setFatal(null);
+    history.replaceState(null, "", location.pathname);
+  }, []);
+
   const join = useCallback(
     (code: string, options: JoinOptions = {}) => {
       connection.current?.close();
@@ -104,7 +116,9 @@ export function useGame(): Game {
             if (sound) playSound(sound);
           },
           onError: (error) => {
-            if (conn.status === "beendet") setFatal(error);
+            // E-76: "Fertig" closes the practice room; that is no error.
+            if (error.code === "raum_geschlossen" && viewRef.current?.uebung) reset();
+            else if (conn.status === "beendet") setFatal(error);
             else if (error.code !== "veraltet" && error.code !== "pausiert") notify(errorText(error.code, error.text), "fehler", ruleSection(error.regel) ?? undefined);
           },
           onStatus: setStatus,
@@ -114,7 +128,7 @@ export function useGame(): Game {
       connection.current = conn;
       conn.connect();
     },
-    [notify],
+    [notify, reset],
   );
 
   const act = useCallback((art: ActionKind, daten: Record<string, unknown> = {}) => {
@@ -123,16 +137,10 @@ export function useGame(): Game {
 
   const disconnect = useCallback(
     (forget: boolean) => {
-      connection.current?.close();
-      connection.current = null;
+      reset();
       if (room && forget) sessions.forget(room);
-      setRoom(null);
-      setView(null);
-      setStatus(null);
-      setFatal(null);
-      history.replaceState(null, "", location.pathname);
     },
-    [room],
+    [room, reset],
   );
   const leave = useCallback(() => disconnect(true), [disconnect]);
   const home = useCallback(() => disconnect(false), [disconnect]);

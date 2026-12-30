@@ -6,6 +6,8 @@ export interface Session {
   hostToken: string | null;
   nickname: string | null;
   role?: Role; // missing in older sessions: "spieler" (E-33)
+  practice?: boolean; // E-76
+  before?: string; // the last room before a practice round; it comes back afterwards
 }
 
 export type Role = "spieler" | "tisch";
@@ -39,8 +41,11 @@ export class SessionStore {
   }
 
   forget(room: string): void {
+    const before = this.load(room)?.before;
     this.storage.removeItem(PREFIX + room.toUpperCase());
-    if (this.storage.getItem(LAST) === room.toUpperCase()) this.storage.removeItem(LAST);
+    if (this.storage.getItem(LAST) !== room.toUpperCase()) return;
+    if (before && this.load(before)) this.storage.setItem(LAST, before);
+    else this.storage.removeItem(LAST);
   }
 
   lastRoom(): Session | null {

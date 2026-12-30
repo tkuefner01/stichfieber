@@ -2,7 +2,7 @@
 // visible who is away? The game states come from here, so this takes seconds, not whole games.
 import { expect, test, type Page } from "@playwright/test";
 import { outside, smallTargets, smallText, violations } from "./measure";
-import { MOMENTS, stage, viewOf, type Moment, type Stage } from "./stage";
+import { MOMENTS, practiceMoments, stage, viewOf, type Moment, type Stage } from "./stage";
 
 declare const process: { env: Record<string, string | undefined> }; // no @types/node in this project
 const SHOTS = process.env.E2E_BILDER; // folder: also keep a picture of every moment
@@ -45,6 +45,39 @@ for (const design of DESIGNS) {
         }
     }
     expect(cut).toEqual([]);
+  });
+
+  test(`Übungssätze passen ins Fenster und sind lesbar (E-76): ${design}`, async ({ page }) => {
+    const moments = practiceMoments();
+    const s = await stage(page, moments.trumpf!, { settings: { design, theme: THEMES[design][0] } });
+    const found: string[] = [];
+    let version = 5;
+    for (const [width, height] of PHONES) {
+      await page.setViewportSize({ width, height });
+      for (const [name, view] of Object.entries(moments)) {
+        s.show({ ...view, version: ++version });
+        const pause = page.getByTestId("pause-weiter");
+        await page.locator(`main[data-version="${version}"]`).waitFor();
+        if (await pause.count()) await pause.click();
+        await page.getByTestId("uebungssatz").waitFor();
+        await page.waitForTimeout(50);
+        const parts = view.phase === "wertung" || view.phase === "ende" ? [] : [".spiel .sf-hand > *", ".spiel .aktion button", ".spiel .status", ".spiel .stich", ".uebungssatz"];
+        found.push(...(await outside(page, parts)).map((f) => `${width}x${height} ${name} ${f}`));
+        // The sentence must not push the trick under the turn line.
+        const covered = await page.evaluate(() => {
+          const dock = document.querySelector(".spiel-dock")?.getBoundingClientRect();
+          const trick = document.querySelector(".spiel .stich")?.getBoundingClientRect();
+          return !!dock && !!trick && dock.left < trick.right && trick.bottom > dock.top + 1 && trick.top < dock.bottom;
+        });
+        if (covered) found.push(`${width}x${height} ${name}: Stich verdeckt`);
+        if (width === 390) {
+          const all = [...(await violations(page)), ...(await smallTargets(page, 44)), ...(await smallText(page, design === "klar" ? 18 : 13))];
+          found.push(...all.map((f) => `${name}: ${f}`));
+        }
+        if (SHOTS) await page.screenshot({ path: `${SHOTS}/uebung-${design}-${name.replaceAll(" ", "-")}-${width}.png` });
+      }
+    }
+    expect(found).toEqual([]);
   });
 
   test(`Wer pausiert, ist überall zu sehen (E-70): ${design}`, async ({ page }) => {

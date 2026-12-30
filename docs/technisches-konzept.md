@@ -103,6 +103,8 @@ Die Oberfläche nutzt dieselben Prüfungen, um nicht erlaubte Karten und Aktione
 | ENTSCHEIDEN | aussetzen, wenn erlaubt (R-08 bis R-11), sonst mitspielen |
 | STICHE | niedrigste erlaubte Karte |
 
+**Ausnahme Übungsrunde (E-76):** Für den Übenden gibt es kein Zeitlimit und keinen Standardzug, auch nach der Wertung geht es nicht von selbst weiter.
+
 Der Timer läuft auch, wenn das Gerät des Spielers getrennt ist. Ein Standardzug wird allen als solcher angezeigt („Zeit abgelaufen – Anna setzt aus“).
 
 ## 6. Datenmodell

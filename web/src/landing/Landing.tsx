@@ -84,6 +84,11 @@ function Home() {
             {L.play}
           </a>
           <p class="leise">{L.noInstall}</p>
+          <p>
+            <a href={`${GAME}?ueben`} rel="nofollow" data-testid="erst-ueben">
+              {L.practise}
+            </a>
+          </p>
         </div>
         <div class="held-bild" aria-hidden="true">
           <div class="faecher">

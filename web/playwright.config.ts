@@ -23,7 +23,7 @@ export default defineConfig({
   projects: [
     // Fixed moments without games; run it alone with several workers: npm run e2e:ansichten
     { name: "ansichten", testMatch: ["ansichten.spec.ts"], use: { ...devices["iPhone 13"] } },
-    { name: "iphone", testMatch: ["game.spec.ts", "landing.spec.ts", "english.spec.ts", "klar.spec.ts", "preselect.spec.ts", "fassung.spec.ts", "zahlen.spec.ts", "wiedereinstieg.spec.ts"], use: { ...devices["iPhone 13"] } },
+    { name: "iphone", testMatch: ["game.spec.ts", "landing.spec.ts", "english.spec.ts", "klar.spec.ts", "preselect.spec.ts", "fassung.spec.ts", "zahlen.spec.ts", "wiedereinstieg.spec.ts", "uebung.spec.ts"], use: { ...devices["iPhone 13"] } },
     // Abnahme Schritt 5: the tablet as table, phones join by its QR code.
     { name: "tablet", testMatch: ["table.spec.ts", "landing.spec.ts", "zahlen.spec.ts"], use: { ...devices["iPad (gen 7) landscape"] } },
   ],

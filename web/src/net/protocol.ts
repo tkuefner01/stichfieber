@@ -58,6 +58,7 @@ export interface View {
   sieger: number[];
   tisch_verbunden: boolean;
   punkte_regel: { stich: number; ohne_stich: number } | null;
+  uebung?: boolean; // practice round (E-76)
   ich?: { spieler_id: string; sitz: number | null; hand: CardCode[]; erlaubt: Allowed | null; vertreten?: boolean };
   gastgeber_aktionen?: {
     start: boolean;

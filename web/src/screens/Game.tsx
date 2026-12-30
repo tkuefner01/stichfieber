@@ -6,6 +6,7 @@ import { CompactBoard, nameOfSeat } from "../components/CompactBoard";
 import { type StatusParts, statusParts } from "../lib/status";
 import { Countdown } from "../components/Countdown";
 import { Hand } from "../components/Hand";
+import { PracticeHint } from "../components/PracticeHint";
 import { Thermometer } from "../components/Thermometer";
 import { TrumpIndicator } from "../components/TrumpIndicator";
 import { sortHand } from "../lib/cards";
@@ -240,12 +241,14 @@ export function GameScreen({ view, game }: { view: View; game: Game }) {
   const interactive = (view.phase === "stiche" && !!allowed?.karten) || (view.phase === "tauschen" && choosable !== null) || plan === "karte";
 
   return (
-    <main class="screen spiel" data-phase={view.phase} data-am-zug={myTurn ? "ja" : "nein"} data-version={view.version}>
+    <main class="screen spiel" data-phase={view.phase} data-am-zug={myTurn ? "ja" : "nein"} data-version={view.version} data-uebung={view.uebung ? "ja" : undefined}>
       <div class="spiel-oben">
         <MeHeader view={view} player={myPlayer} boardShown={boardShown} toggleBoard={toggleBoard} />
         {/* E-39: the trick is always visible; the toggle only shows or hides the other players. */}
         <CompactBoard view={view} meSeat={meSeat} showPlayers={boardShown} />
         {!boardShown && <AbsentLine view={view} meSeat={meSeat} />}
+        {/* E-76: with a card chosen the button takes the place of the sentence */}
+        {!(view.phase === "stiche" && selected[0]) && <PracticeHint view={view} />}
       </div>
 
       {/* E-71: turn, action and hand stay at the bottom edge, or on the right in landscape. */}
@@ -319,13 +322,14 @@ export function GameScreen({ view, game }: { view: View; game: Game }) {
             </>
           )}
 
-          {plan && (
+          {/* E-76: in a practice round its sentence comes first; a choice made is still shown */}
+          {plan && (!view.uebung || selected.length > 0) && (
             <p class="hinweis" data-testid="vorauswahl">
               {selected.length === 0 ? t.game.planHint[plan] : plan === "karte" ? t.game.planned(cardName(selected[0]!)) : t.game.plannedSwap(selected.length)}
             </p>
           )}
-          {view.phase === "stiche" && myPlayer?.aktiv === false && <p class="hinweis">{t.game.sitsOut}</p>}
-          {view.phase === "stiche" && allowed?.karten && (
+          {view.phase === "stiche" && myPlayer?.aktiv === false && !view.uebung && <p class="hinweis">{t.game.sitsOut}</p>}
+          {view.phase === "stiche" && allowed?.karten && (!view.uebung || selected[0]) && (
             <>
               <Button kind="primaer" disabled={!selected[0]} onClick={() => selected[0] && play(selected[0])} testId="ausspielen">
                 {selected[0] ? t.game.playCard(cardName(selected[0])) : t.game.playHint}

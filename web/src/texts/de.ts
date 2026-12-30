@@ -63,6 +63,35 @@ export const de = {
     failed: "Das hat nicht geklappt. Versuch es noch mal.",
   },
 
+  // E-76: a round alone against two computers, with one sentence for every moment
+  practice: {
+    start: "Erst mal üben",
+    resume: "Übung fortsetzen",
+    me: "Du",
+    again: "Noch eine Runde",
+    done: "Fertig",
+    end: "Üben beenden",
+    endConfirm: "Übung beenden? Der Spielstand wird gelöscht.",
+    trump: "Du sagst Trumpf an. Nimm am besten eine Farbe, von der du viele oder hohe Karten hast.",
+    trumpOther: (name: string) => `${name} sagt den Trumpf an. Diese Farbe sticht dann alle anderen.`,
+    exchange: (n: number) => `Tippe bis zu ${n} schwache Karten an und tausche sie. Du darfst auch alle behalten.`,
+    exchangeNone: "Der Stock ist leer. Du behältst deine Karten.",
+    exchangeOther: (name: string) => `${name} tauscht schwache Karten gegen neue. Das darf jeder einmal.`,
+    decide: (n: number) => `Schaffst du einen Stich? Dann spiel mit. Ohne Stich bekommst du ${n} Punkte dazu, Aussetzen kostet nichts.`,
+    mustPlay: "Diese Runde kannst du nicht aussetzen, du spielst mit.",
+    decideOther: (name: string) => `${name} überlegt: mitspielen oder diese Runde aussetzen?`,
+    lead: "Du spielst aus: Tippe eine Karte an, am besten eine hohe.",
+    follow: (suit: string) => `${suit} liegt. Du hast ${suit}, also musst du es auch legen. Tippe eine Karte an.`,
+    trumpOrDiscard: (suit: string) => `Du hast kein ${suit}. Stich mit Trumpf oder wirf eine schwache Karte ab.`,
+    discard: (suit: string) => `Du hast kein ${suit} und keinen Trumpf. Wirf eine schwache Karte ab.`,
+    trickOther: (n: number) => `Die höchste Karte sticht, Trumpf geht vor. Jeder Stich zählt ${n === 1 ? "1 Punkt" : `${n} Punkte`} herunter.`,
+    watching: "Du setzt aus und schaust zu. Deine Punkte bleiben gleich.",
+    scoreTricks: (tricks: number, n: number) => `${tricks === 1 ? "1 Stich" : `${tricks} Stiche`}, also ${n === 1 ? "1 Punkt" : `${n} Punkte`} weniger. Wer zuerst bei 0 ist, gewinnt.`,
+    scoreNone: (n: number) => `Kein Stich, also ${n} Punkte mehr. Mit schwachen Karten ist Aussetzen oft besser.`,
+    scoreOut: "Du hast ausgesetzt, deine Punkte bleiben gleich.",
+    over: "Das war eine ganze Partie. Jetzt kannst du mit anderen spielen.",
+  },
+
   table: {
     open: "Als Tisch öffnen (Tablet)",
     intro: "Das Tablet zeigt das gemeinsame Spielfeld. Gespielt wird auf den Handys.",
@@ -337,6 +366,7 @@ export const de = {
     idea: "Das Stichkartenspiel für 3 bis 5: Alle starten bei 20 Punkten, wer zuerst bei 0 ist, gewinnt.",
     play: "Jetzt spielen",
     noInstall: "Läuft im Browser, ohne App und ohne Konto.",
+    practise: "Neu hier? Erst mal allein üben",
     howTitle: "So spielt ihr",
     how: [
       { title: "Raum erstellen", text: "Einer tippt auf „Raum erstellen“ und gibt sich einen Spitznamen." },
@@ -522,7 +552,7 @@ export const de = {
       {
         title: "Nutzungszahlen",
         text: [
-          "Der Server zählt je Tag, wie oft die Seiten aufgerufen und wie viele Räume und Partien gespielt werden, dazu Spielerzahl, Runden, ungefähre Dauer, das gewählte Design und die Zahl der Kontaktnachrichten. Gespeichert werden diese Summen in Google Firestore (europe-west1), ohne IP-Adresse, Raumcode oder Gerätekennung.",
+          "Der Server zählt je Tag, wie oft die Seiten aufgerufen und wie viele Räume, Partien und Übungsrunden gespielt werden, dazu Spielerzahl, Runden, ungefähre Dauer, das gewählte Design und die Zahl der Kontaktnachrichten. Gespeichert werden diese Summen in Google Firestore (europe-west1), ohne IP-Adresse, Raumcode oder Gerätekennung.",
           "Getrennt davon zählt der Server je Tag, wie viele Partien unter welchem Spitznamen begonnen wurden. So sieht der Betreiber, ob die Spielrunden wiederkommen. Diese Liste sieht nur der Betreiber, geschützt durch ein Passwort. Sie enthält weder Raum noch Mitspieler oder Ergebnis. Nach 30 Tagen wird sie gelöscht; läuft der Server dann gerade nicht, weil niemand die Seite nutzt, holt er das beim nächsten Start nach. Du kannst einen beliebigen Spitznamen wählen, er muss nicht dein richtiger Name sein.",
           "Um automatische Aufrufe nicht mitzuzählen, prüft der Server beim Aufruf kurz die Browserkennung. Die Zahlen helfen, das Spiel zu verbessern; das ist das berechtigte Interesse des Betreibers (Art. 6 Abs. 1 lit. f DSGVO). Möchtest du, dass dein Spitzname schon früher aus der Liste gelöscht wird, genügt eine Nachricht über das Kontaktformular.",
         ],
@@ -612,6 +642,7 @@ export const de = {
       dauer_30_60: "Dauer 30 bis 60 min",
       dauer_ueber_60: "Dauer über 60 min",
       runde_gespielt: "Runden gespielt",
+      uebung_runde: "Übungsrunden gespielt",
       design_stichfieber: "Geräte mit Design Stichfieber",
       design_fieberglas: "Geräte mit Design Fieberglas",
       design_nachtrunde: "Geräte mit Design Nachtrunde",

@@ -281,6 +281,40 @@
     right: 52%;
   }
 }
+/* E-76: the sentence of a practice round; the shorter hints below it say the same and make room. */
+.uebungssatz {
+  margin: 0;
+  padding: 8px 12px;
+  border-left: 4px solid var(--kuehl-blau);
+  border-radius: 4px 14px 14px 4px;
+  background: var(--glass-strong);
+  color: var(--surface-ink);
+  font-size: 15px;
+  line-height: 20px;
+  text-align: left;
+}
+.spiel[data-uebung] .aktion .klein {
+  display: none;
+}
+.spiel[data-uebung] .aktion .titel-3 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+[data-design="klar"] .uebungssatz {
+  font-size: 18px;
+  line-height: 23px;
+}
+@media (max-height: 700px) {
+  .spiel[data-uebung] {
+    --luft: 5px;
+  }
+  .spiel .uebungssatz {
+    padding-block: 4px;
+  }
+}
 /* E-38: my name, large; the gear button sits at the right of this line. */
 .ich-kopf {
   --z: var(--fieber-rot);

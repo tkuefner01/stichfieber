@@ -1,4 +1,4 @@
-import { useRef, useState } from "preact/hooks";
+import { useEffect, useRef, useState } from "preact/hooks";
 import { Button } from "../components/Button";
 import { Release } from "../components/Release";
 import { ApiError, checkRoom, createRoom } from "../net/api";
@@ -28,6 +28,42 @@ export function Start({ initialCode, error, resume, onJoin }: StartProps) {
   const reduced = useDesign().reduced;
   const joining = initialCode !== "";
   const [tableMode, setTableMode] = useState(false);
+
+  /** E-76: a round alone against two computers; an unfinished one goes on. */
+  async function practise() {
+    if (resume?.practice) {
+      history.replaceState(null, "", `?raum=${resume.room}`);
+      return onJoin(resume.room);
+    }
+    setBusy(true);
+    setMessage(null);
+    try {
+      const created = await createRoom(t.practice.me, true);
+      const last = sessions.lastRoom();
+      sessions.save({
+        room: created.raum,
+        token: created.token,
+        hostToken: created.gastgeber_token,
+        nickname: last?.nickname ?? null,
+        role: "spieler",
+        practice: true,
+        before: last?.room,
+      });
+      history.replaceState(null, "", `?raum=${created.raum}`);
+      onJoin(created.raum, { role: "spieler" });
+    } catch (err) {
+      setMessage(err instanceof ApiError ? errorText(err.code, err.message) : t.start.failed);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  // The link on the landing page starts right away, but not again after a reload.
+  useEffect(() => {
+    if (!new URLSearchParams(location.search).has("ueben")) return;
+    history.replaceState(null, "", location.pathname);
+    void practise();
+  }, []);
 
   if (tableMode) return <TableStart onJoin={onJoin} onBack={() => setTableMode(false)} />;
 
@@ -109,7 +145,7 @@ export function Start({ initialCode, error, resume, onJoin }: StartProps) {
             history.replaceState(null, "", `?${resume.role === "tisch" ? "tisch" : "raum"}=${resume.room}`);
             onJoin(resume.room);
           }} testId="zurueck">
-          {t.start.resume(resume.room)}
+          {resume.practice ? t.practice.resume : t.start.resume(resume.room)}
         </Button>
       )}
 
@@ -173,6 +209,11 @@ export function Start({ initialCode, error, resume, onJoin }: StartProps) {
         </p>
       )}
 
+      {!joining && !resume?.practice && (
+        <Button onClick={() => void practise()} disabled={busy} testId="ueben">
+          {t.practice.start}
+        </Button>
+      )}
       {!joining && (
         <Button kind="leise" onClick={() => setTableMode(true)} testId="als-tisch">
           {t.table.open}

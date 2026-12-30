@@ -8,7 +8,7 @@ Alle Nachrichten sind JSON-Objekte mit dem Feld `typ`, übertragen über eine We
 
 | Methode | Pfad | Inhalt |
 | --- | --- | --- |
-| `POST` | `/api/raeume` | Raum anlegen. Body `{"rolle": "tisch"}` oder `{"rolle": "spieler", "spitzname": "Anna"}`. Antwort `{"raum": "KTZW", "gastgeber_token": "…", "token": "…" \| null, "spieler_id": "…" \| null}` |
+| `POST` | `/api/raeume` | Raum anlegen. Body `{"rolle": "tisch"}` oder `{"rolle": "spieler", "spitzname": "Anna"}`. `{"rolle": "uebung", "spitzname": "Du"}` legt eine Übungsrunde an, die sofort mit zwei Computern läuft (E-76): Die Sicht trägt `"uebung": true`, `frist` ist immer null, erlaubt sind nur Spielzüge, `weiter` und `schliessen`, Beitritt und Tisch werden abgelehnt. Antwort `{"raum": "KTZW", "gastgeber_token": "…", "token": "…" \| null, "spieler_id": "…" \| null}` |
 | `GET` | `/api/raeume/{code}` | Raum prüfen: `{"raum", "phase", "spieler": Anzahl, "beitritt_moeglich": bool}`, 404 wenn unbekannt |
 | `GET` | `/healthz` | `{"status": "ok"}`, der Prozess läuft |
 | `GET` | `/api/status` | `{"status", "raeume": Anzahl, "leitung": "fuehrt" \| "wartet" \| "uebernimmt" \| "abgeloest", "instanz", "fassung"}` (E-67; `fassung` ist das Release-Tag, E-75); veranlasst die Übernahme, 503 solange dieser Server nicht führt |
