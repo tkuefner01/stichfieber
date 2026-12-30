@@ -48,6 +48,7 @@ class Room:
     closed: bool = False
     games_started: int = 0  # E-62: usage counters only
     game_started_at: float | None = None  # E-62
+    practice: bool = False  # E-76: one human against two computers, no time limit
     table_connected: bool = False  # runtime only: a table device (tablet) is connected
 
     @property

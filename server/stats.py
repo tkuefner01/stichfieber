@@ -47,6 +47,7 @@ COUNTERS = {
     "dauer_30_60": "  Dauer 30 bis 60 min",
     "dauer_ueber_60": "  Dauer über 60 min",
     "runde_gespielt": "Runden gespielt",
+    "uebung_runde": "Übungsrunden gespielt",  # E-76: counted nowhere else
     "design_stichfieber": "Geräte mit Design Stichfieber",
     "design_fieberglas": "Geräte mit Design Fieberglas",
     "design_nachtrunde": "Geräte mit Design Nachtrunde",

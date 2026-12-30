@@ -132,6 +132,7 @@ def room_to_json(room: Room) -> JSON:
         "active_at": room.active_at,
         "games_started": room.games_started,
         "game_started_at": room.game_started_at,
+        "practice": room.practice,
     }
 
 
@@ -163,6 +164,7 @@ def room_from_json(data: JSON) -> Room:
         active_at=float(data.get("active_at") or data["updated_at"]),
         games_started=int(data.get("games_started", 1 if data["game"] else 0)),
         game_started_at=data.get("game_started_at"),
+        practice=bool(data.get("practice", False)),
     )
     room.processed_actions.extend(data["processed_actions"])
     return room

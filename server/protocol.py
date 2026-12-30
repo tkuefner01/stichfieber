@@ -82,7 +82,7 @@ client_message: TypeAdapter[Hallo | Aktion | Ping] = TypeAdapter(ClientMessage)
 
 
 class CreateRoom(_Strict):
-    rolle: Literal["spieler", "tisch"]
+    rolle: Literal["spieler", "tisch", "uebung"]  # uebung: E-76, starts at once
     spitzname: Nickname | None = None
 
 

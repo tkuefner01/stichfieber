@@ -70,6 +70,9 @@ HOST_ACTIONS = {
     "schliessen",
     "weiter",
 }
+# E-76: all a practice room knows; it has no lobby and no other people
+PRACTICE_ACTIONS = {"trumpf", "tauschen", "entscheiden", "karte", "weiter", "schliessen"}
+PRACTICE_COMPUTERS = 2
 
 
 class Connection(Protocol):
@@ -207,6 +210,8 @@ class RoomManager:
             after_trick = game.phase is Phase.STICHE and not game.trick and game.tricks_played
             delay = self.computer_after_trick_seconds if after_trick else self.computer_seconds
             room.deadline = self.clock() + delay
+        elif room.practice:
+            room.deadline = None  # E-76: no time limit (R-15) and no automatic continue (E-19)
         elif game.phase in TIMED_PHASES:
             room.deadline = self.clock() + self.turn_seconds
         elif game.phase is Phase.WERTUNG:
@@ -296,7 +301,8 @@ class RoomManager:
     # ----------------------------------------------------------------- rooms
 
     async def create_room(self, role: str, nickname: str | None) -> Created:
-        if role == "spieler" and not nickname:
+        practice = role == "uebung"  # E-76
+        if role in ("spieler", "uebung") and not nickname:
             raise ActionError("ungueltig")
         self._check_leading()
         if len(self.rooms) >= MAX_ROOMS or not self._new_rooms.allow():
@@ -305,21 +311,28 @@ class RoomManager:
         host_token = new_token()
         code = new_room_code(set(self.rooms))
         room = Room(code=code, host_token_hash=hash_token(host_token), host_member_id=None)
+        room.practice = practice
         room.active_at = self.clock()
         member_token = member_id = None
-        if role == "spieler":
+        if role != "tisch":
             assert nickname
             member_token = new_token()
             member_id = new_member_id()
             room.members.append(Member(member_id, nickname, hash_token(member_token)))
             room.host_member_id = member_id
+        if practice:
+            for _ in range(PRACTICE_COMPUTERS):
+                self._add_computer(room)
+            self._start(room)
+            self._set_deadline(room)
         self.rooms[code] = room
         try:
             await self._save(room, {"art": "raum_angelegt"})
         except StoreUnavailable:
             del self.rooms[code]
             raise
-        self.stats.count("raum_erstellt")
+        if not practice:
+            self.stats.count("raum_erstellt")
         log.info("room created room=%s", code)
         return Created(room, host_token, member_token, member_id)
 
@@ -362,6 +375,8 @@ class RoomManager:
             self.stats.count(name)
 
     def _count_closed(self, room: Room) -> None:
+        if room.practice:
+            return
         if room.games_started == 0:
             self.stats.count("raum_ohne_partie")
         self._count_abandoned(room)
@@ -410,6 +425,8 @@ class RoomManager:
             self._check_leading()  # may have changed while waiting for the lock
             if room.closed:
                 raise ActionError("raum_unbekannt")
+            if room.practice and hallo.rolle == "tisch":
+                raise ActionError("raum_unbekannt")  # E-76: nobody else looks on
             host_token = token_matches(hallo.gastgeber_token, room.host_token_hash)
             new_member_token: str | None = None
             member: Member | None = None
@@ -545,6 +562,8 @@ class RoomManager:
         art = aktion.art
         entry: dict[str, Any] = {"art": art, "spieler": client.member_id, "daten": aktion.daten}
         try:
+            if room.practice and art not in PRACTICE_ACTIONS:
+                raise ActionError("falsche_phase")
             if art in HOST_ACTIONS and not is_host(room, client):
                 raise ActionError("nur_gastgeber")
             if art == "schliessen":
@@ -680,7 +699,8 @@ class RoomManager:
         room.last_trick = None
         room.games_started += 1
         room.game_started_at = self.clock()
-        self._count_started(room)
+        if not room.practice:
+            self._count_started(room)
         return list(events)
 
     def _apply(self, room: Room, action: Action) -> list[Event]:
@@ -693,8 +713,8 @@ class RoomManager:
             if isinstance(event, TrickWon):
                 room.last_trick = LastTrick(event.seat, tuple((s, c.code) for s, c in event.plays))
             elif isinstance(event, RoundScored):
-                self.stats.count("runde_gespielt")
-            elif isinstance(event, GameWon):
+                self.stats.count("uebung_runde" if room.practice else "runde_gespielt")
+            elif isinstance(event, GameWon) and not room.practice:
                 self.stats.count("partie_beendet")
                 if room.game_started_at is not None:
                     self.stats.count(duration_counter(self.clock() - room.game_started_at))
@@ -795,7 +815,8 @@ class RoomManager:
                     await self._close(client)
                 self._refresh_connected(room)
             paused.append(code)
-            self.stats.count("raum_pausiert")
+            if not room.practice:
+                self.stats.count("raum_pausiert")
             log.info("room paused room=%s", code)
         return paused
 

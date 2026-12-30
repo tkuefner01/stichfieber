@@ -79,6 +79,7 @@ def public_view(room: Room, now: float) -> View:
         "sieger": [],
         "tisch_verbunden": room.table_connected,
         "punkte_regel": None,
+        "uebung": room.practice,
     }
     if room.deadline is not None and not room.computer_to_act:
         view["frist"] = max(0, round(room.deadline - now))
@@ -144,6 +145,15 @@ def _allowed(game: GameState, seat: int) -> dict[str, Any]:
 
 def _host_actions(room: Room) -> dict[str, Any]:
     phase = room.phase
+    if room.practice:  # E-76: go on or close the room, nothing else
+        return {
+            "start": False,
+            "computer": False,
+            "weiter": phase == Phase.WERTUNG.value,
+            "neues_spiel": False,
+            "abbrechen": False,
+            "vertreten": [],
+        }
     return {
         "start": phase == "lobby" and MIN_PLAYERS <= len(room.members) <= MAX_PLAYERS,
         "computer": phase == "lobby" and len(room.members) < MAX_PLAYERS,
