@@ -205,6 +205,28 @@ test("Tablet: kein Knopf liegt über Raumcode, Zuganzeige oder Trumpf", async ({
   }
 });
 
+const CHROME_IOS = "Mozilla/5.0 (iPhone; CPU iPhone OS 26_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/143.0.7499.92 Mobile/15E148 Safari/604.1";
+
+test("Anleitung für den Home-Bildschirm passt zum Browser (E-77)", async ({ page, browser }) => {
+  await page.goto("/spiel/");
+  await page.getByTestId("als-app").locator("summary").click();
+  await expect(page.getByTestId("als-app").locator("ol")).toHaveAttribute("data-weg", "iosSafari");
+  for (const design of DESIGNS) {
+    const context = await browser.newContext({ userAgent: CHROME_IOS, viewport: { width: 320, height: 568 }, locale: "de-DE", hasTouch: true, baseURL: new URL(page.url()).origin });
+    await context.addInitScript((d) => localStorage.setItem("stichfieber:einstellungen", JSON.stringify({ sound: false, design: d })), design);
+    const chrome = await context.newPage();
+    await chrome.goto("/spiel/");
+    const hint = chrome.getByTestId("als-app");
+    await hint.locator("summary").click();
+    await expect(hint).toContainText("Teilen-Symbol, nicht auf das Menü");
+    await expect(hint.locator(".teilen-symbol")).toBeVisible();
+    expect(await chrome.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    expect([...(await violations(chrome)), ...(await smallTargets(chrome, 44)), ...(await smallText(chrome, design === "klar" ? 18 : 13))], design).toEqual([]);
+    if (SHOTS) await chrome.screenshot({ path: `${SHOTS}/app-${design}.png`, fullPage: true });
+    await context.close();
+  }
+});
+
 test("Als App: Manifest und Symbole sind da (E-74)", async ({ page, request }) => {
   await page.goto("/spiel/");
   const href = await page.locator("link[rel=manifest]").getAttribute("href");
@@ -214,7 +236,6 @@ test("Als App: Manifest und Symbole sind da (E-74)", async ({ page, request }) =
   expect([manifest.id, manifest.start_url, manifest.scope]).toEqual(["/spiel/", "/spiel/", "/spiel/"]);
   const icons = [...manifest.icons.map((i) => `/spiel/${i.src}`), "/spiel/icons/apple-touch-icon.png"];
   for (const icon of icons) expect((await request.get(icon)).headers()["content-type"], icon).toBe("image/png");
-  await expect(page.locator(".app-hinweis")).toContainText("Zum Home-Bildschirm");
   // No service worker: it could hold on to an old version (E-67).
   expect(await page.evaluate(async () => (await navigator.serviceWorker?.getRegistrations())?.length ?? 0)).toBe(0);
 });

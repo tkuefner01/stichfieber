@@ -1221,3 +1221,42 @@ html[data-rolle="tisch"] .sf-tabelle tr.rechenweg td {
     font-size: 22px;
   }
 }
+
+/* E-77: the way to the home screen, step by step */
+details.app-hinweis {
+  font-size: 15px;
+  line-height: 21px;
+  color: var(--ink);
+}
+details.app-hinweis summary {
+  min-height: 44px;
+  padding: 11px 0;
+  font-weight: 700;
+  cursor: pointer;
+}
+details.app-hinweis summary:focus-visible {
+  outline: 3px solid var(--kuehl-blau);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+details.app-hinweis p {
+  margin: 0 0 var(--space-2);
+}
+details.app-hinweis ol {
+  margin: 0 0 var(--space-2);
+  padding-left: 24px;
+}
+details.app-hinweis li {
+  margin-bottom: 6px;
+}
+.teilen-symbol {
+  vertical-align: -5px;
+}
+[data-design="klar"] details.app-hinweis {
+  font-size: 18px;
+  line-height: 25px;
+}
+[data-design="klar"] details.app-hinweis summary {
+  min-height: 56px;
+  padding: 15px 0;
+}

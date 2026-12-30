@@ -59,14 +59,33 @@ export const en: Texts = {
     clearView: "Large, clear view",
     normalView: "Normal view",
     resume: (code) => `Back to room ${code}`,
-    appHint: "As an app: choose “Add to Home Screen” in the browser menu, best before your first game.",
-    appSeparate: "Is your game still running in the browser? Then finish it there. The app only knows seats you took here.",
     needName: "Enter your nickname first.",
     needCode: "The room code has 4 characters, for example K7QX.",
     unknownRoom: "This room doesn't exist (any more).",
     roomRunning: "A game is already running in this room.",
     roomFull: "The room is full.",
     failed: "That didn't work. Please try again.",
+  },
+
+  install: {
+    title: "Put it on your home screen as an app",
+    why: "Then Stichfieber starts like an app, without the browser bars.",
+    shareIcon: "Share symbol: a box with an arrow pointing up",
+    steps: {
+      iosSafari: [
+        "Tap “Share”. If you don't see it, tap the three dots “···” first.",
+        "Scroll down the list and choose “Add to Home Screen”. If it is missing, tap “More” first.",
+        "Tap “Add”.",
+      ],
+      iosOther: [
+        "Tap the share symbol in the address bar, not the menu with the three dots.",
+        "Scroll down the list and choose “Add to Home Screen”. If it is missing, tap “More” first.",
+        "Tap “Add”.",
+      ],
+      android: ["Tap the three dots “⋮” at the top right.", "Choose “Add to Home screen” or “Install app”.", "Confirm with “Install”."],
+    },
+    before: "Best before your first game: the app and the browser remember your seat separately.",
+    separate: "Is your game still running in the browser? Then finish it there. The app only knows seats you took here.",
   },
 
   practice: {

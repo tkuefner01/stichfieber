@@ -44,7 +44,7 @@ def play_to(client: TestClient, clock: FakeClock, device: Device, phase: str) ->
         elif device.view["phase"] == "wertung":
             device.act("weiter")
         else:
-            clock.advance(3)
+            clock.advance(5)
             client.portal.call(manager_of(client).tick)
         device.until_view(version + 1)
         assert not device.errors
@@ -75,7 +75,7 @@ def test_no_time_limit_for_the_human(client: TestClient, clock: FakeClock) -> No
         for phase in ("tauschen", "stiche", "wertung"):
             play_to(client, clock, device, phase)
             while room.computer_to_act:
-                clock.advance(3)
+                clock.advance(5)
                 client.portal.call(manager_of(client).tick)
             version = room.version
             device.until_view(version)
@@ -85,6 +85,31 @@ def test_no_time_limit_for_the_human(client: TestClient, clock: FakeClock) -> No
             assert device.view["frist"] is None
             waited.add(room.phase)
         assert "wertung" in waited
+
+
+def test_time_to_read_before_a_computer_moves(client: TestClient, clock: FakeClock) -> None:
+    data = create(client)
+    manager = manager_of(client)
+    assert client.portal is not None
+    seen = set()
+    with client.websocket_connect("/ws") as ws:
+        device = enter(ws, data)
+        room = room_of(client, data)
+        for phase in ("tauschen", "stiche", "wertung"):
+            play_to(client, clock, device, phase)
+            if not room.computer_to_act:
+                continue
+            wait = 3.5 if room.phase == "stiche" else 5.0
+            version = room.version
+            clock.advance(wait - 0.1)
+            client.portal.call(manager.tick)
+            assert room.version == version
+            clock.advance(0.1)
+            client.portal.call(manager.tick)
+            assert room.version == version + 1
+            device.until_view(version + 1)
+            seen.add(phase)
+    assert seen
 
 
 def test_counted_only_as_practice_rounds(client: TestClient, clock: FakeClock) -> None:

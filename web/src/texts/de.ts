@@ -53,14 +53,34 @@ export const de = {
     clearView: "Große, klare Ansicht",
     normalView: "Normale Ansicht",
     resume: (code: string) => `Zurück in Raum ${code}`,
-    appHint: "Als App: im Browsermenü „Zum Home-Bildschirm“ wählen, am besten vor dem ersten Spiel.",
-    appSeparate: "Läuft dein Spiel noch im Browser? Dann spiel es dort zu Ende. Die App kennt nur Plätze, die du hier eingenommen hast.",
     needName: "Gib zuerst deinen Spitznamen ein.",
     needCode: "Der Raumcode hat 4 Zeichen, zum Beispiel K7QX.",
     unknownRoom: "Diesen Raum gibt es nicht (mehr).",
     roomRunning: "In diesem Raum läuft schon ein Spiel.",
     roomFull: "Der Raum ist voll.",
     failed: "Das hat nicht geklappt. Versuch es noch mal.",
+  },
+
+  // E-74, E-77: the names of buttons are those of the browsers
+  install: {
+    title: "Als App auf den Home-Bildschirm legen",
+    why: "Dann startet Stichfieber wie eine App und ohne Browserleisten.",
+    shareIcon: "Teilen-Symbol: Kasten mit Pfeil nach oben",
+    steps: {
+      iosSafari: [
+        "Tippe auf „Teilen“. Siehst du es nicht, tippe erst auf die drei Punkte „···“.",
+        "Schieb die Liste nach oben und wähle „Zum Home-Bildschirm“. Fehlt der Eintrag, tippe erst auf „Mehr“.",
+        "Tippe auf „Hinzufügen“.",
+      ],
+      iosOther: [
+        "Tippe in der Adressleiste auf das Teilen-Symbol, nicht auf das Menü mit den drei Punkten.",
+        "Schieb die Liste nach oben und wähle „Zum Home-Bildschirm“. Fehlt der Eintrag, tippe erst auf „Mehr“.",
+        "Tippe auf „Hinzufügen“.",
+      ],
+      android: ["Tippe oben rechts auf die drei Punkte „⋮“.", "Wähle „Zum Startbildschirm hinzufügen“ oder „App installieren“.", "Bestätige mit „Installieren“."],
+    },
+    before: "Am besten vor dem ersten Spiel: Die App und der Browser merken sich deinen Platz getrennt.",
+    separate: "Läuft dein Spiel noch im Browser? Dann spiel es dort zu Ende. Die App kennt nur Plätze, die du hier eingenommen hast.",
   },
 
   // E-76: a round alone against two computers, with one sentence for every moment

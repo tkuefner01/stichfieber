@@ -49,6 +49,9 @@ TURN_SECONDS = 60.0  # R-15
 CONTINUE_SECONDS = 60.0  # E-19
 COMPUTER_SECONDS = 1.5  # E-43
 COMPUTER_AFTER_TRICK_SECONDS = 2.5  # E-43: let the trick winner banner (E-40) finish
+# E-77: in a practice round there is a sentence to read before the computer moves on
+PRACTICE_SECONDS = 5.0
+PRACTICE_TRICK_SECONDS = 3.5  # the sentence stays the same from card to card
 ROOM_TTL_SECONDS = 12 * 3600.0  # Konzept Abschnitt 8
 IDLE_SECONDS = 30 * 60.0  # E-47
 SAVE_SECONDS = 8.0  # E-65: a save that takes longer counts as failed
@@ -159,6 +162,8 @@ class RoomManager:
         continue_seconds: float = CONTINUE_SECONDS,
         computer_seconds: float = COMPUTER_SECONDS,
         computer_after_trick_seconds: float = COMPUTER_AFTER_TRICK_SECONDS,
+        practice_seconds: float = PRACTICE_SECONDS,
+        practice_trick_seconds: float = PRACTICE_TRICK_SECONDS,
         idle_seconds: float = IDLE_SECONDS,
         start_points: int = START_POINTS,
         stats: Stats | None = None,
@@ -175,6 +180,8 @@ class RoomManager:
         self.continue_seconds = continue_seconds
         self.computer_seconds = computer_seconds
         self.computer_after_trick_seconds = computer_after_trick_seconds
+        self.practice_seconds = practice_seconds
+        self.practice_trick_seconds = practice_trick_seconds
         self.idle_seconds = idle_seconds
         self.start_points = start_points  # E-59: fewer only in the browser tests' test mode
         self.rooms: dict[str, Room] = {}
@@ -217,6 +224,9 @@ class RoomManager:
         elif room.computer_to_act:
             after_trick = game.phase is Phase.STICHE and not game.trick and game.tricks_played
             delay = self.computer_after_trick_seconds if after_trick else self.computer_seconds
+            if room.practice:
+                tricks = game.phase is Phase.STICHE
+                delay = self.practice_trick_seconds if tricks else self.practice_seconds
             room.deadline = self.clock() + delay
         elif room.practice:
             room.deadline = None  # E-76: no time limit (R-15) and no automatic continue (E-19)

@@ -17,6 +17,8 @@ export const sessions = new SessionStore(window.localStorage);
 
 const TOAST_MS = 2500;
 const TOAST_RULE_MS = 5000;
+/** E-77: in a practice round there is a sentence to read as well. */
+const TOAST_PRACTICE_MS = 5000;
 /** E-47: a device in the background disconnects after this long, so it does not keep the server busy. */
 export const BACKGROUND_PAUSE_MS = 2 * 60_000;
 
@@ -61,7 +63,7 @@ export function useGame(): Game {
     const id = nextId.current++;
     setToasts((items) => [...items.slice(-1), { id, text, kind, rule }]);
     // A hint with a link to the rules stays long enough to reach it (E-56).
-    window.setTimeout(() => setToasts((items) => items.filter((i) => i.id !== id)), rule ? TOAST_RULE_MS : TOAST_MS);
+    window.setTimeout(() => setToasts((items) => items.filter((i) => i.id !== id)), rule ? TOAST_RULE_MS : viewRef.current?.uebung ? TOAST_PRACTICE_MS : TOAST_MS);
   }, []);
 
   /** Back to the start page; what is remembered about the room stays. */

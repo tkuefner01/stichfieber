@@ -170,6 +170,8 @@ def create_app(
         timing = {
             "computer_seconds": settings.computer_seconds,
             "computer_after_trick_seconds": settings.computer_seconds,
+            "practice_seconds": settings.computer_seconds,
+            "practice_trick_seconds": settings.computer_seconds,
         }
     manager = RoomManager(
         store or default_store(settings),

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import { Button } from "../components/Button";
+import { InstallHint } from "../components/InstallHint";
 import { Release } from "../components/Release";
 import { ApiError, checkRoom, createRoom } from "../net/api";
 import type { Session } from "../net/session";
@@ -7,7 +8,6 @@ import { sessions, type JoinOptions } from "../state/useGame";
 import { Wordmark } from "../components/Wordmark";
 import { DEFAULT_DESIGN } from "../designs";
 import { updateSettings, useDesign } from "../settings/settings";
-import { installed } from "../lib/installed";
 import { errorText, t } from "../texts";
 
 interface StartProps {
@@ -225,7 +225,7 @@ export function Start({ initialCode, error, resume, onJoin }: StartProps) {
         </Button>
       )}
       {/* E-74: only here, never during a game: the installed app does not know the seats of the browser */}
-      {!joining && !resume && <p class="klein app-hinweis">{installed() ? t.start.appSeparate : t.start.appHint}</p>}
+      {!joining && !resume && <InstallHint />}
       <Release />
     </main>
   );
