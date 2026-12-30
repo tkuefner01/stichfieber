@@ -380,6 +380,9 @@ class RoomManager:
             self.stats.count("partie_mit_tisch")
         for client in clients:
             self.stats.count(design_counter(client.design))
+        for member in room.members:
+            if not member.computer:
+                self.stats.count_nickname(member.nickname)  # E-73
 
     async def _close_room(self, room: Room, reason: str) -> None:
         self._count_closed(room)

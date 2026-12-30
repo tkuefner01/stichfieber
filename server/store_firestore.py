@@ -3,6 +3,7 @@
 Layout: ``rooms/{code}`` holds the full snapshot as JSON text (Firestore does not allow
 nested arrays) plus ``updated_at``; ``rooms/{code}/actions/{auto}`` is the action history.
 ``statistik/{YYYY-MM-DD}`` holds the anonymous usage sums of a day (E-62).
+``spitznamen/{YYYY-MM-DD}`` holds the games per nickname of a day, deleted after 30 days (E-73).
 ``betrieb/leitung`` says which server leads: ``nummer``, ``instanz``, ``uebergeben`` (E-67).
 """
 
@@ -18,6 +19,7 @@ from server.store import RoomJSON, Superseded
 
 COLLECTION = "rooms"
 STATS_COLLECTION = "statistik"
+NICKNAME_COLLECTION = "spitznamen"
 OPERATION_COLLECTION = "betrieb"
 
 
@@ -90,12 +92,34 @@ class FirestoreStore:
         await self._guarded(number, lambda batch: batch.delete(doc))
 
     async def add_stats(self, day: str, counts: dict[str, int]) -> None:
-        # Increments: during a deployment two instances may write the same day.
-        doc = self.client.collection(STATS_COLLECTION).document(day)
-        await doc.set({n: firestore.Increment(c) for n, c in counts.items()}, merge=True)
+        await self._add(STATS_COLLECTION, day, counts)
 
     async def read_stats(self, first_day: str) -> dict[str, dict[str, int]]:
-        collection = self.client.collection(STATS_COLLECTION)
+        return await self._days(STATS_COLLECTION, first_day)
+
+    async def add_nicknames(self, day: str, counts: dict[str, int]) -> None:
+        # Field names may not be anything, e.g. not "__x__"; the prefix makes every nickname one.
+        await self._add(NICKNAME_COLLECTION, day, {f"n:{n}": c for n, c in counts.items()})
+
+    async def read_nicknames(self, first_day: str) -> dict[str, dict[str, int]]:
+        data = await self._days(NICKNAME_COLLECTION, first_day)
+        return {d: {n.removeprefix("n:"): c for n, c in v.items()} for d, v in data.items()}
+
+    async def forget_nicknames(self, first_day: str) -> None:
+        collection = self.client.collection(NICKNAME_COLLECTION)
+        old = collection.order_by("__name__").end_before(
+            {"__name__": collection.document(first_day)}
+        )
+        async for doc in old.stream():
+            await doc.reference.delete()
+
+    async def _add(self, name: str, day: str, counts: dict[str, int]) -> None:
+        # Increments: during a deployment two instances may write the same day.
+        doc = self.client.collection(name).document(day)
+        await doc.set({n: firestore.Increment(c) for n, c in counts.items()}, merge=True)
+
+    async def _days(self, name: str, first_day: str) -> dict[str, dict[str, int]]:
+        collection = self.client.collection(name)
         query = collection.order_by("__name__").start_at(
             {"__name__": collection.document(first_day)}
         )

@@ -35,6 +35,7 @@ test("Zahlen: anmelden, umschalten, merken, abmelden", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Räume je Woche" })).toBeVisible();
   await expect(page.locator(".spalte")).toHaveCount(12);
   await expect(page.getByTestId("tabelle").locator("tbody tr")).toHaveCount(29);
+  await expect(page.locator("#spitznamen")).toHaveText("Partien je Spitzname, letzte 30 Tage"); // E-73
   await noSidewaysScrolling(page);
 
   // Not remembered: a reload asks again. Remembered: it does not, until logging out.
@@ -70,7 +71,7 @@ function busy(weekly: boolean) {
     kontakt_fehlgeschlagen: 0,
   };
   const wave = (f: number) => spalten.map((_, i) => Math.round(f * (1 + Math.sin(i * 1.7)) * (i + 3)));
-  return { spalten, werte: Object.fromEntries(Object.entries(factors).map(([name, f]) => [name, wave(f)])) };
+  return { spalten, werte: Object.fromEntries(Object.entries(factors).map(([name, f]) => [name, wave(f)])), spitznamen: [["Anna", 12], ["Maximiliane-Charlotte", 9], ["Ben", 1]] };
 }
 
 for (const colorScheme of ["light", "dark"] as const) {

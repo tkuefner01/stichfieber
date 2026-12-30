@@ -182,7 +182,7 @@ Quelle: [Cloud Run – WebSockets](https://docs.cloud.google.com/run/docs/trigge
 - Verdeckte Karten werden nie an fremde Geräte gesendet (Sichtfilter, Abschnitt 6).
 - Alle Nachrichten werden mit Pydantic geprüft; Begrenzung der Nachrichten je Sekunde und Gerät.
 - Raumcodes sind kurzlebig; das Sitzplatz-Token ist lang und zufällig.
-- Gespeichert wird nur der Spitzname, keine E-Mail, kein Konto. Logs enthalten Raum-ID und Sitzplatz-ID, keine Namen.
+- Gespeichert wird nur der Spitzname, keine E-Mail, kein Konto; für die Nutzungszahlen auch die Partien je Spitzname, 30 Tage lang (E-73). Logs enthalten Raum-ID und Sitzplatz-ID, keine Namen.
 - Datenhaltung in der EU (europe-west1). Vor einer öffentlichen Freigabe: Impressum und Datenschutzerklärung.
 - Secrets (falls nötig) in Secret Manager.
 

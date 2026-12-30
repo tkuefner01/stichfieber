@@ -123,6 +123,7 @@ export function Numbers() {
               <h2 id="verlauf">{N.chart(N.metrics[metric], period === "wochen")}</h2>
               <Bars key={`${metric}-${period}`} columns={shown.spalten} values={series(shown, metric)} metric={N.metrics[metric]} />
             </section>
+            <Nicknames list={days.spitznamen ?? []} />
             <CounterTable data={shown} />
             <p class="leise">
               {loadedAt && N.asOf(loadedAt.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" }))}. {N.note}
@@ -199,6 +200,27 @@ function Choice<T extends string>({ label, value, options, onChange }: { label: 
         </button>
       ))}
     </div>
+  );
+}
+
+/** Games per nickname (E-73): people only, always the last 30 days. */
+function Nicknames({ list }: { list: [string, number][] }) {
+  return (
+    <section class="zahlen-karte" aria-labelledby="spitznamen">
+      <h2 id="spitznamen">{N.nicknames}</h2>
+      {list.length === 0 ? (
+        <p>{N.nicknamesNone}</p>
+      ) : (
+        <ul class="spitznamen" data-testid="spitznamen">
+          {list.map(([name, games]) => (
+            <li key={name}>
+              <span>{name}</span> <b>{number(games)}</b>
+            </li>
+          ))}
+        </ul>
+      )}
+      <p class="leise">{N.nicknamesNote}</p>
+    </section>
   );
 }
 

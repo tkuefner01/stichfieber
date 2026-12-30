@@ -182,6 +182,8 @@ Seite mit Passwort: https://stichfieber.de/zahlen. Es gibt sie erst, wenn das Se
    ```
 3. **Ausrollen** mit `scripts/deploy.sh`; es meldet „Seite /zahlen eingeschaltet“.
 
+Die Seite zeigt auch die Partien je Spitzname der letzten 30 Tage (E-73, Firestore `spitznamen/JJJJ-MM-TT`). Möchte jemand gelöscht werden, den Namen in diesen Dokumenten löschen.
+
 Neues Passwort: wie in Schritt 1, aber `gcloud secrets versions add zahlen-passwort --data-file=-`, dann neu ausrollen. Geräte mit gemerktem altem Passwort fragen danach wieder. Nach 10 falschen Versuchen ist der Zugang eine Minute lang für alle gesperrt.
 
 Dieselben Zahlen im Terminal:

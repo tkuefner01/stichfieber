@@ -100,6 +100,12 @@ def test_stats_add_up() -> None:  # E-62
         await store.add_stats("2026-12-25", {"raum_erstellt": 1, "partie_gestartet": 1})
         await store.add_stats("2026-12-23", {"raum_erstellt": 9})
         await store.add_stats("2026-12-26", {"raum_erstellt": 1})
+        odd = {"a.b`c/ü": 1, "__x__": 2, "Anna": 1}  # E-73: any nickname is a valid field
+        await store.add_nicknames("2026-12-25", odd)
+        await store.add_nicknames("2026-12-25", {"Anna": 2})
+        await store.add_nicknames("2026-11-01", {"Alt": 1})
+        await store.forget_nicknames("2026-11-26")
+        assert await store.read_nicknames("2026-01-01") == {"2026-12-25": {**odd, "Anna": 3}}
         assert await store.read_stats("2026-12-24") == {  # E-68
             "2026-12-25": {"raum_erstellt": 3, "partie_gestartet": 1},
             "2026-12-26": {"raum_erstellt": 1},

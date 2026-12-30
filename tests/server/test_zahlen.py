@@ -165,3 +165,25 @@ def test_closing_a_room_is_no_error(client: TestClient, caplog: pytest.LogCaptur
         assert device.until_error()["code"] == "raum_geschlossen"
         assert ws.receive()["type"] == "websocket.close"
     assert caplog.records == []
+
+
+def test_games_per_nickname(tmp_path: Path, clock: FakeClock) -> None:
+    """E-73: people only, the last 30 days, older days are deleted."""
+    with make(tmp_path, clock) as client:
+        manager = manager_of(client)
+        store = manager.store
+        assert isinstance(store, MemoryStore)
+        store.nicknames = {"2026-11-26": {"Alt": 5}, "2026-11-27": {"Ben": 1, "anna": 2}}
+        room = create_room(client, "Anna")
+        with client.websocket_connect("/ws") as ws:
+            anna = Device(ws)
+            secrets = {"token": room["token"], "gastgeber_token": room["gastgeber_token"]}
+            anna.hello(room["raum"], rolle="spieler", **secrets)
+            for action in ("computer_hinzufuegen", "computer_hinzufuegen", "start"):
+                anna.act(action)
+                anna.until_view(anna.view["version"] + 1)
+            assert ask(client).json()["spitznamen"] == [["anna", 2], ["Anna", 1], ["Ben", 1]]
+        assert not any("Anna" in name for day in manager.stats.pending.values() for name in day)
+        asyncio.run(manager.stats.flush(store))
+        assert store.nicknames == {"2026-11-27": {"Ben": 1, "anna": 2}, "2026-12-26": {"Anna": 1}}
+        assert ask(client, None).json() == {"code": "falsch"}  # nothing without the password

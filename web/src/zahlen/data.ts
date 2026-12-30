@@ -3,6 +3,7 @@
 export interface NumbersData {
   spalten: string[]; // days "2026-12-26" or weeks "2026-W52", oldest first
   werte: Record<string, number[]>;
+  spitznamen?: [string, number][]; // games in the last 30 days, most first (E-73)
 }
 
 export type Period = "tage" | "wochen";

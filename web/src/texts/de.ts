@@ -497,14 +497,15 @@ export const de = {
       {
         title: "Speicher auf deinem Gerät",
         text: [
-          "Im lokalen Speicher deines Browsers (localStorage) liegen deine Einstellungen (Sprache, Ton, Bewegung, Design, Farbschema) und der Schlüssel zu deinem Platz, damit du nach einem Neuladen weiterspielen kannst. Der Schlüssel verlässt dein Gerät nur, um dich wieder mit deinem Raum zu verbinden. Dabei teilt das Spiel auch das eingestellte Design mit, für die anonymen Nutzungszahlen (siehe unten). Alle anderen Einstellungen bleiben auf dem Gerät. Du kannst sie jederzeit über die Browsereinstellungen löschen.",
+          "Im lokalen Speicher deines Browsers (localStorage) liegen deine Einstellungen (Sprache, Ton, Bewegung, Design, Farbschema) und der Schlüssel zu deinem Platz, damit du nach einem Neuladen weiterspielen kannst. Der Schlüssel verlässt dein Gerät nur, um dich wieder mit deinem Raum zu verbinden. Dabei teilt das Spiel auch das eingestellte Design mit, für die Nutzungszahlen (siehe unten). Alle anderen Einstellungen bleiben auf dem Gerät. Du kannst sie jederzeit über die Browsereinstellungen löschen.",
         ],
       },
       {
-        title: "Anonyme Nutzungszahlen",
+        title: "Nutzungszahlen",
         text: [
-          "Der Server zählt je Tag, wie oft die Seiten aufgerufen und wie viele Räume und Partien gespielt werden, dazu Spielerzahl, Runden, ungefähre Dauer, das gewählte Design und die Zahl der Kontaktnachrichten. Gespeichert werden nur diese Summen in Google Firestore (europe-west1), ohne IP-Adresse, Spitznamen, Raumcode oder Gerätekennung.",
-          "Um automatische Aufrufe nicht mitzuzählen, prüft der Server beim Aufruf kurz die Browserkennung. Aus den Summen lässt sich nicht auf einzelne Personen schließen. Sie helfen, das Spiel zu verbessern (Art. 6 Abs. 1 lit. f DSGVO).",
+          "Der Server zählt je Tag, wie oft die Seiten aufgerufen und wie viele Räume und Partien gespielt werden, dazu Spielerzahl, Runden, ungefähre Dauer, das gewählte Design und die Zahl der Kontaktnachrichten. Gespeichert werden diese Summen in Google Firestore (europe-west1), ohne IP-Adresse, Raumcode oder Gerätekennung.",
+          "Getrennt davon zählt der Server je Tag, wie viele Partien unter welchem Spitznamen begonnen wurden. So sieht der Betreiber, ob die Spielrunden wiederkommen. Diese Liste sieht nur der Betreiber, geschützt durch ein Passwort. Sie enthält weder Raum noch Mitspieler oder Ergebnis. Nach 30 Tagen wird sie gelöscht; läuft der Server dann gerade nicht, weil niemand die Seite nutzt, holt er das beim nächsten Start nach. Du kannst einen beliebigen Spitznamen wählen, er muss nicht dein richtiger Name sein.",
+          "Um automatische Aufrufe nicht mitzuzählen, prüft der Server beim Aufruf kurz die Browserkennung. Die Zahlen helfen, das Spiel zu verbessern; das ist das berechtigte Interesse des Betreibers (Art. 6 Abs. 1 lit. f DSGVO). Möchtest du, dass dein Spitzname schon früher aus der Liste gelöscht wird, genügt eine Nachricht über das Kontaktformular.",
         ],
       },
       {
@@ -557,6 +558,9 @@ export const de = {
     chartHint: "Pfeiltasten links und rechts wählen einen Balken.",
     week: (n: number) => `KW ${n}`,
     empty: "In diesem Zeitraum wurde nichts gezählt.",
+    nicknames: "Partien je Spitzname, letzte 30 Tage",
+    nicknamesNone: "In dieser Zeit hat niemand gespielt.",
+    nicknamesNote: "Gezählt beim Start einer Partie, ohne Computer. Derselbe Spitzname kann zu verschiedenen Personen gehören. Ältere Tage werden gelöscht.",
     table: "Alle Zähler",
     counter: "Zähler",
     sum: "Summe",

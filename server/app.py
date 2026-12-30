@@ -406,12 +406,18 @@ def create_app(
         first, columns = periods(stats.today(), tage, wochen)
         try:
             data = await asyncio.wait_for(stats.read(manager.store, first), 10)
+            nicknames = await asyncio.wait_for(stats.nicknames(manager.store), 10)
         except Exception:
             log.exception("usage numbers not read")
             return JSONResponse({"code": "nicht_lesbar"}, status_code=503, headers=headers)
         weekly = wochen is not None
         return JSONResponse(
-            {"spalten": columns, "werte": sums(data, columns, weekly)}, headers=headers
+            {
+                "spalten": columns,
+                "werte": sums(data, columns, weekly),
+                "spitznamen": nicknames,  # always the last 30 days (E-73)
+            },
+            headers=headers,
         )
 
     if web_dist is not None and web_dist.is_dir():

@@ -32,6 +32,16 @@ class RoomStore(Protocol):
         """The usage sums from ``first_day`` on, by day (E-68)."""
         ...
 
+    async def add_nicknames(self, day: str, counts: dict[str, int]) -> None:
+        """Add games per nickname (E-73) to those of ``day``."""
+
+    async def read_nicknames(self, first_day: str) -> dict[str, dict[str, int]]:
+        """Games per nickname from ``first_day`` on, by day."""
+        ...
+
+    async def forget_nicknames(self, first_day: str) -> None:
+        """Delete the nicknames of all days before ``first_day``."""
+
     async def claim(self, instance: str) -> int:
         """Lead from now on; returns the new number, one higher than the last."""
         ...
@@ -49,6 +59,7 @@ class MemoryStore:
         self.rooms: dict[str, RoomJSON] = {}
         self.logs: dict[str, list[dict[str, Any]]] = {}
         self.stats: dict[str, dict[str, int]] = {}
+        self.nicknames: dict[str, dict[str, int]] = {}
         self.leader = 0
         self.released = 0
 
@@ -79,6 +90,17 @@ class MemoryStore:
 
     async def read_stats(self, first_day: str) -> dict[str, dict[str, int]]:
         return {day: dict(counts) for day, counts in self.stats.items() if day >= first_day}
+
+    async def add_nicknames(self, day: str, counts: dict[str, int]) -> None:
+        sums = self.nicknames.setdefault(day, {})
+        for name, count in counts.items():
+            sums[name] = sums.get(name, 0) + count
+
+    async def read_nicknames(self, first_day: str) -> dict[str, dict[str, int]]:
+        return {day: dict(counts) for day, counts in self.nicknames.items() if day >= first_day}
+
+    async def forget_nicknames(self, first_day: str) -> None:
+        self.nicknames = {d: c for d, c in self.nicknames.items() if d >= first_day}
 
     async def claim(self, instance: str) -> int:
         self.leader += 1
