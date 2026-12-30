@@ -90,7 +90,7 @@ for (const colorScheme of ["light", "dark"] as const) {
       await page.screenshot({ path: `test-results/screens/zahlen-${name}-${colorScheme}-${period}.png`, fullPage: true });
 
       // Axis labels, dates and the readout at both ends stay inside the card.
-      const card = (await page.locator(".zahlen-karte").boundingBox())!;
+      const card = (await page.locator(".zahlen-karte").first().boundingBox())!;
       for (const column of [page.locator(".spalte").first(), page.locator(".spalte").last()]) {
         await column.dispatchEvent("pointerdown");
         await expect(page.getByTestId("hinweis")).toBeVisible();
@@ -105,7 +105,7 @@ for (const colorScheme of ["light", "dark"] as const) {
           expect(box.right, `rechts: ${box.text}`).toBeLessThanOrEqual(card.x + card.width);
         }
       }
-      await page.locator(".zahlen-karte").screenshot({ path: `test-results/screens/zahlen-${name}-${colorScheme}-${period}-hinweis.png` });
+      await page.locator(".zahlen-karte").first().screenshot({ path: `test-results/screens/zahlen-${name}-${colorScheme}-${period}-hinweis.png` });
     }
   });
 }

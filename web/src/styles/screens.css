@@ -1173,3 +1173,17 @@ html[data-rolle="tisch"] .sf-tabelle tr.rechenweg td {
 [data-rolle="tisch"] .sf-banner:not(.pausiert) {
   padding-right: 184px;
 }
+
+/* Tablet with 1080 px: the turn is worth more than a long rule line and a large code */
+@media (max-width: 1180px) {
+  .tisch-kopf .sf-trumpf-chip .regel {
+    max-width: 190px;
+  }
+  .tisch-kopf .nachzuegler .sf-qr {
+    width: 60px;
+    height: 60px;
+  }
+  .tisch-kopf .nachzuegler .code {
+    font-size: 22px;
+  }
+}

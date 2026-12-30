@@ -163,6 +163,8 @@ test("Tablet: kein Knopf liegt über Raumcode, Zuganzeige oder Trumpf", async ({
       });
     });
     expect(overlaps, design).toEqual([]);
+    const turn = await page.locator(".status .zug").evaluate((el) => el.scrollWidth - el.clientWidth);
+    expect(turn, `${design}: Zuganzeige gekürzt`).toBeLessThanOrEqual(0);
   }
 });
 
