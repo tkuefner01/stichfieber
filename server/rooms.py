@@ -27,7 +27,7 @@ from engine.rules import RuleViolation
 from engine.state import MAX_PLAYERS, MIN_PLAYERS, START_POINTS, GameState, Phase
 from server.codec import room_from_json, room_to_json
 from server.codes import hash_token, new_member_id, new_room_code, new_token, token_matches
-from server.model import LastTrick, Member, Room
+from server.model import PLACES, LastTrick, Member, Room
 from server.protocol import (
     Aktion,
     Hallo,
@@ -35,6 +35,7 @@ from server.protocol import (
     event_message,
     parse_member,
     parse_order,
+    parse_place,
     to_engine_action,
 )
 from server.ratelimit import TokenBucket
@@ -506,7 +507,7 @@ class RoomManager:
         before = checkpoint(room)
         if same is not None:
             same.nickname = self._computer_name(room)  # E-66: a computer gives way to a human
-        room.members.append(member)
+        self._add_member(room, member)
         room.version += 1
         try:
             await self._save(room, {"art": "beitritt", "spieler": member.id})
@@ -584,6 +585,11 @@ class RoomManager:
                 raise ActionError("falsche_phase")
             if art in HOST_ACTIONS and not is_host(room, client):
                 raise ActionError("nur_gastgeber")
+            if art == "platz":  # E-78: any table device may do it, it stands on the table
+                if client.role != "tisch" and not is_host(room, client):
+                    raise ActionError("nur_gastgeber")
+                self._seat(room, *parse_place(aktion.daten))
+                return _Outcome(log=entry)
             if art == "schliessen":
                 return _Outcome(log=entry, close_reason="raum_geschlossen")
             if art == "reihenfolge":
@@ -642,7 +648,44 @@ class RoomManager:
         if sorted(order) != sorted(m.id for m in room.members):
             raise ActionError("spieler_unbekannt")
         by_id = {m.id: m for m in room.members}
+        places = [m.place for m in room.members]
         room.members = [by_id[i] for i in order]
+        for member, place in zip(room.members, places, strict=True):
+            member.place = place  # E-78: whoever moves up takes that place as well
+
+    def _seat(self, room: Room, member_id: str, place: int) -> None:
+        """Put a member on a place at the table, swapping with whoever is there (E-78).
+
+        The places give the playing order: clockwise, beginning at place 0."""
+        if room.game is not None:
+            raise ActionError("falsche_phase")
+        member = room.member(member_id)
+        if member is None:
+            raise ActionError("spieler_unbekannt")
+        if member.place is None:  # the first one placed: everybody gets the place shown so far
+            for i, m in enumerate(room.members):
+                m.place = round(i * PLACES / len(room.members))
+        for other in room.members:
+            if other.place == place:
+                other.place = member.place
+        member.place = place
+        self._sort_by_place(room)
+
+    def _add_member(self, room: Room, member: Member) -> None:
+        """Add at the end, or on the free place furthest from the others (E-78)."""
+        taken = [m.place for m in room.members if m.place is not None]
+        room.members.append(member)
+        if not taken:
+            return
+
+        def distance(place: int) -> int:
+            return min(min((place - p) % PLACES, (p - place) % PLACES) for p in taken)
+
+        member.place = max(range(PLACES), key=distance)
+        self._sort_by_place(room)
+
+    def _sort_by_place(self, room: Room) -> None:
+        room.members.sort(key=lambda m: m.place or 0)
 
     def _remove(self, room: Room, member_id: str) -> str:
         if room.game is not None:
@@ -699,7 +742,9 @@ class RoomManager:
             raise ActionError("falsche_phase")
         if len(room.members) >= MAX_PLAYERS:
             raise ActionError("raum_voll")
-        room.members.append(Member(new_member_id(), self._computer_name(room), "", computer=True))
+        self._add_member(
+            room, Member(new_member_id(), self._computer_name(room), "", computer=True)
+        )
 
     def _computer_name(self, room: Room) -> str:
         """Drawn by lot from the names free in this room, recently given ones last (E-66)."""

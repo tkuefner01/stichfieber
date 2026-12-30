@@ -11,6 +11,7 @@ export interface PlayerInfo {
   sitz: number | null;
   computer?: boolean;
   vertreten?: boolean;
+  platz?: number | null; // place at the real table (E-78)
   punkte?: number;
   aussetzen_in_folge?: number;
   karten?: number;
@@ -106,6 +107,7 @@ export type ServerMessage = View | Welcome | GameEvent | ErrorMessage | HostHand
 
 export type ActionKind =
   | "reihenfolge"
+  | "platz"
   | "entfernen"
   | "computer_hinzufuegen"
   | "start"

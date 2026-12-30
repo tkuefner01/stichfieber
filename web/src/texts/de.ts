@@ -129,6 +129,17 @@ export const de = {
     offline: "nicht verbunden",
   },
 
+  // E-78: places at the real table
+  places: {
+    title: "Wer sitzt wo?",
+    hint: "Wer sitzt wo? Tippe auf einen Namen, dann auf den Platz.",
+    whereIs: (name: string) => `Wo sitzt ${name}?`,
+    nameFirst: "Tippe zuerst auf einen Namen.",
+    free: "frei",
+    turn: "Tisch drehen",
+    slots: ["unten", "unten links", "links", "oben links", "oben", "oben rechts", "rechts", "unten rechts"],
+  },
+
   lobby: {
     title: "Raum",
     share: "Link teilen",

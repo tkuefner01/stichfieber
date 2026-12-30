@@ -133,8 +133,8 @@ export interface Stage {
 }
 
 /** Opens the page as player or table and shows the view; `settings` as in the device settings. */
-export async function stage(page: Page, view: View, options: { table?: boolean; settings?: Record<string, unknown> } = {}): Promise<Stage> {
-  const { table = false, settings = {} } = options;
+export async function stage(page: Page, view: View, options: { table?: boolean; settings?: Record<string, unknown>; sent?: { art: string; daten: unknown }[] } = {}): Promise<Stage> {
+  const { table = false, settings = {}, sent } = options;
   let socket: WebSocketRoute | null = null;
   let current = view;
   await page.routeWebSocket(/\/ws/, (ws) => {
@@ -142,6 +142,7 @@ export async function stage(page: Page, view: View, options: { table?: boolean; 
     ws.onMessage((raw) => {
       const message = JSON.parse(String(raw)) as { typ: string };
       if (message.typ === "ping") ws.send(JSON.stringify({ typ: "pong" }));
+      if (message.typ === "aktion") sent?.push(message as unknown as { art: string; daten: unknown });
       if (message.typ !== "hallo") return;
       ws.send(JSON.stringify({ typ: "willkommen", raum: ROOM, rolle: table ? "tisch" : "spieler", spieler_id: table ? null : "s0", token: "t", gastgeber: true }));
       ws.send(JSON.stringify(current));

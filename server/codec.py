@@ -116,6 +116,7 @@ def room_to_json(room: Room) -> JSON:
                 "token_hash": m.token_hash,
                 "computer": m.computer,
                 "away": m.away,
+                "place": m.place,
             }
             for m in room.members
         ],
@@ -149,6 +150,7 @@ def room_from_json(data: JSON) -> Room:
                 token_hash=m["token_hash"],
                 computer=bool(m.get("computer", False)),
                 away=bool(m.get("away", False)),
+                place=m.get("place"),
             )
             for m in data["members"]
         ],

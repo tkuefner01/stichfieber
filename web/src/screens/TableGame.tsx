@@ -5,8 +5,10 @@ import { Countdown } from "../components/Countdown";
 import { QrCode } from "../components/QrCode";
 import { PlayerIcon } from "../components/StatusIcon";
 import { Thermometer } from "../components/Thermometer";
+import { TurnTable } from "../components/TurnTable";
 import { TrumpChip, TrumpWatermark } from "../components/TrumpIndicator";
 import { boxOf, flyCopy, type Box } from "../lib/motion";
+import { crowded, useTableTurn } from "../lib/places";
 import { rimTable, type Point } from "../lib/table";
 import { lastTrickOf, useTrickAway } from "../lib/trickAway";
 import type { Play, PlayerInfo, View } from "../net/protocol";
@@ -36,8 +38,9 @@ export function TableGame(props: { view: View; game: Game }) {
 
 /** E-32: seats around an oval table, the trick in the middle. */
 function RoundTable({ view, game }: { view: View; game: Game }) {
-  const count = view.spieler.length;
-  const places = (useDesign().table ?? rimTable)(count); // E-49: each design has its own table geometry
+  const [turn, turnTable] = useTableTurn();
+  const chosen = view.spieler.map((p) => p.platz);
+  const places = (useDesign().table ?? rimTable)(chosen, turn); // E-49: each design has its own table geometry
   const deadline = deadlineOf(view, game.receivedAt);
   const area = useRef<HTMLElement>(null);
   // Cards that appear after the table is on screen fly in; not on first render or reload.
@@ -80,7 +83,7 @@ function RoundTable({ view, game }: { view: View; game: Game }) {
         </div>
       </header>
 
-      <section class="tischflaeche" data-testid="tisch" ref={area}>
+      <section class={crowded(chosen) ? "tischflaeche eng" : "tischflaeche"} data-testid="tisch" ref={area}>
         <div class="oval">
           {view.trumpf && <TrumpWatermark suit={view.trumpf} />}
           {plays.length === 0 && view.phase === "stiche" && <span class="leer">{t.table.trickEmpty}</span>}
@@ -103,6 +106,7 @@ function RoundTable({ view, game }: { view: View; game: Game }) {
         {view.spieler.map((p, i) => (
           <Seat key={p.id} player={p} view={view} style={pct(places[i]?.seat ?? { x: 50, y: 50 })} />
         ))}
+        <TurnTable onTurn={turnTable} />
       </section>
     </main>
   );

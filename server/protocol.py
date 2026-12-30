@@ -20,6 +20,7 @@ from engine.events import (
     TrickWon,
     TrumpDeclared,
 )
+from server.model import PLACES
 
 MAX_MESSAGE_BYTES = 4096
 
@@ -54,6 +55,7 @@ class Aktion(_Strict):
     id: Annotated[str, StringConstraints(min_length=1, max_length=64)]
     art: Literal[
         "reihenfolge",
+        "platz",
         "entfernen",
         "computer_hinzufuegen",
         "start",
@@ -109,12 +111,22 @@ class _ReihenfolgeDaten(_Strict):
     spieler: Annotated[list[str], Field(max_length=5)]
 
 
+class _PlatzDaten(_Strict):
+    spieler: str
+    platz: Annotated[int, Field(ge=0, lt=PLACES, strict=True)]
+
+
 class _SpielerDaten(_Strict):
     spieler: str
 
 
 def parse_order(daten: dict[str, Any]) -> list[str]:
     return _ReihenfolgeDaten.model_validate(daten).spieler
+
+
+def parse_place(daten: dict[str, Any]) -> tuple[str, int]:
+    data = _PlatzDaten.model_validate(daten)
+    return data.spieler, data.platz
 
 
 def parse_member(daten: dict[str, Any]) -> str:

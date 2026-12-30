@@ -207,6 +207,109 @@ test("Tablet: kein Knopf liegt über Raumcode, Zuganzeige oder Trumpf", async ({
 
 const CHROME_IOS = "Mozilla/5.0 (iPhone; CPU iPhone OS 26_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/143.0.7499.92 Mobile/15E148 Safari/604.1";
 
+/** Places next to each other, the hardest case, and a mixed one (E-78). */
+const SEATINGS = [
+  [0, 1, 2, 3, 4],
+  [0, 2, 3, 5, 6],
+];
+const TABLETS = [
+  { width: 1024, height: 768 },
+  { width: 1080, height: 810 },
+  { width: 1112, height: 834 },
+  { width: 1366, height: 1024 },
+];
+
+/** Elements that something else covers at the centre or near a corner. */
+function hidden(page: Page, selector: string): Promise<string[]> {
+  return page.evaluate((list) => {
+    const found: string[] = [];
+    for (const el of document.querySelectorAll<HTMLElement>(list)) {
+      const b = el.getBoundingClientRect();
+      const points = [[0.5, 0.5], [0.1, 0.2], [0.9, 0.2], [0.1, 0.8], [0.9, 0.8]] as const;
+      for (const [x, y] of points) {
+        const top = document.elementFromPoint(b.left + b.width * x, b.top + b.height * y);
+        if (top && !el.contains(top) && !top.contains(el)) found.push(`${el.className} ${el.textContent} unter ${top.className || top.tagName}`);
+      }
+    }
+    return [...new Set(found)];
+  }, selector);
+}
+
+/** Name plates and cards that cover each other or leave the table area, more than 2 px. */
+function covered(page: Page): Promise<string[]> {
+  return page.evaluate(() => {
+    const area = document.querySelector(".tischflaeche")!.getBoundingClientRect();
+    const items = [...document.querySelectorAll<HTMLElement>(".tischflaeche .platz, .tischflaeche .stichkarte .sf-card, .tisch-drehen")].map((el) => ({
+      name: el.dataset.sitz ? `Platz ${el.dataset.sitz}` : el.closest<HTMLElement>("[data-sitz-karte]") ? `Karte ${el.closest<HTMLElement>("[data-sitz-karte]")!.dataset.sitzKarte}` : "Drehknopf",
+      box: el.getBoundingClientRect(),
+    }));
+    const found: string[] = [];
+    items.forEach((a, i) => {
+      const out = Math.max(-a.box.left, a.box.right - innerWidth, a.box.bottom - innerHeight, area.top - a.box.top);
+      if (out > 2) found.push(`${a.name} ragt ${Math.round(out)} px hinaus`);
+      for (const b of items.slice(i + 1)) {
+        const x = Math.min(a.box.right, b.box.right) - Math.max(a.box.left, b.box.left);
+        const y = Math.min(a.box.bottom, b.box.bottom) - Math.max(a.box.top, b.box.top);
+        if (x > 2 && y > 2) found.push(`${a.name} / ${b.name}: ${Math.round(x)}x${Math.round(y)}`);
+      }
+    });
+    return found;
+  });
+}
+
+for (const design of DESIGNS.filter((d) => d !== "klar")) {
+  test(`Gewählte Plätze am Tisch, in jeder Drehung (E-78): ${design}`, async ({ page }) => {
+    const full = viewOf("stiche", { table: true });
+    const views = SEATINGS.map((places) => ({
+      ...full,
+      stich: [...full.stich, { sitz: 0, karte: "H-A" }, { sitz: 1, karte: "H-9" }],
+      spieler: full.spieler.map((p, i) => ({ ...p, platz: places[i]! })),
+    }));
+    await page.setViewportSize(TABLETS[0]!);
+    const s = await stage(page, views[0]!, { table: true, settings: { design, theme: THEMES[design][0] } });
+    const found: string[] = [];
+    for (const [n, view] of views.entries()) {
+      s.show({ ...view, version: 10 + n });
+      await expect(page.locator(`main[data-version="${10 + n}"]`)).toBeVisible();
+      for (let turn = 0; turn < 8; turn++) {
+        for (const size of TABLETS) {
+          await page.setViewportSize(size);
+          found.push(...(await covered(page)).map((c) => `${size.width}x${size.height} Sitze ${SEATINGS[n]} Drehung ${turn}: ${c}`));
+          if (SHOTS && n === 0 && turn === 0) await page.screenshot({ path: `${SHOTS}/plaetze-${design}-${size.width}.png` });
+        }
+        await page.getByTestId("tisch-drehen").click();
+      }
+    }
+    expect(found).toEqual([]);
+  });
+
+  test(`Platzwahl in der Lobby des Tablets (E-78): ${design}`, async ({ page }) => {
+    await page.setViewportSize(TABLETS[0]!);
+    const sent: { art: string; daten: unknown }[] = [];
+    await stage(page, viewOf("lobby", { table: true }), { table: true, settings: { design, theme: THEMES[design][0] }, sent });
+    const chair = (slot: number) => page.locator(`.stuhl[data-stelle="${slot}"]`);
+    await expect(chair(0)).toHaveAccessibleName("unten: Maximiliane");
+    for (const size of TABLETS) {
+      await page.setViewportSize(size);
+      expect(await outside(page, [".stuhl", ".platzwahl .mitte", ".sf-players li", "[data-testid=start]"]), `${size.width}`).toEqual([]);
+      expect(await hidden(page, ".stuhl, .tisch-drehen, .platzfrage, .sf-players button, [data-testid=start]"), `${size.width}`).toEqual([]);
+      if (SHOTS) await page.screenshot({ path: `${SHOTS}/wahl-${design}-${size.width}.png` });
+    }
+    await chair(1).click(); // nobody chosen yet: only a hint
+    await expect(page.getByTestId("hinweis")).toContainText("zuerst auf einen Namen");
+    await chair(0).click();
+    await expect(page.getByTestId("platzwahl")).toContainText("Wo sitzt Maximiliane?");
+    expect([...(await violations(page)), ...(await smallTargets(page, 44)), ...(await smallText(page, 13))]).toEqual([]);
+    await chair(1).click();
+    expect(sent).toEqual([expect.objectContaining({ art: "platz", daten: { spieler: "s0", platz: 1 } })]);
+    // turned by one: the same place is shown one further, and stays so after a reload
+    await page.getByTestId("tisch-drehen").click();
+    await expect(chair(1)).toHaveAccessibleName("unten links: Maximiliane");
+    await page.reload();
+    await expect(chair(1)).toHaveAccessibleName("unten links: Maximiliane");
+  });
+}
+
 test("Anleitung für den Home-Bildschirm passt zum Browser (E-77)", async ({ page, browser }) => {
   await page.goto("/spiel/");
   await page.getByTestId("als-app").locator("summary").click();

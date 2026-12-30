@@ -1,6 +1,8 @@
 import { Button } from "../components/Button";
+import { SeatPicker } from "../components/SeatPicker";
 import { QrCode } from "../components/QrCode";
 import type { View } from "../net/protocol";
+import { useDesign } from "../settings/settings";
 import type { Game } from "../state/useGame";
 import { t } from "../texts";
 import { joinLink, LobbyPlayers, startGame } from "./Lobby";
@@ -25,6 +27,7 @@ export function TableLobby({ view, game }: { view: View; game: Game }) {
         </p>
       </section>
       <section class="runde">
+        {!useDesign().reduced && count > 0 && <SeatPicker view={view} game={game} />}
         <LobbyPlayers view={view} game={game} />
         <footer class="fuss">
           {count < 3 && <p class="klein">{t.lobby.needMore(3 - count)}</p>}

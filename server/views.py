@@ -28,6 +28,7 @@ def _players(room: Room) -> list[dict[str, Any]]:
             "sitz": seat if game else None,
             "computer": member.computer,
             "vertreten": member.away,
+            "platz": member.place,
         }
         if game is not None:
             p = game.players[seat]

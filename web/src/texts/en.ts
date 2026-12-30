@@ -133,6 +133,16 @@ export const en: Texts = {
     offline: "not connected",
   },
 
+  places: {
+    title: "Who sits where?",
+    hint: "Who sits where? Tap a name, then the place.",
+    whereIs: (name) => `Where does ${name} sit?`,
+    nameFirst: "Tap a name first.",
+    free: "free",
+    turn: "Turn the table",
+    slots: ["bottom", "bottom left", "left", "top left", "top", "top right", "right", "bottom right"],
+  },
+
   lobby: {
     title: "Room",
     share: "Share link",

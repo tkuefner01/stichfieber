@@ -33,6 +33,7 @@ Raumcodes bestehen aus 4 Zeichen aus `ABCDEFGHJKLMNPQRSTUVWXYZ23456789` (ohne O,
 | `art` | `daten` | Wer | Phase |
 | --- | --- | --- | --- |
 | `reihenfolge` | `{"spieler": [spieler_id, …]}` (alle Spieler, neue Sitzreihenfolge) | Gastgeber | Lobby |
+| `platz` | `{"spieler": spieler_id, "platz": 0–7}` (0 ist unten, dann im Uhrzeigersinn; ein besetzter Platz wird getauscht) | Gastgeber oder jedes Tisch-Gerät (E-78) | Lobby |
 | `entfernen` | `{"spieler": spieler_id}` (auch Computer) | Gastgeber | Lobby |
 | `computer_hinzufuegen` | `{}` (der Server wählt einen freien Namen) | Gastgeber | Lobby, unter 5 Spielern (E-41) |
 | `start` | `{}` | Gastgeber | Lobby, 3–5 Spieler (Menschen und Computer) |
@@ -67,7 +68,7 @@ Jede Aktion wird höchstens einmal ausgeführt: Kommt dieselbe `id` erneut an, a
 | --- | --- |
 | `raum`, `version`, `phase` | `phase`: `lobby`, `trumpf`, `tauschen`, `entscheiden`, `stiche`, `wertung`, `ende` |
 | `gastgeber_id` | Spieler-ID des Gastgebers oder null (Tablet) |
-| `spieler` | je Spieler: `id`, `spitzname`, `sitz`, `verbunden`, `punkte`, `aussetzen_in_folge`, `karten` (Anzahl), `verdeckt` (Anzahl), `aktiv` (null/true/false), `stiche`, `geber`, `erster`, `computer` (bool; Computer gelten immer als verbunden), `vertreten` (bool, der Computer spielt für diesen Menschen, E-45) |
+| `spieler` | je Spieler: `id`, `spitzname`, `sitz`, `verbunden`, `punkte`, `aussetzen_in_folge`, `karten` (Anzahl), `verdeckt` (Anzahl), `aktiv` (null/true/false), `stiche`, `geber`, `erster`, `computer` (bool; Computer gelten immer als verbunden), `vertreten` (bool, der Computer spielt für diesen Menschen, E-45), `platz` (0–7 oder null, Platz am echten Tisch, E-78; nach dem ersten Setzen haben alle einen) |
 | `runde`, `trumpf`, `am_zug`, `frist` | `am_zug` ist ein Sitz; `frist` die Restzeit in Sekunden, null während ein Computer am Zug ist (E-43) |
 | `stich`, `letzter_stich` | `[{"sitz", "karte"}]`; `letzter_stich` zusätzlich mit `gewinner` |
 | `stock`, `ablage` | nur die Anzahl |

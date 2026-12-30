@@ -8,6 +8,7 @@ from dataclasses import dataclass, field
 from engine.state import GameState, Phase
 
 MAX_REMEMBERED_ACTIONS = 200
+PLACES = 8  # E-78: places around the table, 0 at the bottom, then clockwise
 
 
 @dataclass
@@ -18,6 +19,7 @@ class Member:
     connected: bool = False  # runtime only, stored as False
     computer: bool = False  # computer opponent (E-41)
     away: bool = False  # a human whose seat the computer plays for now (E-45)
+    place: int | None = None  # where they sit at the real table (E-78); all of them or nobody
 
     @property
     def played_by_computer(self) -> bool:

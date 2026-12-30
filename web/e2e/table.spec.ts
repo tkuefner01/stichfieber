@@ -102,6 +102,12 @@ test("Tablet als Tisch mit drei Handys, eines von außerhalb", async ({ browser,
   }
   await expect(tablet.locator("[data-testid=spielerliste] li")).toHaveCount(3);
   await shot(tablet, "1-lobby");
+  // E-78: Anna sits on the right, not at the bottom; the playing order follows the table.
+  const chair = (slot: number) => tablet.locator(`.stuhl[data-stelle="${slot}"]`);
+  await chair(0).click();
+  await chair(6).click();
+  await expect(chair(6)).toHaveAccessibleName("rechts: Anna");
+  await expect(tablet.locator("[data-testid=spielerliste] li b")).toHaveText(["Bernd", "Dieter", "Anna"]);
   await tablet.getByTestId("start").click();
 
   // With a table, phones start without the list of the other players (tisch_verbunden);
@@ -114,6 +120,17 @@ test("Tablet als Tisch mit drei Handys, eines von außerhalb", async ({ browser,
   await dieter!.getByTestId("spielfeld-schalter").click();
   await expect(dieter!.getByTestId("spieler")).toHaveCount(2);
   await expect(tablet.locator("[data-testid=platz]")).toHaveCount(3);
+  const seat = (name: string) => tablet.getByTestId("platz").filter({ hasText: name });
+  const middle = async (name: string) => {
+    const box = (await seat(name).boundingBox())!;
+    return { x: (box.x + box.width / 2) / tablet.viewportSize()!.width, y: (box.y + box.height / 2) / tablet.viewportSize()!.height };
+  };
+  expect((await middle("Anna")).x).toBeGreaterThan(0.8);
+  expect((await middle("Bernd")).y).toBeLessThan(0.5); // place 3, top left
+  // Turned by a quarter in the running game: from the right to the bottom.
+  await tablet.getByTestId("tisch-drehen").click();
+  await tablet.getByTestId("tisch-drehen").click();
+  expect((await middle("Anna")).y).toBeGreaterThan(0.8);
 
   let second: Page | null = null;
   let reloaded = false;

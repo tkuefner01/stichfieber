@@ -23,7 +23,7 @@ from tests.server.conftest import FakeClock
 from tests.server.test_robust import Table
 
 DATA = Path(__file__).parent / "data"
-FILES = sorted(DATA.glob("raeume-*.json"))
+FILES = sorted(DATA.glob("raeume-*.json"), key=lambda f: f.stem)  # "…-30" before "…-30-2"
 PHASES = {"lobby", "trumpf", "tauschen", "entscheiden", "stiche", "wertung", "ende"}
 
 
@@ -82,6 +82,9 @@ async def _record() -> list[dict[str, Any]]:
 
 
 if __name__ == "__main__":
-    target = DATA / f"raeume-{date.today().isoformat()}.json"
+    name = f"raeume-{date.today().isoformat()}"
+    target = DATA / f"{name}.json"
+    if target.exists():  # a second format on the same day
+        target = DATA / f"{name}-{len(list(DATA.glob(f'{name}*.json'))) + 1}.json"
     target.write_text(json.dumps(asyncio.run(_record()), indent=1) + "\n")
     print(target)

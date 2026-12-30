@@ -1260,3 +1260,95 @@ details.app-hinweis li {
   min-height: 56px;
   padding: 15px 0;
 }
+
+/* E-78: places at the real table */
+.platzwahl {
+  position: relative;
+  display: grid;
+  grid-template: repeat(3, 56px) / repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  isolation: isolate;
+}
+.platzwahl .platte {
+  position: absolute;
+  inset: 24px 8%;
+  z-index: -1;
+  border-radius: 50%;
+  background: var(--felt);
+}
+.platzwahl .stuhl {
+  min-width: 0;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--surface, var(--glass));
+  color: var(--surface-ink);
+  box-shadow: var(--shadow-2);
+  font: 700 17px/1.15 var(--font-display);
+  cursor: pointer;
+}
+.platzwahl .stuhl span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.platzwahl .stuhl.frei {
+  font-size: 24px;
+}
+.platzwahl .stuhl[aria-pressed="true"] {
+  outline: 4px solid var(--fieber-gelb);
+  outline-offset: 1px;
+}
+.platzwahl .stuhl:focus-visible,
+.tisch-drehen:focus-visible {
+  outline: 3px solid var(--kuehl-blau);
+  outline-offset: 2px;
+}
+.platzwahl [data-stelle="0"] { grid-area: 3 / 2; }
+.platzwahl [data-stelle="1"] { grid-area: 3 / 1; }
+.platzwahl [data-stelle="2"] { grid-area: 2 / 1; }
+.platzwahl [data-stelle="3"] { grid-area: 1 / 1; }
+.platzwahl [data-stelle="4"] { grid-area: 1 / 2; }
+.platzwahl [data-stelle="5"] { grid-area: 1 / 3; }
+.platzwahl [data-stelle="6"] { grid-area: 2 / 3; }
+.platzwahl [data-stelle="7"] { grid-area: 3 / 3; }
+.platzwahl .mitte {
+  grid-area: 2 / 2;
+  display: grid;
+  place-items: center;
+}
+.platzfrage {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  margin: 0 130px 8px 0; /* room for the help, home and gear buttons */
+  font: 700 18px/1.2 var(--font-display);
+}
+.tisch-drehen {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--surface, var(--glass));
+  color: var(--surface-ink);
+  box-shadow: var(--shadow-1);
+  cursor: pointer;
+}
+.tischflaeche .tisch-drehen {
+  position: absolute;
+  right: 0; /* notices appear at the bottom left */
+  bottom: 0;
+}
+/* Neighbours next to each other: smaller cards, so that every one stays readable. */
+.tischflaeche.eng .oval .stichkarte .sf-card {
+  --k: 0.72;
+}
+@media (max-height: 900px) {
+  .tischflaeche.eng .oval .stichkarte .sf-card {
+    --k: 0.62;
+  }
+}

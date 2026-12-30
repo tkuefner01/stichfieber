@@ -50,7 +50,7 @@ describe("table geometry (E-32, E-49, E-53)", () => {
   for (const design of Object.values(DESIGNS).filter((d) => d!.table)) {
     for (const count of [3, 4, 5]) {
       it(`${design!.id}, ${count} players: seat 0 at the bottom, then clockwise`, () => {
-        const places = design!.table!(count);
+        const places = design!.table!(Array(count).fill(null), 0);
         expect(places).toHaveLength(count);
         const angles = places.map((p) => (Math.atan2(p.seat.y - 50, p.seat.x - 50) * 180) / Math.PI);
         expect(places[0]!.seat.y).toBe(Math.max(...places.map((p) => p.seat.y)));
@@ -61,7 +61,7 @@ describe("table geometry (E-32, E-49, E-53)", () => {
 
       it(`${design!.id}, ${count} players: cards on the felt, seats on its rim, nothing overlaps`, () => {
         const size = SIZES[design!.id as keyof typeof SIZES];
-        const places = design!.table!(count);
+        const places = design!.table!(Array(count).fill(null), 0);
         const px = (p: { x: number; y: number }) => ({ x: (p.x / 100) * AREA.w, y: (p.y / 100) * AREA.h });
         const seats = places.map((p) => px(p.seat));
         const cards = places.map((p) =>
