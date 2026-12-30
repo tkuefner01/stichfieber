@@ -54,6 +54,12 @@ export function Start({ initialCode, error, resume, onJoin }: StartProps) {
   async function join() {
     const room = code.trim().toUpperCase();
     if (!name || !CODE_PATTERN.test(room)) return;
+    if (sessions.load(room)?.token) {
+      // This device has a seat there (E-69): back to it, also while a game is running.
+      history.replaceState(null, "", `?raum=${room}`);
+      onJoin(room, { role: "spieler" });
+      return;
+    }
     setBusy(true);
     setMessage(null);
     try {

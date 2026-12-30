@@ -52,7 +52,7 @@ export function App() {
   useEffect(() => {
     const table = tableFromUrl();
     if (table) game.join(table, { role: "tisch" });
-    else if (urlRoom && sessions.load(urlRoom)?.token) game.join(urlRoom);
+    else if (urlRoom && sessions.load(urlRoom)?.token) game.join(urlRoom, { role: "spieler" });
   }, []);
 
   // The table uses the whole tablet width (E-32); phones keep the narrow column.
