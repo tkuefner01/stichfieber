@@ -71,7 +71,15 @@ HOST_ACTIONS = {
     "weiter",
 }
 # E-76: all a practice room knows; it has no lobby and no other people
-PRACTICE_ACTIONS = {"trumpf", "tauschen", "entscheiden", "karte", "weiter", "schliessen"}
+PRACTICE_ACTIONS = {
+    "trumpf",
+    "tauschen",
+    "entscheiden",
+    "karte",
+    "weiter",
+    "neues_spiel",
+    "schliessen",
+}
 PRACTICE_COMPUTERS = 2
 
 
@@ -587,6 +595,8 @@ class RoomManager:
                 self._count_abandoned(room)
                 room.game = None
                 room.last_trick = None
+                if room.practice:  # E-76: no lobby in between
+                    return _Outcome(events=self._start(room), log=entry)
                 return _Outcome(log=entry)
             if art == "verlassen":
                 token = self._leave(room, self._own_member(room, client))

@@ -102,6 +102,23 @@ def test_counted_only_as_practice_rounds(client: TestClient, clock: FakeClock) -
     assert not manager_of(client).stats.pending_nicknames
 
 
+def test_another_round_after_the_end(client: TestClient, clock: FakeClock) -> None:
+    data = create(client)
+    with client.websocket_connect("/ws") as ws:
+        device = enter(ws, data)
+        play_to(client, clock, device, "ende")
+        rounds = device.view["runde"]
+        assert device.view["gastgeber_aktionen"]["neues_spiel"] is True
+        version = device.view["version"]
+        device.act("neues_spiel")
+        view = device.until_view(version + 1)
+        assert (view["phase"], view["runde"], view["uebung"]) == ("trumpf", 1, True)
+        assert [p["punkte"] for p in view["spieler"]] == [20, 20, 20]
+        assert view["letzter_stich"] is None
+        play_to(client, clock, device, "wertung")
+    assert counts(client) == {"uebung_runde": rounds + 1}
+
+
 def test_abandoned_and_paused_practice_is_not_counted(client: TestClient, clock: FakeClock) -> None:
     data = create(client)
     assert client.portal is not None

@@ -63,6 +63,10 @@ for (const design of DESIGNS) {
         await page.waitForTimeout(50);
         const parts = view.phase === "wertung" || view.phase === "ende" ? [] : [".spiel .sf-hand > *", ".spiel .aktion button", ".spiel .status", ".spiel .stich", ".uebungssatz"];
         found.push(...(await outside(page, parts)).map((f) => `${width}x${height} ${name} ${f}`));
+        if (view.phase === "wertung" || view.phase === "ende") {
+          await expect(page.getByRole("button", { name: "Noch eine Runde" })).toBeVisible();
+          await expect(page.getByTestId("uebung-fertig")).toBeVisible();
+        }
         // The sentence must not push the trick under the turn line.
         const covered = await page.evaluate(() => {
           const dock = document.querySelector(".spiel-dock")?.getBoundingClientRect();

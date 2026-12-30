@@ -97,7 +97,7 @@ export function practiceMoments(): Record<string, View> {
       letzter_stich: base.letzter_stich && { ...base.letzter_stich, karten: base.letzter_stich.karten.filter((c) => c.sitz < 3) },
       wertung: base.wertung && { ...base.wertung, sitze: base.wertung.sitze.slice(0, 3) },
       punkte_regel: base.punkte_regel && { stich: -2, ohne_stich: 10 },
-      gastgeber_aktionen: { start: false, computer: false, weiter: moment === "wertung", neues_spiel: false, abbrechen: false, vertreten: [] },
+      gastgeber_aktionen: { start: false, computer: false, weiter: moment === "wertung", neues_spiel: moment === "ende", abbrechen: false, vertreten: [] },
     };
     return { ...three, ...change(three) };
   };

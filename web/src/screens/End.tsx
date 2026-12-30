@@ -73,9 +73,14 @@ export function End({ view, game }: { view: View; game: Game }) {
       <PracticeHint view={view} />
       <footer class="fuss breit">
         {view.uebung ? (
-          <Button kind="primaer" onClick={() => game.act("schliessen")} testId="uebung-fertig">
-            {t.practice.done}
-          </Button>
+          <>
+            <Button kind="primaer" onClick={() => game.act("neues_spiel")} testId="neues-spiel">
+              {t.practice.again}
+            </Button>
+            <Button onClick={() => game.act("schliessen")} testId="uebung-fertig">
+              {t.practice.done}
+            </Button>
+          </>
         ) : view.gastgeber_aktionen?.neues_spiel ? (
           <Button kind="primaer" onClick={() => game.act("neues_spiel")} testId="neues-spiel">
             {t.end.newGame}

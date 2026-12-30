@@ -145,12 +145,12 @@ def _allowed(game: GameState, seat: int) -> dict[str, Any]:
 
 def _host_actions(room: Room) -> dict[str, Any]:
     phase = room.phase
-    if room.practice:  # E-76: go on or close the room, nothing else
+    if room.practice:  # E-76: go on, start again or close the room
         return {
             "start": False,
             "computer": False,
             "weiter": phase == Phase.WERTUNG.value,
-            "neues_spiel": False,
+            "neues_spiel": phase == Phase.ENDE.value,
             "abbrechen": False,
             "vertreten": [],
         }
