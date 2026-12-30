@@ -74,6 +74,7 @@ cd web && npm install && npx playwright install chromium webkit   # Frontend ein
 cd web && npm run typecheck && npm test   # TypeScript und Vitest
 cd web && npm run build                   # nach web/dist, uvicorn liefert es unter /spiel/ aus
 cd web && npm run dev                     # Vite-Dev-Server, Proxy /api und /ws auf :8000
+cd web && npm run e2e:ansichten           # alle Ansichten mit festen Spielständen: Platz, Kontrast, Tippflächen (E-71), Sekunden statt Minuten
 cd web && npm run e2e                     # Abnahme Schritt 4 und 5: 4 iPhones; Tablet als Tisch mit 3 iPhones
 
 scripts/deploy.sh                         # bauen (Cloud Build) und auf Cloud Run ausrollen, gcloud-Profil „stichfieber“; nur nach Rückfrage
