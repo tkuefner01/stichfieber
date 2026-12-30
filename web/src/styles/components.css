@@ -574,12 +574,18 @@ button.sf-trumpf:focus-visible {
   display: flex;
   flex-direction: column;
 }
+.sf-board ul {
+  --zeile: 32px;
+}
+/* The name comes before the thermometer when room is short (E-71) */
 .sf-board li {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
   align-items: center;
-  gap: 12px;
-  padding: 3px 10px;
+  gap: 10px;
+  height: var(--zeile);
+  flex: none;
+  padding: 0 10px;
   border-radius: 14px;
   font-size: 15px;
   line-height: 18px;
@@ -591,8 +597,16 @@ button.sf-trumpf:focus-visible {
   background: color-mix(in srgb, var(--fieber-orange) 13%, transparent);
   box-shadow: 0 0 22px color-mix(in srgb, var(--fieber-orange) 18%, transparent);
 }
-.sf-board li.raus {
-  opacity: 0.5;
+/* Faded, but the name stays readable (E-70) */
+.sf-board li.raus :is(.sf-thermo, .sf-fieber) {
+  opacity: 0.45;
+}
+.sf-board li.raus .name b {
+  opacity: 0.75;
+}
+.sf-board .sf-status-icon {
+  flex: none;
+  margin-left: 0;
 }
 .sf-board .name {
   display: flex;
@@ -601,6 +615,8 @@ button.sf-trumpf:focus-visible {
   min-width: 0;
 }
 .sf-board .name b {
+  flex: none;
+  max-width: 60%;
   font-family: var(--font-display);
   font-size: 17px;
   overflow: hidden;
@@ -674,15 +690,19 @@ button.sf-trumpf:focus-visible {
   color: var(--surface-muted);
   opacity: 0.7;
 }
+.sf-players .wer b {
+  font-weight: inherit;
+}
 .sf-players .wer {
   flex: 1;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
   font: 700 19px/1.2 var(--font-display);
 }
 .sf-players .wer small {
+  display: block;
+  white-space: normal;
+  margin-top: 2px;
   font: 400 14px/1 var(--font-text);
   color: var(--surface-muted);
 }
@@ -1109,10 +1129,28 @@ html[data-motion="aus"] *::after {
 .sf-status-icon .stecker {
   font-size: 0.7em;
 }
-.sf-status-icon.ausgesetzt {
+/* E-70: who is away, in one line while the list of players is hidden */
+.abwesend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-3, 12px);
+  margin: 0;
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--ink);
+}
+.abwesend span[data-fall] {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.abwesend .sf-status-icon {
+  margin: 0 0.25em 0 0;
+  color: inherit;
+}
+.sf-tabelle td > .sf-status-icon.ausgesetzt {
   margin-left: 0;
 }
-.sf-status-icon.ausgesetzt svg {
+.sf-tabelle td > .sf-status-icon.ausgesetzt svg {
   width: 1.25em;
   height: 1.25em;
 }

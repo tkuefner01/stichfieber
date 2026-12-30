@@ -1,6 +1,7 @@
 import type { PlayerInfo } from "../net/protocol";
 import { t } from "../texts";
-import { PlayerIcon } from "./StatusIcon";
+import { absencesOf } from "../lib/absence";
+import { StatusIcon } from "./StatusIcon";
 
 interface PlayerListProps {
   players: PlayerInfo[];
@@ -19,9 +20,9 @@ export function PlayerList({ players, hostId, meId, canEdit, onMove, onRemove }:
           <span class="nr">{i + 1}</span>
           <span class={p.verbunden ? "sf-dot" : "sf-dot aus"} aria-hidden="true" />
           <span class="wer">
-            {p.spitzname} <PlayerIcon player={p} />{" "}
+            <b>{p.spitzname}</b> {p.computer && <StatusIcon kind="computer" />}{" "}
             <small>
-              {[p.id === meId ? t.lobby.you : "", p.id === hostId ? t.lobby.host : ""]
+              {[p.id === meId ? t.lobby.you : "", p.id === hostId ? t.lobby.host : "", ...absencesOf(p, false).map((kind) => t.game.away[kind])]
                 .filter(Boolean)
                 .join(", ")}
             </small>

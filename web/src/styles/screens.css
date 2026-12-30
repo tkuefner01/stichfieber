@@ -148,10 +148,138 @@
 }
 
 /* ---------- Spiel (Handy) ---------- */
+/*
+ * E-71: exactly one window high. Above: name, felt and players; the list takes the room that is
+ * left. Below: turn, action and hand, always inside the window.
+ */
+#app:has(> .spiel) {
+  height: 100dvh;
+}
 .spiel {
-  gap: 8px;
+  --luft: 8px;
+  flex: 1 1 0;
+  min-height: 0;
+  gap: var(--luft);
   padding-top: 6px;
   padding-bottom: 0;
+}
+.spiel-oben,
+.spiel-dock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--luft);
+  min-width: 0;
+}
+.spiel-oben {
+  flex: 1 1 auto;
+}
+.spiel-dock {
+  flex: none;
+}
+.spiel-oben > * {
+  flex: none;
+}
+.spiel .sf-board {
+  flex: 0 1 auto;
+  display: flex;
+  flex-direction: column;
+}
+.spiel .sf-board:has(ul) {
+  flex: 1 1 auto;
+}
+.spiel .sf-board .filz {
+  flex: none;
+  overflow: clip; /* the faint suit stays inside the felt */
+}
+.spiel .sf-board ul {
+  flex: 1 1 0;
+  min-height: 0;
+  max-height: calc(var(--zeile) * var(--zahl) + 4px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.spiel .aktion .klein {
+  margin: 0;
+}
+/* Short of room and several cases: icons and names in one line, the words stay for screen readers */
+@media (max-height: 700px) {
+  .abwesend:not([data-gruppen="1"]) .wort {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+@media (max-width: 340px) {
+  html:not([data-design="klar"]) .spiel .sf-btn {
+    font-size: 17px;
+  }
+}
+/* The trump is on the felt already; the large panel only where there is room for it. */
+@media (max-height: 780px) {
+  .spiel .aktion > .sf-trumpf {
+    display: none;
+  }
+}
+@media (max-height: 600px) {
+  html:not([data-rolle="tisch"], [data-design="klar"]) .spiel .sf-hand {
+    --k: 0.5 !important; /* over the inline size of the hand */
+  }
+  .spiel .aktion:has(.trumpf-wahl) .klein {
+    display: none;
+  }
+}
+/* Phone held sideways: felt on the left, turn, action and hand on the right */
+@media (orientation: landscape) and (max-height: 520px) {
+  html:not([data-rolle="tisch"]) #app:has(> .spiel) {
+    max-width: 960px;
+    padding-inline: max(var(--space-4), env(safe-area-inset-left)) max(var(--space-4), env(safe-area-inset-right));
+  }
+  .spiel {
+    flex-direction: row;
+    gap: var(--space-4);
+  }
+  .spiel-oben,
+  .spiel-dock {
+    flex: 1 1 0;
+    min-height: 0;
+  }
+  .spiel .status {
+    min-height: 52px;
+    padding-right: 112px; /* clear of the two corner buttons */
+  }
+  html .spiel .ich-kopf :is(.ich-name, .unterzeile) {
+    padding-right: 0;
+  }
+  .spiel .trumpf-wahl + *,
+  .spiel .aktion:has(.trumpf-wahl) .klein {
+    display: none;
+  }
+  /* The four suits side by side: symbol above the name */
+  html .spiel .trumpf-wahl {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+  html .spiel .trumpf-wahl .sf-trumpf {
+    flex-direction: column;
+    justify-content: center;
+    gap: 0;
+    padding: 4px;
+    text-align: center;
+  }
+  .spiel .trumpf-wahl :is(.regel, .sf-badge) {
+    display: none;
+  }
+  html:not([data-rolle="tisch"]) .einstellungen-knopf {
+    right: max(var(--space-2), env(safe-area-inset-right), calc((100vw - 960px) / 2 + var(--space-2)));
+  }
+  html:not([data-rolle="tisch"]) .hilfe-knopf {
+    right: calc(max(var(--space-2), env(safe-area-inset-right), calc((100vw - 960px) / 2 + var(--space-2))) + 56px);
+  }
+  html:not([data-rolle="tisch"]) .sf-toasts {
+    right: 52%;
+  }
 }
 /* E-38: my name, large; the gear button sits at the right of this line. */
 .ich-kopf {
@@ -295,39 +423,8 @@
 }
 .unten {
   margin-top: auto;
-  padding: 0 0 calc(var(--space-4) + env(safe-area-inset-bottom));
+  padding: 0 0 calc(var(--rand, var(--space-4)) + env(safe-area-inset-bottom));
 }
-/* On the phone, the newest note takes the place of the line under my name for a moment. */
-.spiel ~ .sf-toasts {
-  top: calc(env(safe-area-inset-top) + 41px);
-  left: max(var(--space-4), calc((100vw - 520px) / 2 + var(--space-4)));
-  transform: none;
-  width: auto;
-  max-width: calc(min(100vw, 520px) - 2 * var(--space-4) - 150px);
-  align-items: flex-start;
-}
-.spiel ~ .sf-toasts .sf-toast:not(.fehler) {
-  background: var(--toast-bg);
-}
-.spiel ~ .sf-toasts .sf-toast {
-  max-width: 100%;
-  padding: 4px 12px;
-  font-size: 14px;
-  line-height: 18px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-/* A hint with a reason and a link to the rules may take two lines and more width (E-56). */
-.spiel ~ .sf-toasts:has(.regel-link) {
-  max-width: calc(min(100vw, 520px) - 2 * var(--space-4) - 104px);
-}
-.spiel ~ .sf-toasts .sf-toast:has(.regel-link) {
-  white-space: normal;
-  overflow: visible;
-  border-radius: 14px;
-}
-
 /* ---------- Wertung: Zeilen ohne Kästen ---------- */
 /* Room above the heading for the note and the gear button. */
 .wertung,
@@ -725,9 +822,6 @@ html[data-rolle="tisch"] body {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.platz .offline {
-  font-weight: 700;
-}
 .platz small {
   font-size: 15px;
   color: var(--surface-muted);
@@ -739,8 +833,11 @@ html[data-rolle="tisch"] body {
     var(--glow-turn),
     var(--shadow-2);
 }
-.platz.raus {
-  opacity: 0.5;
+.platz.raus :is(.sf-thermo, .sf-fieber) {
+  opacity: 0.45;
+}
+.platz.raus .name b {
+  opacity: 0.75;
 }
 .platz .sf-fieber {
   width: 100%;
@@ -829,10 +926,25 @@ html[data-rolle="tisch"] .sf-toast {
 }
 .podest .name {
   max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  display: flex;
+  align-items: baseline;
   white-space: nowrap;
   font: 800 19px/1.2 var(--font-display);
+}
+.podest .name b,
+.sf-tabelle td.name .wer b {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: inherit;
+}
+.sf-tabelle td.name .wer {
+  display: flex;
+  align-items: baseline;
+}
+.podest .name .sf-status-icon,
+.sf-tabelle td.name .sf-status-icon {
+  flex: none;
 }
 .podest .punkte {
   font: 700 16px/1.2 var(--font-text, var(--font-display));

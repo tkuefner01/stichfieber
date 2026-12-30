@@ -116,6 +116,9 @@ export const de = {
     standInMeStatus: "Computer spielt für dich …",
     standInNote: "Du kannst jederzeit wieder einsteigen und spielst mit deinen Karten und Punkten weiter.",
     comeBack: "Wieder einsteigen",
+    // E-70: who is not taking part right now; next to a name, and in front of names
+    away: { ausgesetzt: "setzt aus", getrennt: "nicht verbunden", vertreten: "Computer spielt" },
+    absent: { ausgesetzt: "Setzt aus:", getrennt: "Nicht verbunden:", vertreten: "Computer spielt für" },
     standingIn: "Computer spielt",
     computer: "Computer",
     dealer: "Geber",
@@ -409,7 +412,8 @@ export const de = {
     legend: {
       computer: "Computergegner",
       vertreten: "Der Computer spielt für jemanden, der gerade nicht verbunden ist.",
-      ausgesetzt: "hat in dieser Runde ausgesetzt",
+      ausgesetzt: "setzt diese Runde aus",
+      getrennt: "ist gerade nicht verbunden",
       thermo: "Fieberthermometer: der Punktestand. Die Schneeflocke ❄ ist das Ziel bei 0.",
       trump: "Das große, blasse Symbol im Filz ist die Trumpffarbe.",
     },

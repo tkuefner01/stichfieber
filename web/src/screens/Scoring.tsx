@@ -47,8 +47,10 @@ export function Scoring({ view, game }: { view: View; game: Game }) {
             return [
               <tr key={p.id} class={p.sitz === meSeat ? "ich" : ""}>
                 <td class="name">
-                  {p.spitzname}
-                  <PlayerIcon player={p} />
+                  <span class="wer">
+                    <b>{p.spitzname}</b>
+                    <PlayerIcon player={p} round={reduced} />
+                  </span>
                 </td>
                 {!reduced && <td>{row?.aktiv ? row.stiche : <StatusIcon kind="ausgesetzt" />}</td>}
                 <td class={row && row.punkte < 0 ? "minus" : row && row.punkte > 0 ? "plus" : ""}>

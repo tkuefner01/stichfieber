@@ -138,11 +138,10 @@ function Seat({ player, view, style }: { player: PlayerInfo; view: View; style: 
     <div class={classes.join(" ")} style={style} data-sitz={player.sitz} data-testid="platz">
       <div class="name">
         <b>{player.spitzname}</b>
-        <PlayerIcon player={player} />
+        <PlayerIcon player={player} silent />
       </div>
       <small>
         {playerNote(player, view)}
-        {!player.verbunden && <span class="offline"> ⚡ {t.table.offline}</span>}
       </small>
       <Thermometer points={player.punkte ?? 20} compact />
     </div>

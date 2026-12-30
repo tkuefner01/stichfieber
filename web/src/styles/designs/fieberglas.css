@@ -346,12 +346,7 @@
 
 /* ---------------------------------------------------------------- phone: game, 3 zones */
 [data-design="fieberglas"] .spiel {
-  height: 100dvh;
-  min-height: 0;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-3, 12px);
+  --luft: var(--sp-3, 12px);
 }
 /* Zone 1: header with name, sub-line and the tube along its bottom edge */
 [data-design="fieberglas"] .ich-kopf {
@@ -407,6 +402,7 @@
   opacity: 0.4;
 }
 [data-design="fieberglas"] .sf-board ul {
+  --zeile: 40px;
   border-radius: var(--r-lg);
   background: var(--glass);
   -webkit-backdrop-filter: blur(14px);
@@ -415,7 +411,6 @@
 }
 [data-design="fieberglas"] .sf-board li {
   grid-template-columns: minmax(0, 1fr) auto; /* name and note, then the score chip */
-  min-height: 40px;
   border-radius: var(--r-sm);
 }
 [data-design="fieberglas"] .sf-board .name b {
@@ -494,16 +489,6 @@
   margin-top: auto;
 }
 
-/* Notices float inside the stage, never over the header */
-[data-design="fieberglas"] .spiel ~ .sf-toasts {
-  top: calc(env(safe-area-inset-top) + 92px);
-  left: 50%;
-  transform: translateX(-50%);
-  right: auto;
-  width: max-content;
-  max-width: calc(min(100vw, 520px) - 48px);
-  align-items: center;
-}
 [data-design="fieberglas"] .sf-toast {
   border-radius: 999px;
   background: var(--toast-bg);

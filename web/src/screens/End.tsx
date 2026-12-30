@@ -13,8 +13,8 @@ function Step({ entry, slot }: { entry: Ranked<PlayerInfo>; slot: number }) {
     <li class={`stufe rang-${rank}`} data-rang={entry.rank} style={{ "--slot": String(slot) } as Record<string, string>}>
       <Medal rank={rank} />
       <span class="name">
-        {entry.player.spitzname}
-        <PlayerIcon player={entry.player} />
+        <b>{entry.player.spitzname}</b>
+        <PlayerIcon player={entry.player} round={false} />
       </span>
       <b class="punkte">
         {points(entry.player.punkte ?? 0)}
@@ -62,7 +62,7 @@ export function End({ view, game }: { view: View; game: Game }) {
             <li key={r.player.id} data-rang={r.rank}>
               <span>
                 <span class="platz-nr">{r.rank}.</span> {r.player.spitzname}
-                <PlayerIcon player={r.player} />
+                <PlayerIcon player={r.player} round={false} />
               </span>
               <b>{points(r.player.punkte ?? 0)}</b>
             </li>

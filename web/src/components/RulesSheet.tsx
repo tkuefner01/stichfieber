@@ -96,6 +96,10 @@ function Body({ section, rule }: { section: RuleSection; rule: View["punkte_rege
             <StatusIcon kind="ausgesetzt" />
           </dt>
           <dd>{R.legend.ausgesetzt}</dd>
+          <dt>
+            <StatusIcon kind="getrennt" />
+          </dt>
+          <dd>{R.legend.getrennt}</dd>
           <dt aria-hidden="true">❄</dt>
           <dd>{R.legend.thermo}</dd>
           <dt aria-hidden="true">♥</dt>

@@ -1,3 +1,4 @@
+import { absencesOf } from "../lib/absence";
 import { Card } from "../components/Card";
 import { trickWinnerText } from "../components/CompactBoard";
 import { Countdown } from "../components/Countdown";
@@ -35,6 +36,7 @@ export function PlainTable({ view, game }: { view: View; game: Game }) {
 
       <section class="spalten" data-testid="tisch">
         {view.spieler.map((p) => {
+          const away = absencesOf(p).map((kind) => t.game.away[kind]);
           const play = plays.find((c) => c.sitz === p.sitz);
           const classes = ["spalte", p.sitz === view.am_zug ? "dran" : "", p.aktiv === false ? "raus" : "", done?.gewinner === p.sitz ? "gewinner" : ""];
           return (
@@ -42,10 +44,10 @@ export function PlainTable({ view, game }: { view: View; game: Game }) {
               <div class="schild">
                 <div class="name">
                   <b>{p.spitzname}</b>
-                  <PlayerIcon player={p} />
+                  <PlayerIcon player={p} silent />
                 </div>
                 <Thermometer points={p.punkte ?? 20} />
-                <small>{!p.verbunden ? t.table.offline : p.aktiv === false ? t.game.out : view.phase === "stiche" ? t.game.tricks(p.stiche ?? 0) : ""}</small>
+                <small>{away.length > 0 ? away.join(", ") : view.phase === "stiche" ? t.game.tricks(p.stiche ?? 0) : ""}</small>
               </div>
               <div class="kartenplatz">{play && <Card code={play.karte} />}</div>
             </div>

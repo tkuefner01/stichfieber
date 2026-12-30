@@ -121,6 +121,8 @@ export const en: Texts = {
     standInMeStatus: "Computer is playing for you …",
     standInNote: "You can come back at any time and carry on with your cards and points.",
     comeBack: "Come back",
+    away: { ausgesetzt: "sits out", getrennt: "not connected", vertreten: "computer is playing" },
+    absent: { ausgesetzt: "Sitting out:", getrennt: "Not connected:", vertreten: "Computer is playing for" },
     standingIn: "Computer is playing",
     computer: "Computer",
     dealer: "Dealer",
@@ -400,7 +402,8 @@ export const en: Texts = {
     legend: {
       computer: "Computer player",
       vertreten: "The computer is playing for someone who is away.",
-      ausgesetzt: "sat out this round",
+      ausgesetzt: "sits this round out",
+      getrennt: "is not connected right now",
       thermo: "Fever thermometer: the score. The snowflake ❄ is the goal at 0.",
       trump: "The large, pale symbol on the felt is the trump suit.",
     },

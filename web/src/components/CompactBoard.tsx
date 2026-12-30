@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef } from "preact/hooks";
+import { absencesOf } from "../lib/absence";
 import { parseCard } from "../lib/cards";
 import { boxOf, flyCopy, takeBox, type Box } from "../lib/motion";
 import { lastTrickOf, useTrickAway } from "../lib/trickAway";
@@ -48,9 +49,9 @@ export function lastTrickText(
 }
 
 export function playerNote(p: PlayerInfo, view: View): string {
-  const parts: string[] = [];
-  if (p.aktiv === false) parts.push(t.game.out);
-  else if (view.phase === "stiche" || view.phase === "wertung")
+  // E-70: what keeps somebody away comes first, the rest may be cut off.
+  const parts: string[] = absencesOf(p).map((kind) => t.game.away[kind]);
+  if (p.aktiv !== false && (view.phase === "stiche" || view.phase === "wertung"))
     parts.push(t.game.tricks(p.stiche ?? 0));
   if (p.erster) parts.push(t.game.first);
   if (p.geber) parts.push(t.game.dealer);
@@ -139,7 +140,7 @@ export function CompactBoard({ view, meSeat, showPlayers = true }: BoardProps) {
         </div>
       )}
       {showPlayers && (
-        <ul>
+        <ul style={{ "--zahl": String(view.spieler.filter((p) => p.sitz !== meSeat).length) } as Record<string, string>}>
           {view.spieler
             .filter((p) => p.sitz !== meSeat)
             .map((p) => (
@@ -153,11 +154,8 @@ export function CompactBoard({ view, meSeat, showPlayers = true }: BoardProps) {
                 data-testid="spieler"
               >
                 <span class="name">
-                  <b>
-                    {p.spitzname}
-                    {!p.verbunden && !p.vertreten && !p.computer && " ⚡"}
-                  </b>
-                  <PlayerIcon player={p} />
+                  <b>{p.spitzname}</b>
+                  <PlayerIcon player={p} silent />
                   <small>{playerNote(p, view)}</small>
                 </span>
                 <Thermometer points={p.punkte ?? 20} mini />

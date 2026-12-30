@@ -172,7 +172,7 @@
 
 /* ---------------------------------------------------------------- phone: game */
 [data-design="klar"] .spiel {
-  gap: 10px;
+  --luft: 10px;
 }
 [data-design="klar"] .ich-kopf {
   display: grid;
@@ -319,9 +319,15 @@
   display: none;
 }
 
+[data-design="klar"] .sf-board ul {
+  --zeile: 44px;
+}
 [data-design="klar"] .sf-board li {
   grid-template-columns: minmax(0, 1fr) auto;
-  min-height: 40px;
+}
+[data-design="klar"] .abwesend {
+  font-size: 18px;
+  line-height: 25px;
 }
 [data-design="klar"] .sf-board li.dran {
   background: var(--surface-2);
@@ -692,5 +698,35 @@
   }
   html[data-design="klar"]:not([data-rolle="tisch"]) .unten {
     padding-bottom: calc(8px + env(safe-area-inset-bottom));
+  }
+}
+
+/* The line with who is away needs room (E-70): slightly smaller cards then */
+@media (max-height: 690px) {
+  html[data-design="klar"]:not([data-rolle="tisch"]) .spiel {
+    --rand: 4px;
+    --luft: 7px;
+  }
+  html[data-design="klar"]:not([data-rolle="tisch"]) .spiel:has(.abwesend) .sf-hand {
+    --k: 0.76 !important;
+  }
+  html[data-design="klar"]:not([data-rolle="tisch"]) .spiel:has(.abwesend) .sf-board .stich .sf-card {
+    --k: 0.48;
+  }
+}
+@media (max-height: 650px) {
+  html[data-design="klar"]:not([data-rolle="tisch"]) .spiel:has(.abwesend) .sf-hand {
+    --k: 0.64 !important;
+  }
+  html[data-design="klar"]:not([data-rolle="tisch"]) .spiel:has(.abwesend) .sf-board .stich .sf-card {
+    --k: 0.42;
+  }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  [data-design="klar"] .spiel .status {
+    min-height: 58px;
+  }
+  html[data-design="klar"]:not([data-rolle="tisch"]) .spiel .sf-hand {
+    --k: 0.64 !important;
   }
 }
