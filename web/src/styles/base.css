@@ -35,19 +35,35 @@ h1 {
   line-height: 44px;
   font-weight: 800;
 }
-h2 {
+h2,
+.titel-2 {
   font-size: 28px;
   line-height: 32px;
   font-weight: 700;
 }
-h3 {
+h3,
+.titel-3 {
   font-size: 20px;
   line-height: 26px;
   font-weight: 700;
 }
 
+/* The screen itself takes the focus when the button just used is gone; nothing to see there. */
+main:focus {
+  outline: none;
+}
+/* For screen readers only */
+.nur-vorlesen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .klein {
-  font-size: 13px;
+  font-size: 14px;
   line-height: 18px;
   color: var(--ink-muted);
 }

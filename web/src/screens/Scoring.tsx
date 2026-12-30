@@ -24,7 +24,7 @@ export function Scoring({ view, game }: { view: View; game: Game }) {
   const toggle = (seat: number) => setOpen(open.includes(seat) ? open.filter((s) => s !== seat) : [...open, seat]);
   return (
     <main class="screen wertung" data-phase="wertung" data-version={view.version}>
-      <h2>{t.scoring.title(view.runde ?? 0)}</h2>
+      <h1 class="titel-2">{t.scoring.title(view.runde ?? 0)}</h1>
       {result && <TrumpIndicator suit={result.trumpf} small />}
       {result?.alle_anderen_ausgesetzt && <p class="hinweis">{t.scoring.allOut}</p>}
       <button type="button" class="regel-link wie-gezaehlt" onClick={() => openRules("wertung")} data-testid="wie-gezaehlt">

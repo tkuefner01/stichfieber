@@ -51,6 +51,8 @@ export const de = {
     clearView: "Große, klare Ansicht",
     normalView: "Normale Ansicht",
     resume: (code: string) => `Zurück in Raum ${code}`,
+    needName: "Gib zuerst deinen Spitznamen ein.",
+    needCode: "Der Raumcode hat 4 Zeichen, zum Beispiel K7QX.",
     unknownRoom: "Diesen Raum gibt es nicht (mehr).",
     roomRunning: "In diesem Raum läuft schon ein Spiel.",
     roomFull: "Der Raum ist voll.",
@@ -116,6 +118,15 @@ export const de = {
     standInMeStatus: "Computer spielt für dich …",
     standInNote: "Du kannst jederzeit wieder einsteigen und spielst mit deinen Karten und Punkten weiter.",
     comeBack: "Wieder einsteigen",
+    played: (name: string, card: string) => `${name} legt ${card}`,
+    // R-15: shortly before the time is up, what the server does then
+    timeWarning: {
+      trumpf: "Noch 15 Sekunden, dann wird eine Farbe für dich angesagt.",
+      tauschen: "Noch 15 Sekunden, dann behältst du alle Karten.",
+      aussetzen: "Noch 15 Sekunden, dann setzt du aus.",
+      mitspielen: "Noch 15 Sekunden, dann spielst du mit.",
+      stiche: "Noch 15 Sekunden, dann wird eine Karte für dich gelegt.",
+    },
     // E-70: who is not taking part right now; next to a name, and in front of names
     away: { ausgesetzt: "setzt aus", getrennt: "nicht verbunden", vertreten: "Computer spielt" },
     absent: { ausgesetzt: "Setzt aus:", getrennt: "Nicht verbunden:", vertreten: "Computer spielt für" },
@@ -256,6 +267,7 @@ export const de = {
     endConfirm: "Die Partie wird abgebrochen. Alle kommen mit denselben Plätzen zurück in die Lobby.",
     standIn: (name: string) => `Computer übernimmt für ${name}`,
     standInConfirm: (name: string) => `${name} ist getrennt. Der Computer spielt für ${name}, bis ${name} wieder einsteigt.`,
+    room: "Raum",
     closeRoom: "Raum schließen",
     closeConfirm: "Der Raum wird gelöscht. Alle Geräte kommen zurück zur Startseite.",
     confirm: "Ja",

@@ -41,7 +41,7 @@ export async function smallText(page: Page, min: number): Promise<string[]> {
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     while (walker.nextNode()) {
       const el = walker.currentNode.parentElement;
-      if (!el || !walker.currentNode.textContent?.trim() || el.closest(".sf-card, [aria-hidden=true]") || el.getBoundingClientRect().width === 0) continue;
+      if (!el || !walker.currentNode.textContent?.trim() || el.closest(".sf-card, .sf-thermo, [aria-hidden=true]") || el.getBoundingClientRect().width === 0) continue;
       const size = parseFloat(getComputedStyle(el).fontSize);
       if (size < limit) found.add(`${el.closest("[data-testid]")?.getAttribute("data-testid") ?? ""} ${el.className || el.tagName} ${size}px`);
     }

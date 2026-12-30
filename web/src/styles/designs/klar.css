@@ -83,18 +83,18 @@
   font-size: 18px;
 }
 [data-design="klar"] .einstellungen-knopf {
-  width: 48px;
-  height: 48px;
+  width: 56px;
+  height: 56px;
   box-shadow: inset var(--edge);
 }
 [data-design="klar"] .hilfe-knopf {
-  right: calc(max(var(--space-2), calc((100vw - 520px) / 2 + var(--space-2))) + 56px);
+  right: calc(max(var(--space-2), calc((100vw - 520px) / 2 + var(--space-2))) + 64px);
 }
 [data-design="klar"][data-rolle="tisch"] .home-knopf {
-  right: 72px;
+  right: 78px;
 }
 [data-design="klar"][data-rolle="tisch"] .hilfe-knopf {
-  right: 130px;
+  right: 142px;
 }
 
 /* ---------------------------------------------------------------- start and lobby */
@@ -182,10 +182,10 @@
 }
 [data-design="klar"] .ich-name {
   grid-column: 1 / -1;
-  min-height: 48px;
-  padding-right: 116px;
+  min-height: 58px;
+  padding-right: 132px;
   font-size: 26px;
-  line-height: 48px;
+  line-height: 58px;
 }
 [data-design="klar"] .ich-kopf .sf-fieber {
   grid-area: 2 / 1;
@@ -210,7 +210,7 @@
   display: none;
 }
 [data-design="klar"] .umschalter {
-  min-height: 48px;
+  min-height: 56px;
   padding: 0 14px;
   border-radius: 12px;
   background: var(--surface);
@@ -363,7 +363,7 @@
   font-size: 22px;
   line-height: 34px;
 }
-[data-design="klar"] .aktion h3 {
+[data-design="klar"] .aktion .titel-3 {
   font-size: 22px;
   line-height: 28px;
 }
@@ -667,8 +667,8 @@
     grid-template-columns: auto auto;
     justify-content: start;
     column-gap: 14px;
-    padding-right: 112px;
-    min-height: 50px;
+    padding-right: 128px;
+    min-height: 58px;
   }
   html[data-design="klar"]:not([data-rolle="tisch"]) .ich-kopf :is(.ich-name, .punkte-wort) {
     display: none;
@@ -708,7 +708,7 @@
     --luft: 7px;
   }
   html[data-design="klar"]:not([data-rolle="tisch"]) .spiel:has(.abwesend) .sf-hand {
-    --k: 0.76 !important;
+    --k: 0.7 !important;
   }
   html[data-design="klar"]:not([data-rolle="tisch"]) .spiel:has(.abwesend) .sf-board .stich .sf-card {
     --k: 0.48;
@@ -729,4 +729,18 @@
   html[data-design="klar"]:not([data-rolle="tisch"]) .spiel .sf-hand {
     --k: 0.64 !important;
   }
+}
+[data-design="klar"] .sf-icon-btn {
+  width: 46px;
+  height: 56px;
+  border-radius: 12px;
+}
+[data-design="klar"] :is(.wahl button, .sprungmarken button, .theme-system) {
+  min-height: 56px;
+}
+[data-design="klar"] :is(.wahl button, .sprungmarken button, .theme-system, .themes button, .regelblatt td, .regelblatt th, .sf-icon-btn, .wertung .sf-trumpf .sf-badge) {
+  font-size: 18px;
+}
+[data-design="klar"] .schild small .sf-status-icon {
+  margin: 0 0.3em 0 0;
 }

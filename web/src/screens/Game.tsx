@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import { AbsentLine } from "../components/AbsentLine";
 import { Button } from "../components/Button";
 import { cardName } from "../components/Card";
-import { CompactBoard } from "../components/CompactBoard";
+import { CompactBoard, nameOfSeat } from "../components/CompactBoard";
 import { type StatusParts, statusParts } from "../lib/status";
 import { Countdown } from "../components/Countdown";
 import { Hand } from "../components/Hand";
@@ -36,6 +36,16 @@ export function TurnStatus({ parts }: { parts: StatusParts }) {
       {parts.name && !parts.rest.startsWith("'") ? " " : ""}
       {parts.rest}
     </span>
+  );
+}
+
+/** The card just played, for screen readers: on the screen it lies in the trick. */
+export function PlayedCard({ view, meSeat }: { view: View; meSeat: number | null }) {
+  const last = view.stich[view.stich.length - 1] ?? (view.phase === "stiche" ? view.letzter_stich?.karten.at(-1) : undefined);
+  return (
+    <p class="nur-vorlesen" aria-live="polite" data-testid="gelegt">
+      {last && last.sitz !== meSeat ? t.game.played(nameOfSeat(view, last.sitz, meSeat), cardName(last.karte)) : ""}
+    </p>
   );
 }
 
@@ -92,6 +102,21 @@ function useCountdownTicks(deadline: number | null, active: boolean) {
       }
     }, 200);
     return () => window.clearInterval(id);
+  }, [deadline, active]);
+}
+
+export const WARN_SECONDS = 15;
+
+/** Once per turn, shortly before the time is up: what the server will do then (R-15). */
+function useTimeWarning(deadline: number | null, active: boolean, warn: () => void) {
+  const current = useRef(warn);
+  current.current = warn;
+  useEffect(() => {
+    if (!active || deadline === null) return;
+    const wait = deadline - Date.now() - WARN_SECONDS * 1000;
+    if (wait < 0) return;
+    const id = window.setTimeout(() => current.current(), wait);
+    return () => window.clearTimeout(id);
   }, [deadline, active]);
 }
 
@@ -153,6 +178,10 @@ export function GameScreen({ view, game }: { view: View; game: Game }) {
 
   useTurnBuzz(myTurn);
   useCountdownTicks(deadline, myTurn);
+  useTimeWarning(deadline, myTurn, () => {
+    const what = view.phase === "entscheiden" ? (allowed?.entscheiden?.aussetzen ? "aussetzen" : "mitspielen") : view.phase;
+    if (what in t.game.timeWarning) game.notify(t.game.timeWarning[what as keyof typeof t.game.timeWarning]);
+  });
   const turnBegan = useRef(0);
   useEffect(() => {
     if (myTurn) turnBegan.current = Date.now();
@@ -222,6 +251,7 @@ export function GameScreen({ view, game }: { view: View; game: Game }) {
       {/* E-71: turn, action and hand stay at the bottom edge, or on the right in landscape. */}
       <div class="spiel-dock">
 
+        <PlayedCard view={view} meSeat={meSeat} />
         <section class="mein-stand">
           <div class={status.mine ? "status dran" : "status"} data-testid="status" aria-live="polite">
             <TurnStatus parts={status} />
@@ -233,7 +263,7 @@ export function GameScreen({ view, game }: { view: View; game: Game }) {
         <section class="aktion" data-testid="aktion" hidden={standIn}>
           {view.phase === "trumpf" && allowed?.trumpf && (
             <>
-              <h3>{t.trump.choose}</h3>
+              <h2 class="titel-3">{t.trump.choose}</h2>
               <p class="klein">{t.game.hiddenCards}</p>
               <div class="trumpf-wahl">
                 {SUIT_CHOICE.map((suit) => (
@@ -245,7 +275,7 @@ export function GameScreen({ view, game }: { view: View; game: Game }) {
 
           {view.phase === "tauschen" && exchangeMax !== null && (
             <>
-              <h3>{t.game.exchangeTitle(exchangeMax)}</h3>
+              <h2 class="titel-3">{t.game.exchangeTitle(exchangeMax)}</h2>
               {view.trumpf && !reduced && <TrumpIndicator suit={view.trumpf} rule={view.punkte_regel} />}
               {exchangeMax > 0 && <p class="klein">{t.game.exchangeHint}</p>}
               <Button kind="primaer" onClick={() => game.act("tauschen", { karten: selected })} testId="tauschen">
@@ -256,7 +286,7 @@ export function GameScreen({ view, game }: { view: View; game: Game }) {
 
           {view.phase === "entscheiden" && allowed?.entscheiden && (
             <>
-              <h3>{t.game.decideTitle}</h3>
+              <h2 class="titel-3">{t.game.decideTitle}</h2>
               {view.trumpf && !reduced && <TrumpIndicator suit={view.trumpf} rule={view.punkte_regel} />}
               <div class="reihe">
                 <Button
@@ -323,7 +353,7 @@ export function GameScreen({ view, game }: { view: View; game: Game }) {
 export function StandInPanel({ game }: { game: Game }) {
   return (
     <section class="aktion vertreten" data-testid="vertreten">
-      <h3>{t.game.standInMe}</h3>
+      <h2 class="titel-3">{t.game.standInMe}</h2>
       <p class="klein">{t.game.standInNote}</p>
       <div class="reihe">
         <Button kind="leise" onClick={game.leave}>

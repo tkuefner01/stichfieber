@@ -43,6 +43,12 @@ async function copy(text: string): Promise<boolean> {
   }
 }
 
+/** The button answers even when nothing can start yet, and says what is missing. */
+export function startGame(view: View, game: Game) {
+  if (view.gastgeber_aktionen?.start) game.act("start");
+  else game.notify(view.spieler.length < 3 ? t.lobby.needMore(3 - view.spieler.length) : t.errors.generic);
+}
+
 export function Lobby({ view, game }: { view: View; game: Game }) {
   const isHost = view.gastgeber_aktionen !== undefined;
   const count = view.spieler.length;
@@ -51,10 +57,10 @@ export function Lobby({ view, game }: { view: View; game: Game }) {
   return (
     <main class="screen lobby">
       <header class="raumkopf">
-        <span class="klein">{t.lobby.title}</span>
-        <div class="raumcode" data-testid="raumcode">
+        <span class="klein" aria-hidden="true">{t.lobby.title}</span>
+        <h1 class="raumcode" data-testid="raumcode" aria-label={`${t.lobby.title} ${[...view.raum].join(" ")}`}>
           {view.raum}
-        </div>
+        </h1>
         <Button onClick={() => void shareOrCopy(view.raum, game.notify)}>
           {typeof navigator.share === "function" ? t.lobby.share : t.lobby.copy}
         </Button>
@@ -70,7 +76,7 @@ export function Lobby({ view, game }: { view: View; game: Game }) {
       <footer class="fuss">
         {count < 3 && <p class="klein">{t.lobby.needMore(3 - count)}</p>}
         {isHost ? (
-          <Button kind="primaer" disabled={!view.gastgeber_aktionen?.start} onClick={() => game.act("start")} testId="start">
+          <Button kind="primaer" blocked={!view.gastgeber_aktionen?.start} onClick={() => startGame(view, game)} testId="start">
             {t.lobby.start}
           </Button>
         ) : (
@@ -98,7 +104,7 @@ export function LobbyPlayers({ view, game }: { view: View; game: Game }) {
 
   return (
     <section class="stack">
-      <h3>{t.lobby.players(count)}</h3>
+      <h2 class="titel-3">{t.lobby.players(count)}</h2>
       <PlayerList
         players={view.spieler}
         hostId={view.gastgeber_id}
@@ -114,10 +120,10 @@ export function LobbyPlayers({ view, game }: { view: View; game: Game }) {
       )}
       {isHost && count > 1 && <p class="klein">{t.lobby.order}</p>}
       {removing && (
-        <div class="nachfrage" role="alertdialog">
-          <p>{t.lobby.removeConfirm(removing.spitzname)}</p>
+        <div class="nachfrage" role="alertdialog" aria-labelledby="entfernen-frage">
+          <p id="entfernen-frage">{t.lobby.removeConfirm(removing.spitzname)}</p>
           <div class="reihe">
-            <Button onClick={() => setRemoving(null)}>✕</Button>
+            <Button onClick={() => setRemoving(null)}>{t.settings.cancel}</Button>
             <Button
               kind="primaer"
               onClick={() => {

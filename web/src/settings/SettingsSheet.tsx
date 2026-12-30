@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "preact/hooks";
+import { useLayoutEffect, useRef, useState } from "preact/hooks";
+import { useDialog } from "../lib/dialog";
 import { t } from "../texts";
 import { designIds, getDesign, type DesignId } from "../designs";
 import { fullscreenSupported, toggleFullscreen, useFullscreen } from "./fullscreen";
@@ -72,12 +73,23 @@ export interface GameAction {
 
 function GameActions({ actions, onDone }: { actions: GameAction[]; onDone: () => void }) {
   const [asking, setAsking] = useState<GameAction | null>(null);
+  const cancelRef = useRef<HTMLButtonElement>(null);
+  const boxRef = useRef<HTMLDivElement>(null);
+  const answered = useRef(false);
+  // The question takes the place of the buttons, and the buttons that of the question: the focus follows.
+  useLayoutEffect(() => {
+    if (asking) {
+      answered.current = true;
+      cancelRef.current?.focus();
+      cancelRef.current?.scrollIntoView({ block: "nearest" });
+    } else if (answered.current) boxRef.current?.querySelector("button")?.focus();
+  }, [asking]);
   if (asking) {
     return (
-      <div class="nachfrage" role="alertdialog" data-testid="spiel-nachfrage">
-        <p>{asking.confirm}</p>
+      <div class="nachfrage" role="alertdialog" aria-labelledby="spiel-frage" data-testid="spiel-nachfrage">
+        <p id="spiel-frage">{asking.confirm}</p>
         <div class="reihe">
-          <button type="button" class="sf-btn" onClick={() => setAsking(null)}>
+          <button ref={cancelRef} type="button" class="sf-btn" onClick={() => setAsking(null)}>
             {t.settings.cancel}
           </button>
           <button
@@ -97,7 +109,7 @@ function GameActions({ actions, onDone }: { actions: GameAction[]; onDone: () =>
     );
   }
   return (
-    <div class="spiel-aktionen">
+    <div class="spiel-aktionen" ref={boxRef}>
       {actions.map((a) => (
         <button key={a.testId + a.label} type="button" class={a.danger ? "sf-btn gefahr" : "sf-btn"} data-testid={a.testId} onClick={() => setAsking(a)}>
           {a.label}
@@ -120,27 +132,26 @@ export function SettingsSheet({
   const settings = useSettings();
   const fullscreen = useFullscreen();
   const closeRef = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    closeRef.current?.focus();
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  const sheetRef = useRef<HTMLElement>(null);
+  useDialog(sheetRef, closeRef, onClose);
+  // Closing the room cannot be taken back, so it stands at the very end.
+  const closing = actions.filter((a) => a.danger);
+  const usual = actions.filter((a) => !a.danger);
 
   return (
     <div class="blatt-hintergrund" onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <section class="blatt" role="dialog" aria-modal="true" aria-labelledby="einstellungen-titel" data-testid="einstellungen-blatt">
+      <section ref={sheetRef} class="blatt" role="dialog" aria-modal="true" aria-labelledby="einstellungen-titel" data-testid="einstellungen-blatt">
         <header>
           <h2 id="einstellungen-titel">{t.settings.title}</h2>
-          <button ref={closeRef} type="button" class="sf-btn leise" onClick={onClose}>
+          <button ref={closeRef} type="button" class="sf-btn leise" onClick={onClose} data-testid="einstellungen-schliessen">
             {t.settings.close}
           </button>
         </header>
 
-        {actions.length > 0 && (
+        {usual.length > 0 && (
           <>
             <h3>{t.settings.game}</h3>
-            <GameActions actions={actions} onDone={onClose} />
+            <GameActions actions={usual} onDone={onClose} />
           </>
         )}
 
@@ -248,6 +259,12 @@ export function SettingsSheet({
         </a>
         <p class="klein">{t.settings.feedbackHint}</p>
         <p class="klein">{t.settings.note}</p>
+        {closing.length > 0 && (
+          <>
+            <h3>{t.settings.room}</h3>
+            <GameActions actions={closing} onDone={onClose} />
+          </>
+        )}
       </section>
     </div>
   );

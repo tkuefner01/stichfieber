@@ -1,4 +1,4 @@
-import { useState } from "preact/hooks";
+import { useRef, useState } from "preact/hooks";
 import { Button } from "../components/Button";
 import { ApiError, checkRoom, createRoom } from "../net/api";
 import type { Session } from "../net/session";
@@ -29,8 +29,17 @@ export function Start({ initialCode, error, resume, onJoin }: StartProps) {
 
   if (tableMode) return <TableStart onJoin={onJoin} onBack={() => setTableMode(false)} />;
 
+  const nameField = useRef<HTMLInputElement>(null);
+  const codeField = useRef<HTMLInputElement>(null);
+
+  /** Says what is missing and goes there, instead of a grey button that does nothing. */
+  function ask(field: { current: HTMLInputElement | null }, text: string) {
+    setMessage(text);
+    field.current?.focus();
+  }
+
   async function create() {
-    if (!name) return;
+    if (!name) return ask(nameField, t.start.needName);
     setBusy(true);
     setMessage(null);
     try {
@@ -53,13 +62,14 @@ export function Start({ initialCode, error, resume, onJoin }: StartProps) {
 
   async function join() {
     const room = code.trim().toUpperCase();
-    if (!name || !CODE_PATTERN.test(room)) return;
+    if (!CODE_PATTERN.test(room)) return ask(codeField, t.start.needCode);
     if (sessions.load(room)?.token) {
       // This device has a seat there (E-69): back to it, also while a game is running.
       history.replaceState(null, "", `?raum=${room}`);
       onJoin(room, { role: "spieler" });
       return;
     }
+    if (!name) return ask(nameField, t.start.needName);
     setBusy(true);
     setMessage(null);
     try {
@@ -92,7 +102,11 @@ export function Start({ initialCode, error, resume, onJoin }: StartProps) {
       )}
 
       {resume && (
-        <Button kind="primaer" onClick={() => onJoin(resume.room)} testId="zurueck">
+        <Button kind="primaer" onClick={() => {
+            // The address leads back here after a reload (E-69).
+            history.replaceState(null, "", `?${resume.role === "tisch" ? "tisch" : "raum"}=${resume.room}`);
+            onJoin(resume.room);
+          }} testId="zurueck">
           {t.start.resume(resume.room)}
         </Button>
       )}
@@ -107,19 +121,19 @@ export function Start({ initialCode, error, resume, onJoin }: StartProps) {
         <label>
           <span>{t.start.nickname}</span>
           <input
+            ref={nameField}
             name="spitzname"
             value={nickname}
             maxLength={20}
             autoComplete="nickname"
             autoCapitalize="words"
             onInput={(e) => setNickname(e.currentTarget.value)}
-            required
           />
           <small class="klein">{t.start.nicknameHint}</small>
         </label>
 
         {!joining && (
-          <Button kind={code ? "normal" : "primaer"} onClick={create} disabled={!name || busy} testId="erstellen">
+          <Button kind={code ? "normal" : "primaer"} onClick={create} disabled={busy} testId="erstellen">
             {t.start.create}
           </Button>
         )}
@@ -128,6 +142,7 @@ export function Start({ initialCode, error, resume, onJoin }: StartProps) {
           <label>
             <span>{t.start.code}</span>
             <input
+              ref={codeField}
               name="raum"
               value={code}
               maxLength={4}
@@ -142,7 +157,7 @@ export function Start({ initialCode, error, resume, onJoin }: StartProps) {
           <Button
             kind={joining || code ? "primaer" : "normal"}
             onClick={join}
-            disabled={!name || !CODE_PATTERN.test(code) || busy}
+            disabled={busy}
             testId="beitreten"
           >
             {t.start.join}
@@ -193,7 +208,7 @@ function TableStart({ onJoin, onBack }: { onJoin: StartProps["onJoin"]; onBack()
 
   async function join() {
     const room = code.trim().toUpperCase();
-    if (!CODE_PATTERN.test(room)) return;
+    if (!CODE_PATTERN.test(room)) return setMessage(t.start.needCode);
     setBusy(true);
     setMessage(null);
     try {
@@ -239,7 +254,7 @@ function TableStart({ onJoin, onBack }: { onJoin: StartProps["onJoin"]; onBack()
               onInput={(e) => setCode(e.currentTarget.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))}
             />
           </label>
-          <Button onClick={join} disabled={!CODE_PATTERN.test(code) || busy} testId="tisch-beitreten">
+          <Button onClick={join} disabled={busy} testId="tisch-beitreten">
             {t.table.join}
           </Button>
         </form>

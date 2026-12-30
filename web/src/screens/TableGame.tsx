@@ -64,7 +64,7 @@ function RoundTable({ view, game }: { view: View; game: Game }) {
     <main class="screen tisch" data-phase={view.phase} data-am-zug="nein" data-version={view.version}>
       <header class="tisch-kopf">
         <div class="links">
-          <h2>{view.runde ? t.table.round(view.runde) : t.appName}</h2>
+          <h1>{view.runde ? t.table.round(view.runde) : t.appName}</h1>
           {view.trumpf && <TrumpChip suit={view.trumpf} rule={view.punkte_regel} ruleMode="unter" />}
         </div>
         <div class="mitte">
@@ -138,9 +138,9 @@ function Seat({ player, view, style }: { player: PlayerInfo; view: View; style: 
     <div class={classes.join(" ")} style={style} data-sitz={player.sitz} data-testid="platz">
       <div class="name">
         <b>{player.spitzname}</b>
-        <PlayerIcon player={player} silent />
       </div>
       <small>
+        <PlayerIcon player={player} silent />
         {playerNote(player, view)}
       </small>
       <Thermometer points={player.punkte ?? 20} compact />

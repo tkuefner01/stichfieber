@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 import { Toasts } from "./components/Toast";
 import { Wordmark } from "./components/Wordmark";
 import { Gallery } from "./gallery";
+import { useKeepFocus } from "./lib/dialog";
 import { playSound } from "./lib/sound";
 import type { Phase } from "./net/protocol";
 import { motionEnabled } from "./settings/settings";
@@ -54,6 +55,8 @@ export function App() {
     if (table) game.join(table, { role: "tisch" });
     else if (urlRoom && sessions.load(urlRoom)?.token) game.join(urlRoom, { role: "spieler" });
   }, []);
+
+  useKeepFocus();
 
   // The table uses the whole tablet width (E-32); phones keep the narrow column.
   const table = game.room !== null && game.role === "tisch";

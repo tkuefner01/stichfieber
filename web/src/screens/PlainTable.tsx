@@ -44,10 +44,12 @@ export function PlainTable({ view, game }: { view: View; game: Game }) {
               <div class="schild">
                 <div class="name">
                   <b>{p.spitzname}</b>
-                  <PlayerIcon player={p} silent />
                 </div>
                 <Thermometer points={p.punkte ?? 20} />
-                <small>{away.length > 0 ? away.join(", ") : view.phase === "stiche" ? t.game.tricks(p.stiche ?? 0) : ""}</small>
+                <small>
+                  <PlayerIcon player={p} silent />
+                  {away.length > 0 ? away.join(", ") : view.phase === "stiche" ? t.game.tricks(p.stiche ?? 0) : ""}
+                </small>
               </div>
               <div class="kartenplatz">{play && <Card code={play.karte} />}</div>
             </div>
@@ -56,7 +58,7 @@ export function PlainTable({ view, game }: { view: View; game: Game }) {
       </section>
 
       <footer class="spalten-fuss">
-        <span class="runde">{view.runde ? t.table.round(view.runde) : ""}</span>
+        <h1 class="runde">{view.runde ? t.table.round(view.runde) : ""}</h1>
         <span class="ansage">{done && <b data-testid="stich-sieger">{trickWinnerText(view, done.gewinner, null)}</b>}</span>
         <span class="nachzuegler">
           <span class="code">{view.raum}</span>

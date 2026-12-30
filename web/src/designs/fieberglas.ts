@@ -37,7 +37,7 @@ const THEMES: Partial<Record<ThemeId, Theme>> = {
       "accent-ink": "#082020",
       "turn-glow": "#F29E38",
       "turn-glow-soft": "rgba(242, 158, 56, 0.34)",
-      danger: "#E04856",
+      danger: "#C93344",
       "danger-ink": "#FFFFFF",
       "focus-ring": "#2EA39B",
       scrim: "rgba(4, 10, 16, 0.64)",

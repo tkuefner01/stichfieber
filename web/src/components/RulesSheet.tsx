@@ -3,6 +3,8 @@
 // round comes from the server (punkte_regel), never from the client.
 
 import { useEffect, useRef, useState } from "preact/hooks";
+import { useDialog } from "../lib/dialog";
+import { motionEnabled } from "../settings/settings";
 import { SECTIONS, type RuleSection } from "../lib/help";
 import type { View } from "../net/protocol";
 import { t } from "../texts";
@@ -61,11 +63,8 @@ function Body({ section, rule }: { section: RuleSection; rule: View["punkte_rege
           <table class="wertung">
             <thead>
               <tr>
-                {R.scoreHead.map((h, i) => (
-                  <th key={i} scope="col">
-                    {h}
-                  </th>
-                ))}
+                {/* The corner above the row headings has no text, so it is no heading. */}
+                {R.scoreHead.map((h, i) => (h ? <th key={i} scope="col">{h}</th> : <td key={i} />))}
               </tr>
             </thead>
             <tbody>
@@ -128,20 +127,16 @@ export function RulesSheet({
     if (!target || !body) return;
     setCurrent(to);
     // Scroll the text only; title and jump marks stay, and the page behind does not move.
-    body.scrollTo({ top: target.offsetTop, behavior: smooth ? "smooth" : "auto" });
+    body.scrollTo({ top: target.offsetTop, behavior: smooth && motionEnabled() ? "smooth" : "auto" });
   }
 
-  useEffect(() => {
-    closeRef.current?.focus();
-    jump(section, false);
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose, section]);
+  const sheetRef = useRef<HTMLElement>(null);
+  useDialog(sheetRef, closeRef, onClose);
+  useEffect(() => jump(section, false), [section]);
 
   return (
     <div class="blatt-hintergrund" onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <section class="blatt regelblatt" role="dialog" aria-modal="true" aria-labelledby="regeln-titel" data-testid="regelblatt">
+      <section ref={sheetRef} class="blatt regelblatt" role="dialog" aria-modal="true" aria-labelledby="regeln-titel" data-testid="regelblatt">
         <header>
           <h2 id="regeln-titel">{R.sheetTitle}</h2>
           <button ref={closeRef} type="button" class="sf-btn leise" onClick={onClose} data-testid="regeln-schliessen">
@@ -155,7 +150,7 @@ export function RulesSheet({
             </button>
           ))}
         </nav>
-        <div ref={bodyRef} class="inhalt" data-testid="regeltext">
+        <div ref={bodyRef} class="inhalt" tabIndex={0} role="region" aria-label={R.sheetTitle} data-testid="regeltext">
         {SECTIONS.map((id) => (
           <section key={id} class="abschnitt" data-abschnitt={id} data-aktiv={id === section ? "ja" : undefined} aria-labelledby={`regel-${id}`}>
             <h3 id={`regel-${id}`}>{R.sections[id]}</h3>

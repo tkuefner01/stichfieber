@@ -1,7 +1,7 @@
 // All views at fixed moments (stage.ts), in every design: is everything within the window, and is it
 // visible who is away? The game states come from here, so this takes seconds, not whole games.
 import { expect, test, type Page } from "@playwright/test";
-import { outside } from "./measure";
+import { outside, smallTargets, smallText, violations } from "./measure";
 import { MOMENTS, stage, viewOf, type Moment, type Stage } from "./stage";
 
 declare const process: { env: Record<string, string | undefined> }; // no @types/node in this project
@@ -84,4 +84,84 @@ for (const design of DESIGNS) {
     await expect(seat(3)).toContainText("Computer spielt");
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/${design}-tisch.png` });
   });
+
+  for (const theme of THEMES[design]) {
+    test(`Kontrast, Struktur, Schrift und Tippflächen: ${design} ${theme}`, async ({ page }) => {
+      const s = await stage(page, viewOf("lobby"), { settings: { design, theme } });
+      const found = new Map<string, Set<string>>();
+      const check = async (where: string) => {
+        const all = [...(await violations(page)), ...(await smallTargets(page, 44)), ...(await smallText(page, design === "klar" ? 18 : 13))];
+        for (const f of all) found.set(f, (found.get(f) ?? new Set()).add(where));
+      };
+      for (const moment of MOMENTS) {
+        await show(page, s, moment);
+        await check(moment);
+      }
+      await page.getByTestId("einstellungen").click();
+      await check("Einstellungen");
+      if (SHOTS) await page.screenshot({ path: `${SHOTS}/${design}-${theme}-blatt.png` });
+      await page.getByTestId("einstellungen-schliessen").click();
+      await page.getByTestId("hilfe").click();
+      await check("Regeln");
+      await page.getByTestId("regeln-schliessen").click();
+      expect([...found].map(([what, where]) => `${what} @ ${[...where].join(", ")}`)).toEqual([]);
+    });
+  }
 }
+
+test("Fenster halten den Fokus und geben ihn zurück", async ({ page }) => {
+  const s = await stage(page, viewOf("warten"));
+  await page.getByTestId("einstellungen").focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByTestId("einstellungen-schliessen")).toBeFocused();
+  // A new view must not move the focus.
+  await page.getByTestId("raum-schliessen").focus();
+  s.show({ ...viewOf("warten"), version: 6 });
+  await expect(page.locator("main[data-version='6']")).toBeVisible();
+  await expect(page.getByTestId("raum-schliessen")).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.getByTestId("einstellungen-schliessen")).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await expect(page.getByTestId("raum-schliessen")).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(page.getByTestId("einstellungen-blatt")).toHaveCount(0);
+  await expect(page.getByTestId("einstellungen")).toBeFocused();
+});
+
+test("Zuletzt gelegte Karte wird angesagt, auch in „Klar“; kurz vor Ablauf steht, was passiert (R-15)", async ({ page }) => {
+  const s = await stage(page, viewOf("warten"), { settings: { design: "klar" } });
+  s.show(viewOf("stiche"));
+  await expect(page.getByTestId("gelegt")).toHaveText("Mia legt Herz 10");
+  s.show({ ...viewOf("stiche"), version: 6, frist: 16 });
+  await expect(page.getByTestId("hinweis")).toContainText("dann wird eine Karte für dich gelegt");
+});
+
+test("Der Startknopf sagt, was fehlt", async ({ page }) => {
+  const view = viewOf("lobby", { away: false });
+  await stage(page, { ...view, spieler: view.spieler.slice(0, 2), gastgeber_aktionen: { start: false, weiter: false, neues_spiel: false } });
+  await page.getByTestId("start").click({ force: true });
+  await expect(page.getByTestId("hinweis")).toContainText("Noch 1 Spieler fehlt");
+  await page.addInitScript(() => localStorage.clear());
+  await page.goto("/spiel/");
+  await page.getByTestId("erstellen").click();
+  await expect(page.getByRole("alert")).toContainText("Spitznamen");
+  await expect(page.locator("input[name=spitzname]")).toBeFocused();
+});
+
+test("Tablet: kein Knopf liegt über Raumcode, Zuganzeige oder Trumpf", async ({ page }) => {
+  await page.setViewportSize({ width: 1080, height: 810 });
+  for (const design of DESIGNS) {
+    await page.addInitScript((d) => localStorage.setItem("stichfieber:einstellungen", JSON.stringify({ sound: false, motion: "aus", design: d })), design);
+    const s = await stage(page, viewOf("stiche", { table: true }), { table: true, settings: { design } });
+    void s;
+    await expect(page.locator("main")).toBeVisible();
+    const overlaps = await page.evaluate(() => {
+      const buttons = [...document.querySelectorAll(".einstellungen-knopf")].map((b) => b.getBoundingClientRect());
+      return [".code", ".status", "[data-testid=trumpf]"].filter((sel) => {
+        const r = document.querySelector(sel)?.getBoundingClientRect();
+        return !!r && (r.top < 0 || buttons.some((b) => r.left < b.right && b.left < r.right && r.top < b.bottom && b.top < r.bottom));
+      });
+    });
+    expect(overlaps, design).toEqual([]);
+  }
+});
