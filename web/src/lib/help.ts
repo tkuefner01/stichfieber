@@ -3,10 +3,10 @@ import type { CardCode, Phase, View } from "../net/protocol";
 import { t } from "../texts";
 import { parseCard } from "./cards";
 
-export type RuleSection = "ziel" | "ablauf" | "tauschen" | "aussetzen" | "stiche" | "wertung" | "karten" | "zeichen";
+export type RuleSection = "ziel" | "ablauf" | "tauschen" | "aussetzen" | "stiche" | "wertung" | "karten" | "zeichen" | "wiedereinstieg";
 
 /** Order of the sections in the rules sheet. */
-export const SECTIONS: RuleSection[] = ["ziel", "ablauf", "tauschen", "aussetzen", "stiche", "wertung", "karten", "zeichen"];
+export const SECTIONS: RuleSection[] = ["ziel", "ablauf", "tauschen", "aussetzen", "stiche", "wertung", "karten", "zeichen", "wiedereinstieg"];
 
 /** The section the rules sheet opens at in this phase; none outside a room. */
 export function helpSection(phase: Phase | null): RuleSection {

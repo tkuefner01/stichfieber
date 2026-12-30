@@ -343,6 +343,8 @@ export const de = {
     ],
     howExtra:
       "Ein Tablet kann als gemeinsamer Tisch in der Mitte liegen. Fehlen Leute, füllen Computergegner die freien Plätze.",
+    howBack:
+      "Unterbrochen? Öffne mit demselben Handy und demselben Browser den Link noch einmal oder gib den Raumcode ein. Du bekommst deinen Platz mit Karten und Punkten zurück, auch mitten in der Partie.",
     rulesTitle: "Die Regeln in kurz",
     footerNote: "Stichfieber ist ein privates Projekt, ohne Werbung und ohne Tracking.",
     imprint: "Impressum",
@@ -396,7 +398,20 @@ export const de = {
       wertung: "Wertung",
       karten: "Karten",
       zeichen: "Zeichen",
+      wiedereinstieg: "Wieder einsteigen",
     },
+    // E-69, E-45, E-47: how to get back to the own seat
+    comeBack: [
+      "Seite geschlossen oder neu geladen? Öffne mit demselben Handy und demselben Browser den Link zum Raum noch einmal. Oder tippe auf der Startseite auf „Zurück in Raum …“ oder gib den Raumcode ein.",
+      "Du bekommst deinen Platz mit deinen Karten und Punkten zurück, auch mitten in der Partie.",
+      "Handy gesperrt oder kurz kein Netz? Das Spiel verbindet sich von selbst wieder.",
+      "Solange du weg bist, läuft deine Zugzeit weiter. Ist sie um, macht der Server einen einfachen Zug für dich. Der Gastgeber kann auch den Computer für dich spielen lassen.",
+      "Spielt der Computer für dich oder hast du das Spiel verlassen? Kehre in den Raum zurück und tippe auf „Wieder einsteigen“.",
+      "Steht dort „Pausiert“, tippe auf „Weiterspielen“. Das passiert, wenn 30 Minuten lang niemand etwas getan hat.",
+      "Auf einem anderen Handy, in einem anderen Browser oder in einem privaten Fenster geht es nicht: Dein Platz ist nur dort gespeichert, wo du beigetreten bist. Das gilt auch zwischen Browser und App.",
+      "Nur wer auf „Raum verlassen“ tippt, gibt seinen Platz auf und kann nicht zurück.",
+      "Nach 12 Stunden ohne Spielzug wird der Raum gelöscht.",
+    ],
     goalMore: [
       "Unter 0 zu rutschen zählt ebenfalls als Sieg.",
       "Erreichen mehrere in derselben Runde 0 oder weniger, gewinnt, wer am weitesten unter 0 liegt. Bei gleichem Stand teilen sie sich den Sieg.",

@@ -339,6 +339,8 @@ export const en: Texts = {
       { title: "Play", text: "Everyone holds their cards on their own phone. The server shuffles and watches over the rules." },
     ],
     howExtra: "A tablet can lie in the middle as the shared table. If you are short of people, computer players fill the empty seats.",
+    howBack:
+      "Interrupted? On the same phone and in the same browser, open the link again or enter the room code. You get your seat back with your cards and points, even in the middle of a game.",
     rulesTitle: "The rules in short",
     footerNote: "Stichfieber is a private project, without ads and without tracking.",
     imprint: "Legal notice (German)",
@@ -386,7 +388,19 @@ export const en: Texts = {
       wertung: "Scoring",
       karten: "Cards",
       zeichen: "Symbols",
+      wiedereinstieg: "Coming back",
     },
+    comeBack: [
+      "Closed or reloaded the page? On the same phone and in the same browser, open the link to the room again. Or tap “Back to room …” on the start page, or enter the room code.",
+      "You get your seat back with your cards and points, even in the middle of a game.",
+      "Phone locked or no signal for a moment? The game reconnects by itself.",
+      "While you are away, the time for your turn keeps running. When it is up, the server makes a simple move for you. The host can also let the computer play for you.",
+      "Is the computer playing for you, or did you leave the game? Return to the room and tap “Come back”.",
+      "If it says “Paused”, tap “Keep playing”. This happens when nobody has done anything for 30 minutes.",
+      "It does not work on another phone, in another browser or in a private window: your seat is stored only where you joined. This also applies between browser and app.",
+      "Only if you tap “Leave room” do you give up your seat for good.",
+      "After 12 hours without a move, the room is deleted.",
+    ],
     goalMore: [
       "Dropping below 0 also counts as a win.",
       "If several players reach 0 or less in the same round, the one furthest below 0 wins. If they are level, they share the win.",

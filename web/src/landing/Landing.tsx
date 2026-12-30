@@ -109,6 +109,8 @@ function Home() {
           ))}
         </ol>
         <p class="zusatz">{L.howExtra}</p>
+        <p class="zusatz">{L.howBack}</p>
+        <p>{L.howBack}</p>
       </section>
 
       <section class="abschnitt regeln" aria-labelledby="regeln">

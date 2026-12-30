@@ -80,6 +80,8 @@ function Body({ section, rule }: { section: RuleSection; rule: View["punkte_rege
           <p class="klein">{R.scoreExample}</p>
         </>
       );
+    case "wiedereinstieg":
+      return <Lines items={R.comeBack} />;
     case "zeichen":
       return (
         <dl class="zeichen">
