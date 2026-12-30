@@ -51,6 +51,8 @@ export const de = {
     clearView: "Große, klare Ansicht",
     normalView: "Normale Ansicht",
     resume: (code: string) => `Zurück in Raum ${code}`,
+    appHint: "Als App: im Browsermenü „Zum Home-Bildschirm“ wählen, am besten vor dem ersten Spiel.",
+    appSeparate: "Läuft dein Spiel noch im Browser? Dann spiel es dort zu Ende. Die App kennt nur Plätze, die du hier eingenommen hast.",
     needName: "Gib zuerst deinen Spitznamen ein.",
     needCode: "Der Raumcode hat 4 Zeichen, zum Beispiel K7QX.",
     unknownRoom: "Diesen Raum gibt es nicht (mehr).",

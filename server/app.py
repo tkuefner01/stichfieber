@@ -8,6 +8,7 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import logging
+import mimetypes
 import random
 import re
 import secrets
@@ -69,6 +70,9 @@ log = logging.getLogger("stichfieber.app")
 WEB_DIST = Path(__file__).resolve().parent.parent / "web" / "dist"
 
 
+mimetypes.add_type("application/manifest+json", ".webmanifest")  # E-74
+
+
 class GameFiles(StaticFiles):
     """The built game; counts when its page is opened (E-62), not its scripts and pictures."""
 
@@ -99,7 +103,7 @@ def cache_control(path: str) -> str:
     """E-65: file names under assets/ carry a hash of their content and never change."""
     if path.startswith("assets/"):
         return "public, max-age=31536000, immutable"
-    if path.startswith("fonts/"):
+    if path.startswith(("fonts/", "icons/")):
         return "public, max-age=2592000"
     return "no-cache"  # ask every time; unchanged files are answered with 304
 

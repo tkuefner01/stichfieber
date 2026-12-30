@@ -57,6 +57,8 @@ export const en: Texts = {
     clearView: "Large, clear view",
     normalView: "Normal view",
     resume: (code) => `Back to room ${code}`,
+    appHint: "As an app: choose “Add to Home Screen” in the browser menu, best before your first game.",
+    appSeparate: "Is your game still running in the browser? Then finish it there. The app only knows seats you took here.",
     needName: "Enter your nickname first.",
     needCode: "The room code has 4 characters, for example K7QX.",
     unknownRoom: "This room doesn't exist (any more).",

@@ -165,3 +165,17 @@ test("Tablet: kein Knopf liegt über Raumcode, Zuganzeige oder Trumpf", async ({
     expect(overlaps, design).toEqual([]);
   }
 });
+
+test("Als App: Manifest und Symbole sind da (E-74)", async ({ page, request }) => {
+  await page.goto("/spiel/");
+  const href = await page.locator("link[rel=manifest]").getAttribute("href");
+  const answer = await request.get(href!);
+  expect(answer.headers()["content-type"]).toContain("application/manifest+json");
+  const manifest = (await answer.json()) as { id: string; start_url: string; scope: string; icons: { src: string }[] };
+  expect([manifest.id, manifest.start_url, manifest.scope]).toEqual(["/spiel/", "/spiel/", "/spiel/"]);
+  const icons = [...manifest.icons.map((i) => `/spiel/${i.src}`), "/spiel/icons/apple-touch-icon.png"];
+  for (const icon of icons) expect((await request.get(icon)).headers()["content-type"], icon).toBe("image/png");
+  await expect(page.locator(".app-hinweis")).toContainText("Zum Home-Bildschirm");
+  // No service worker: it could hold on to an old version (E-67).
+  expect(await page.evaluate(async () => (await navigator.serviceWorker?.getRegistrations())?.length ?? 0)).toBe(0);
+});
