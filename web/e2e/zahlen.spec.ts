@@ -34,7 +34,7 @@ test("Zahlen: anmelden, umschalten, merken, abmelden", async ({ page }) => {
   await page.getByTestId("wahl-wochen").click();
   await expect(page.getByRole("heading", { name: "Räume je Woche" })).toBeVisible();
   await expect(page.locator(".spalte")).toHaveCount(12);
-  await expect(page.getByTestId("tabelle").locator("tbody tr")).toHaveCount(29);
+  await expect(page.getByTestId("tabelle").locator("tbody tr")).toHaveCount(30);
   await expect(page.locator("#spitznamen")).toHaveText("Partien je Spitzname, letzte 30 Tage"); // E-73
   await noSidewaysScrolling(page);
 
