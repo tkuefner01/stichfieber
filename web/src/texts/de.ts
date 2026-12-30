@@ -6,6 +6,8 @@ import { signed } from "./format";
 
 export const de = {
   appName: "Stichfieber",
+  /** E-75: the release tag, also shown in the settings during a game. */
+  version: (tag: string) => `Version ${tag}`,
 
   suits: {
     X: "Kreuz",

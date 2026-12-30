@@ -244,6 +244,7 @@ def create_app(
             "raeume": len(manager.rooms),
             "leitung": leadership.state,
             "instanz": settings.instance,
+            "fassung": settings.release,
         }
         return JSONResponse(body, status_code=200 if leads else 503)
 

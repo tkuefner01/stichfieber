@@ -1,6 +1,7 @@
 // Usage numbers for the operator (E-68): log in with one password, today and the last 7 days,
 // a bar chart per day or week and all counters as a table.
 import { useEffect, useState } from "preact/hooks";
+import { Release } from "../components/Release";
 import { LanguageSwitch } from "../landing/LanguageSwitch";
 import { t } from "../texts";
 import { Bars } from "./Bars";
@@ -135,6 +136,7 @@ export function Numbers() {
         <nav>
           <a href="/">{t.landing.home}</a>
         </nav>
+        <Release />
       </footer>
     </div>
   );

@@ -11,7 +11,7 @@ Alle Nachrichten sind JSON-Objekte mit dem Feld `typ`, übertragen über eine We
 | `POST` | `/api/raeume` | Raum anlegen. Body `{"rolle": "tisch"}` oder `{"rolle": "spieler", "spitzname": "Anna"}`. Antwort `{"raum": "KTZW", "gastgeber_token": "…", "token": "…" \| null, "spieler_id": "…" \| null}` |
 | `GET` | `/api/raeume/{code}` | Raum prüfen: `{"raum", "phase", "spieler": Anzahl, "beitritt_moeglich": bool}`, 404 wenn unbekannt |
 | `GET` | `/healthz` | `{"status": "ok"}`, der Prozess läuft |
-| `GET` | `/api/status` | `{"status", "raeume": Anzahl, "leitung": "fuehrt" \| "wartet" \| "uebernimmt" \| "abgeloest", "instanz"}` (E-67); veranlasst die Übernahme, 503 solange dieser Server nicht führt |
+| `GET` | `/api/status` | `{"status", "raeume": Anzahl, "leitung": "fuehrt" \| "wartet" \| "uebernimmt" \| "abgeloest", "instanz", "fassung"}` (E-67; `fassung` ist das Release-Tag, E-75); veranlasst die Übernahme, 503 solange dieser Server nicht führt |
 | `POST` | `/api/kontakt` | Kontaktformular (E-57). Body `{"name": "", "email": "", "nachricht": "…", "webseite": "", "von": "landing" \| "spiel"}`; `webseite` ist ein Honigtopf und bleibt leer. Antwort 202 `{"ok": true}`, sonst eine Fehlernachricht wie unten: 400 `kontakt_nachricht` / `kontakt_name` / `kontakt_email`, 429 `kontakt_zu_viele`, 503 `kontakt_nicht_moeglich` |
 | `GET` | `/api/zahlen` | Nutzungszahlen (E-68) mit `?tage=30` (1–92) oder `?wochen=12` (1–26). Kopfzeile `X-Zahlen-Passwort`, prozentkodiert. Antwort `{"spalten": ["2026-12-26", …], "werte": {"raum_erstellt": [3, …], …}}`, älteste Spalte zuerst; sonst `{"code"}`: 401 `falsch`, 429 `gesperrt`, 503 `nicht_lesbar`; 404 ohne eingerichtetes Passwort |
 | `GET` | `/zahlen` | Seite dazu, 404 ohne eingerichtetes Passwort |

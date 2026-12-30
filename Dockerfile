@@ -7,7 +7,9 @@ WORKDIR /web
 COPY web/package.json web/package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY web/ ./
-RUN npm run build
+# E-75: release tag for the pages, after npm ci so that its layer stays cached.
+ARG RELEASE=lokal
+RUN VITE_RELEASE="$RELEASE" npm run build
 
 # --- Stage 2: server ---------------------------------------------------------
 FROM python:3.12-slim
@@ -26,7 +28,9 @@ COPY --from=web /web/dist web/dist
 
 RUN useradd --system --uid 10001 stichfieber
 USER stichfieber
-ENV PATH="/app/.venv/bin:$PATH"
+ARG RELEASE=lokal
+ENV PATH="/app/.venv/bin:$PATH" \
+    STICHFIEBER_RELEASE="$RELEASE"
 
 # Cloud Run sets PORT (8080). Proxy headers so that redirects keep https.
 CMD exec uvicorn server.app:create_app --factory \

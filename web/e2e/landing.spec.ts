@@ -13,6 +13,8 @@ test("Landingpage führt ins Spiel, Impressum und Datenschutz erreichbar", async
   expect(overflow, "waagrechtes Scrollen").toBeLessThanOrEqual(0);
   await page.screenshot({ path: `test-results/screens/landing-${test.info().project.name}.png`, fullPage: true });
 
+  await expect(page.getByTestId("fassung")).toHaveText("Version lokal"); // E-75
+
   await page.getByTestId("link-impressum").click();
   await expect(page).toHaveURL(/\/impressum$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Impressum");
@@ -26,6 +28,7 @@ test("Landingpage führt ins Spiel, Impressum und Datenschutz erreichbar", async
   await page.getByTestId("jetzt-spielen").click();
   await expect(page).toHaveURL(/\/spiel\/$/);
   await expect(page.getByTestId("erstellen")).toBeVisible();
+  await expect(page.getByTestId("fassung")).toHaveText("Version lokal");
 
   expect(errors, "Seitenfehler").toEqual([]);
 });

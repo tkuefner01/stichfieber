@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState } from "preact/hooks";
+import { Release } from "../components/Release";
 import { useDialog } from "../lib/dialog";
 import { t } from "../texts";
 import { designIds, getDesign, type DesignId } from "../designs";
@@ -265,6 +266,7 @@ export function SettingsSheet({
             <GameActions actions={closing} onDone={onClose} />
           </>
         )}
+        <Release />
       </section>
     </div>
   );

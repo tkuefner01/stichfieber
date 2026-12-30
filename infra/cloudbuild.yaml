@@ -4,6 +4,8 @@ substitutions:
   _REGION: europe-west1
   _SERVICE: stichfieber
   _TAG: manual
+  # E-75: release tag shown on the pages and in /api/status, set by scripts/deploy.sh.
+  _RELEASE: lokal
   # E-57: set by scripts/deploy.sh once the secret smtp-passwort exists; empty = no mail.
   _SMTP_USER: ""
   _KONTAKT_AN: ""
@@ -21,6 +23,8 @@ steps:
     name: gcr.io/cloud-builders/docker
     args:
       - build
+      - --build-arg
+      - RELEASE=${_RELEASE}
       - -t
       - ${_REGION}-docker.pkg.dev/${PROJECT_ID}/stichfieber/server:${_TAG}
       - .

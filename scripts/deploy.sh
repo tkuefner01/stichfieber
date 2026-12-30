@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Build and deploy Stichfieber to Cloud Run with the private gcloud profile "stichfieber".
 # One-time setup of project, Firestore, accounts and budget: docs/betrieb.md.
-# Deploy only while nobody plays: during the switch old and new instance run side by side.
+# Every deployment is a release with a git tag (E-75), shown on the pages.
 set -euo pipefail
 
 CONFIG="stichfieber"
@@ -48,25 +48,43 @@ else
   echo "Hinweis: Secret zahlen-passwort fehlt – die Seite /zahlen bleibt aus (docs/betrieb.md, Schritt 10)."
 fi
 
+# E-75: a release is exactly one commit, either the pushed main or an older release (rollback).
+if [[ -n "$(git status --porcelain -- engine server web infra Dockerfile .dockerignore .gcloudignore pyproject.toml uv.lock)" ]]; then
+  echo "Nicht committete Änderungen – abgebrochen. Ein Release entspricht genau einem Commit." >&2
+  exit 1
+fi
+git fetch --quiet --tags origin main
 TAG="$(git rev-parse --short HEAD)"
-if [[ -n "$(git status --porcelain -- engine server web Dockerfile pyproject.toml uv.lock)" ]]; then
-  TAG="${TAG}-lokal"
-  echo "Hinweis: nicht committete Änderungen werden mit ausgerollt (Tag $TAG)."
+RELEASE="$(scripts/release-tag.sh)"
+if ! git rev-parse -q --verify "refs/tags/$RELEASE" >/dev/null \
+  && [[ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ]]; then
+  echo "Dieser Commit ist nicht der Stand von origin/main – abgebrochen. Erst mergen und pushen." >&2
+  exit 1
 fi
 
-echo "Projekt $PROJECT, Konto $ACCOUNT, Tag $TAG"
-read -r -p "Jetzt bauen und ausrollen? [j/N] " answer
+echo "Projekt $PROJECT, Konto $ACCOUNT, Commit $TAG, Release $RELEASE"
+read -r -p "Jetzt bauen, ausrollen und das Tag $RELEASE zu GitHub pushen? [j/N] " answer
 [[ "$answer" == "j" || "$answer" == "J" ]] || exit 0
 
 gcloud builds submit \
   --region="$REGION" \
   --config=infra/cloudbuild.yaml \
-  --substitutions="_TAG=$TAG$SUBSTITUTIONS" \
+  --substitutions="_TAG=$TAG,_RELEASE=$RELEASE$SUBSTITUTIONS" \
   --service-account="projects/$PROJECT/serviceAccounts/stichfieber-build@$PROJECT.iam.gserviceaccount.com" \
   .
 
 URL="$(gcloud run services describe stichfieber --region="$REGION" --format='value(status.url)')"
 echo "Ausgerollt: $URL/ (Spiel: $URL/spiel/)"
+
+# E-75: tag only what is really out; a failed build leaves no tag behind.
+if ! git rev-parse -q --verify "refs/tags/$RELEASE" >/dev/null; then
+  git tag -a "$RELEASE" -m "Release $RELEASE"
+fi
+if git push --quiet origin "refs/tags/$RELEASE"; then
+  echo "Release-Tag $RELEASE gesetzt und gepusht."
+else
+  echo "Tag $RELEASE nicht gepusht, bitte nachholen: git push origin refs/tags/$RELEASE" >&2
+fi
 
 # E-67: the first request makes the new server take over running games from the old one.
 REVISION="$(gcloud run services describe stichfieber --region="$REGION" --format='value(status.latestReadyRevisionName)')"

@@ -19,6 +19,7 @@ class Settings:
     leader_seconds: float = 2.0  # E-67: how often the leading server looks for a new one
     handover_seconds: float = 6.0  # E-67: wait this long for the old server, then take over
     instance: str = "lokal"  # Cloud Run revision
+    release: str = "lokal"  # E-75: git tag of the release
     stats_seconds: float = 600.0  # E-62: add the usage counters to the store
     # Test mode for the browser tests only (E-59); refused on Cloud Run.
     seed: int | None = None
@@ -71,5 +72,6 @@ def load_settings() -> Settings:
         contact_to=_optional("KONTAKT_AN"),
         stats_password=_optional("ZAHLEN_PASSWORT"),
         instance=os.environ.get("K_REVISION") or "lokal",
+        release=os.environ.get("STICHFIEBER_RELEASE") or "lokal",
         on_cloud_run=bool(os.environ.get("K_SERVICE")),
     )

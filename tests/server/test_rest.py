@@ -15,6 +15,7 @@ def test_health(client: TestClient) -> None:
         "raeume": 0,
         "leitung": "fuehrt",
         "instanz": "lokal",
+        "fassung": "lokal",
     }
 
 

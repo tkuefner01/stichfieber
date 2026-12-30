@@ -14,6 +14,8 @@ const ORDINALS = ["", "1st", "2nd", "3rd", "4th", "5th"];
 
 export const en: Texts = {
   appName: "Stichfieber",
+  /** E-75: the release tag, also shown in the settings during a game. */
+  version: (tag: string) => `Version ${tag}`,
 
   suits: {
     X: "Clubs",

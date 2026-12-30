@@ -1,5 +1,6 @@
 import { useRef, useState } from "preact/hooks";
 import { Button } from "../components/Button";
+import { Release } from "../components/Release";
 import { ApiError, checkRoom, createRoom } from "../net/api";
 import type { Session } from "../net/session";
 import { sessions, type JoinOptions } from "../state/useGame";
@@ -184,6 +185,7 @@ export function Start({ initialCode, error, resume, onJoin }: StartProps) {
       )}
       {/* E-74: only here, never during a game: the installed app does not know the seats of the browser */}
       {!joining && !resume && <p class="klein app-hinweis">{installed() ? t.start.appSeparate : t.start.appHint}</p>}
+      <Release />
     </main>
   );
 }
@@ -270,6 +272,7 @@ function TableStart({ onJoin, onBack }: { onJoin: StartProps["onJoin"]; onBack()
       <Button kind="leise" onClick={onBack}>
         {t.table.back}
       </Button>
+      <Release />
     </main>
   );
 }

@@ -116,6 +116,8 @@ Das Skript prüft Profil, Konto und Projekt und ob das Impressum vollständig is
 
 **Nur ausrollen, wenn niemand spielt,** gilt weiter für die Version, die E-67 einführt (die alte kennt die Übergabe nicht), und für jede Version, die Spielregeln oder gespeicherte Partien unverträglich ändert. Ob alte Partien ladbar bleiben, prüft `tests/server/test_stored_games.py`. Zurückrollen auf eine Version ab E-67 geht genauso, die abgelöste Instanz nimmt die Leitung frühestens nach 60 s wieder an.
 
+**Release-Tags (E-75):** Das Skript rollt nur einen committeten Stand aus, der `origin/main` entspricht oder schon ein Tag hat. Es vergibt das Tag aus dem Datum (`scripts/release-tag.sh` zeigt es vorab an), baut es in Seiten und Server ein und pusht es nach dem Ausrollen zu GitHub. Welche Version läuft, steht unten auf den Seiten und als `fassung` in `/api/status`. Zurückrollen: `git switch --detach <Tag>`, dann `scripts/deploy.sh` (geht für Stände ab E-75).
+
 Prüfen nach dem ersten Ausrollen:
 - `/api/status` antwortet, `/spiel/` lädt, eine Partie mit einem Handy und zwei Computern läuft.
 - Alle Tabs schließen und in der Konsole unter Cloud Run → stichfieber → Messwerte prüfen, dass die Instanzzahl nach einigen Minuten auf 0 fällt.

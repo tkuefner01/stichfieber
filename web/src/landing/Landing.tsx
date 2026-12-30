@@ -2,6 +2,7 @@
 // and /kontakt (E-52, E-57).
 import { useEffect, useLayoutEffect, useState } from "preact/hooks";
 import { Card } from "../components/Card";
+import { Release } from "../components/Release";
 import { Thermometer } from "../components/Thermometer";
 import { Wordmark } from "../components/Wordmark";
 import { IMPRESSUM, imprintEmail } from "../texts/impressum";
@@ -336,6 +337,7 @@ function Footer({ page }: { page: Page }) {
         </a>
       </nav>
       <p>{L.footerNote}</p>
+      <Release />
     </footer>
   );
 }
