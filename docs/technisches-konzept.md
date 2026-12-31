@@ -213,17 +213,17 @@ stichfieber/
 
 ## 13. Umsetzungsschritte
 
-1. **Regeln einfrieren:** Regel-Kennungen R-01 bis R-14 ins Regeldokument übernehmen. *Abnahme:* keine offene Regelfrage mehr.
-2. **Spiel-Engine:** Zustandsmaschine, Regeln, Wertung, 5-Spieler-Variante. *Abnahme:* alle Regeltests grün, 10.000 Zufallspartien ohne Fehler.
-3. **Server lokal:** Räume, WebSocket-Protokoll, Sichtfilter, Wiederverbinden, Firestore-Emulator. *Abnahme:* eine Partie mit 4 Testclients per Skript, Neustart mitten im Spiel ohne Datenverlust.
-4. **Handy-Ansicht:** Beitritt, Kartenhand, alle Aktionen, kompakte Spielfeld-Leiste, Gestaltung nach Design System. *Abnahme:* komplette Partie mit 4 Handys im WLAN.
-5. **Tisch-Ansicht:** Raum anlegen, QR-Code, Spielfeld, Thermometer, Animationen. *Abnahme:* gemischte Runde mit Tablet und einem Spieler von außerhalb.
-6. **Ausrollen:** Dockerfile, Cloud Build, Cloud Run in europe-west1 im privaten Google-Cloud-Projekt, Budgetwarnung, Firestore, eigene Domain. *Abnahme:* Partie über das Internet, Verbindungsabbruch wird abgefangen.
-7. **Testrunden:** mit Familie und Freunden, Fehler und Feedback sammeln, Statistik zu Aussetzen und Herzrunden. *Abnahme:* fünf vollständige Spieleabende ohne Abbruch.
-8. **Computergegner:** Bot in der Engine, Computer in der Lobby (E-41 bis E-43). *Abnahme:* Partie allein gegen 3 Computer.
-9. **Später:** Ranglisten, Konten, Englisch, Skalierung über Redis.
+1. **Regeln einfrieren** (umgesetzt): Regel-Kennungen R-01 bis R-14 ins Regeldokument übernehmen. *Abnahme:* keine offene Regelfrage mehr.
+2. **Spiel-Engine** (umgesetzt): Zustandsmaschine, Regeln, Wertung, 5-Spieler-Variante. *Abnahme:* alle Regeltests grün, 10.000 Zufallspartien ohne Fehler.
+3. **Server lokal** (umgesetzt): Räume, WebSocket-Protokoll, Sichtfilter, Wiederverbinden, Firestore-Emulator. *Abnahme:* eine Partie mit 4 Testclients per Skript, Neustart mitten im Spiel ohne Datenverlust.
+4. **Handy-Ansicht** (umgesetzt): Beitritt, Kartenhand, alle Aktionen, kompakte Spielfeld-Leiste, Gestaltung nach Design System. *Abnahme:* komplette Partie mit 4 Handys im WLAN.
+5. **Tisch-Ansicht** (umgesetzt): Raum anlegen, QR-Code, Spielfeld, Thermometer, Animationen. *Abnahme:* gemischte Runde mit Tablet und einem Spieler von außerhalb (wird in den Testrunden mitgeprüft).
+6. **Ausrollen** (umgesetzt): Dockerfile, Cloud Build, Cloud Run in europe-west1 im privaten Google-Cloud-Projekt, Budgetwarnung, Firestore, eigene Domain. *Abnahme:* Partie über das Internet, Verbindungsabbruch wird abgefangen.
+7. **Testrunden** (läuft, Plan und Befunde in [testrunden.md](testrunden.md), E-79): mit Familie und Freunden, Fehler und Feedback sammeln, Statistik zu Aussetzen und Herzrunden. *Abnahme:* fünf vollständige Spieleabende ohne Abbruch.
+8. **Computergegner** (umgesetzt): Bot in der Engine, Computer in der Lobby (E-41 bis E-43). *Abnahme:* Partie allein gegen 3 Computer.
+9. **Später:** Ranglisten, Konten, Skalierung über Redis. Englisch ist umgesetzt (E-60).
 
 ## 14. Offene Entscheidungen
 
-- **Domain:** z. B. stichfieber.de (siehe Markenrecherche im Vermarktungskonzept).
+- ~~**Domain:**~~ entschieden: stichfieber.de (E-48).
 - ~~**Frontend-Bibliothek:**~~ entschieden: Preact mit Vite und TypeScript (E-24).

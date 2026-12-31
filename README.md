@@ -6,7 +6,7 @@ Online-Version des Kartenspiels **Stichfieber**: Jeder Spieler spielt auf seinem
 
 Das Spiel läuft unter [stichfieber.de](https://stichfieber.de) auf Cloud Run. Fertig sind Spiel-Engine (`engine/`), Server (`server/`), Handy-Ansicht und Tisch-Ansicht für ein Tablet (`web/`, Preact + Vite + TypeScript), Computergegner, Übungsrunde, englische Fassung und vier umschaltbare Designs. Man spielt zu dritt bis zu fünft, am selben Tisch oder von unterwegs.
 
-Aktuell: Schritt 7 von 8, Testrunden mit Familie und Freunden (siehe `docs/technisches-konzept.md`, Abschnitt 13). Schritt 8, die Computergegner, ist schon umgesetzt.
+Aktuell: Schritt 7 von 8, Testrunden mit Familie und Freunden (siehe [docs/testrunden.md](docs/testrunden.md)). Bis zum Abschluss kommen nur Fehlerbehebungen dazu (E-79). Schritt 8, die Computergegner, ist schon umgesetzt.
 
 ## Entwicklung
 
@@ -61,6 +61,7 @@ Cloud Run in europe-west1 mit höchstens einer Instanz, die ohne Spieler auf 0 h
 | [Technisches Konzept](docs/technisches-konzept.md) | Architektur, Regel-Kennungen, Protokoll, Betrieb, Fahrplan |
 | [Protokoll](docs/protokoll.md) | Nachrichten zwischen Gerät und Server |
 | [Entscheidungen](docs/entscheidungen.md) | getroffene Entscheidungen mit Begründung |
+| [Testrunden](docs/testrunden.md) | Spieleabende, Abnahme, Befunde (Schritt 7) |
 | [Betrieb](docs/betrieb.md) | Google Cloud einrichten, ausrollen, Kosten |
 | [CLAUDE.md](CLAUDE.md) | Arbeitsanweisungen für Claude Code |
 
