@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { loadNumbers, series, ticks, type NumbersData } from "../../src/zahlen/data";
+import { isDetail, loadNumbers, series, ticks, type NumbersData } from "../../src/zahlen/data";
 
 const data: NumbersData = {
   spalten: ["2026-12-25", "2026-12-26"],
@@ -13,6 +13,11 @@ describe("usage numbers (E-68)", () => {
     expect(series(data, "aufrufe")).toEqual([4, 6]);
     expect(series(data, "partien")).toEqual([0, 5]);
     expect(series({ ...data, werte: {} }, "runden")).toEqual([0, 0]);
+  });
+
+  it("indents Hearts rounds below the rounds, but not the decisions (E-79)", () => {
+    expect(["runde_herz", "partie_mit_tisch", "dauer_15_30"].every(isDetail)).toBe(true);
+    expect(["runde_gespielt", "entscheidung_mitspielen", "entscheidung_aussetzen", "uebung_runde"].some(isDetail)).toBe(false);
   });
 
   it("chooses whole, round axis values that reach the maximum", () => {

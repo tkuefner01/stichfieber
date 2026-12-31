@@ -645,7 +645,7 @@ export const de = {
     counter: "Zähler",
     sum: "Summe",
     asOf: (time: string) => `Stand ${time} Uhr`,
-    note: "Gezählt wird seit dem 25.12.2026, etwa 21:45 Uhr. Am 26.12.2026 ist ein Testraum mit einer Partie enthalten.",
+    note: "Gezählt wird seit dem 25.12.2026, etwa 21:45 Uhr. Am 26.12.2026 ist ein Testraum mit einer Partie enthalten. Herzrunden und freie Entscheidungen werden erst seit der Testphase gezählt, Nullen davor sagen nichts aus.",
     errors: {
       falsch: "Das Passwort stimmt nicht.",
       gesperrt: "Zu viele falsche Versuche. Bitte warte eine Minute.",

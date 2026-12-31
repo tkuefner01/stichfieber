@@ -54,4 +54,4 @@ export function ticks(max: number): number[] {
 }
 
 /** Counters that break down the one above them; shown indented. */
-export const isDetail = (name: string): boolean => /^(partie_spieler_|partie_mit_|dauer_)/.test(name);
+export const isDetail = (name: string): boolean => /^(partie_spieler_|partie_mit_|dauer_|runde_herz$)/.test(name);

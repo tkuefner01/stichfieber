@@ -554,7 +554,7 @@ export const en: Texts = {
     counter: "Counter",
     sum: "Total",
     asOf: (time) => `As of ${time}`,
-    note: "Counting began on 25 December 2026 at about 21:45. A test room with one game is included on 26 December 2026.",
+    note: "Counting began on 25 December 2026 at about 21:45. A test room with one game is included on 26 December 2026. Hearts rounds and free choices are only counted since the test phase, zeros before that mean nothing.",
     errors: {
       falsch: "The password is not correct.",
       gesperrt: "Too many wrong attempts. Please wait a minute.",

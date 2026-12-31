@@ -34,7 +34,7 @@ test("Zahlen: anmelden, umschalten, merken, abmelden", async ({ page }) => {
   await page.getByTestId("wahl-wochen").click();
   await expect(page.getByRole("heading", { name: "Räume je Woche" })).toBeVisible();
   await expect(page.locator(".spalte")).toHaveCount(12);
-  await expect(page.getByTestId("tabelle").locator("tbody tr")).toHaveCount(30);
+  await expect(page.getByTestId("tabelle").locator("tbody tr")).toHaveCount(33);
   await expect(page.locator("#spitznamen")).toHaveText("Partien je Spitzname, letzte 30 Tage"); // E-73
   await noSidewaysScrolling(page);
 
@@ -68,6 +68,9 @@ function busy(weekly: boolean) {
     partie_spieler_4: 0.5,
     dauer_ueber_60: 0.1,
     runde_gespielt: 7,
+    runde_herz: 2,
+    entscheidung_mitspielen: 14,
+    entscheidung_aussetzen: 5,
     kontakt_fehlgeschlagen: 0,
   };
   const wave = (f: number) => spalten.map((_, i) => Math.round(f * (1 + Math.sin(i * 1.7)) * (i + 3)));
