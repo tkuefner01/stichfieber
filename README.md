@@ -20,7 +20,7 @@ Ohne `FIRESTORE_EMULATOR_HOST` hält der Server die Räume nur im Speicher.
 
 ### Web-App (Handy-Ansicht)
 
-Node 22 wird nur für die Entwicklung gebraucht; im Betrieb liefert FastAPI die gebauten Dateien aus `web/dist` unter `/spiel/` aus.
+Node 24 wird nur für die Entwicklung gebraucht; im Betrieb liefert FastAPI die gebauten Dateien aus `web/dist` unter `/spiel/` aus.
 
 ```bash
 cd web
