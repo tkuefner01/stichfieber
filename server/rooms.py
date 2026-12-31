@@ -18,11 +18,12 @@ from dataclasses import dataclass, field, fields, replace
 from functools import partial
 from typing import Any, Protocol
 
-from engine.actions import Action, Continue
+from engine.actions import Action, Continue, Decide
 from engine.bot import SeatKnowledge, bot_action
+from engine.cards import Suit
 from engine.defaults import default_action
 from engine.events import Event, GameWon, RoundScored, TrickWon
-from engine.game import apply, new_game
+from engine.game import apply, new_game, sit_out_blocker
 from engine.rules import RuleViolation
 from engine.state import MAX_PLAYERS, MIN_PLAYERS, START_POINTS, GameState, Phase
 from server.codec import room_from_json, room_to_json
@@ -638,7 +639,14 @@ class RoomManager:
                 if room.members[seat].away:
                     raise ActionError("vertreten")
                 action = to_engine_action(art, aktion.daten, seat)
-            return _Outcome(events=self._apply(room, action), log=entry)
+            # E-79: a person decides here (computers and default moves: _timed_outcome); free
+            # only if sitting out was allowed (R-08 to R-11)
+            free = isinstance(action, Decide) and sit_out_blocker(room.game, action.seat) is None
+            events = self._apply(room, action)
+            if free and isinstance(action, Decide) and not room.practice:
+                plays = action.plays
+                self.stats.count("entscheidung_mitspielen" if plays else "entscheidung_aussetzen")
+            return _Outcome(events=events, log=entry)
         except ValueError as err:  # includes pydantic.ValidationError and bad card codes
             raise ActionError("ungueltig") from err
 
@@ -779,6 +787,8 @@ class RoomManager:
                 room.last_trick = LastTrick(event.seat, tuple((s, c.code) for s, c in event.plays))
             elif isinstance(event, RoundScored):
                 self.stats.count("uebung_runde" if room.practice else "runde_gespielt")
+                if event.result.trump is Suit.HERZ and not room.practice:
+                    self.stats.count("runde_herz")  # E-79: whoever declared it
             elif isinstance(event, GameWon) and not room.practice:
                 self.stats.count("partie_beendet")
                 if room.game_started_at is not None:

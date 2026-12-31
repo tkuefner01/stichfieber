@@ -47,6 +47,10 @@ COUNTERS = {
     "dauer_30_60": "  Dauer 30 bis 60 min",
     "dauer_ueber_60": "  Dauer über 60 min",
     "runde_gespielt": "Runden gespielt",
+    "runde_herz": "  mit Herz als Trumpf",  # E-79
+    # E-79: only people who could choose, no computers, default moves or forced cases
+    "entscheidung_mitspielen": "Frei entschieden: mitspielen",
+    "entscheidung_aussetzen": "Frei entschieden: aussetzen",
     "uebung_runde": "Übungsrunden gespielt",  # E-76: counted nowhere else
     "design_stichfieber": "Geräte mit Design Stichfieber",
     "design_fieberglas": "Geräte mit Design Fieberglas",

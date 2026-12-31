@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import random
+from dataclasses import replace
 from datetime import date, datetime
 from pathlib import Path
 from typing import Any
@@ -19,7 +20,7 @@ from server.config import Settings
 from server.stats import TIMEZONE, Stats, design_counter, duration_counter, is_bot
 from server.store import MemoryStore
 from tests.server.conftest import Device, FakeClock, create_room, manager_of
-from tests.server.game_helpers import play_until, setup_game
+from tests.server.game_helpers import actor_of, play_until, setup_game, sync
 
 PHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 19_0 like Mac OS X) AppleWebKit/605.1.15 Safari/604.1"
 
@@ -69,6 +70,119 @@ def test_table_computer_design_and_abandoned_game(client: TestClient) -> None:
     for name in ("partie_spieler_4", "partie_mit_computer", "partie_mit_tisch"):
         assert got[name] == 1
     assert got["design_nachtrunde"] == got["partie_abgebrochen"] == 1
+
+
+def step(devices: list[Device], art: str, **daten: Any) -> None:
+    """The player to act does this."""
+    version = devices[0].view["version"]
+    actor_of(devices).act(art, daten)
+    sync(devices, version + 1)
+
+
+def to_decisions(devices: list[Device], suit: str) -> None:
+    step(devices, "trumpf", farbe=suit)
+    while devices[0].view["phase"] == "tauschen":
+        step(devices, "tauschen", karten=[])
+
+
+def new_counts(client: TestClient) -> dict[str, int]:
+    """Only the counters of E-79."""
+    return {
+        name: n
+        for name, n in counts(client).items()
+        if name == "runde_herz" or name.startswith("entscheidung_")
+    }
+
+
+def test_herz_rounds_and_free_decisions(client: TestClient) -> None:
+    with contextlib.ExitStack() as stack:
+        _, devices = setup_game(client, stack, 3)
+        to_decisions(devices, "H")
+        assert new_counts(client) == {}
+        step(devices, "entscheiden", mitspielen=True)
+        step(devices, "entscheiden", mitspielen=False)
+        # The first player always plays (R-08) and is never asked.
+        decided = {"entscheidung_mitspielen": 1, "entscheidung_aussetzen": 1}
+        assert new_counts(client) == decided
+        play_until(devices, random.Random(1), "wertung")
+        assert new_counts(client) == {**decided, "runde_herz": 1}
+
+        play_until(devices, random.Random(1), "trumpf")
+        to_decisions(devices, "P")
+        step(devices, "entscheiden", mitspielen=False)
+        step(devices, "entscheiden", mitspielen=False)
+        assert devices[0].view["phase"] == "wertung"
+        got = counts(client)
+        assert (got["runde_gespielt"], got["runde_herz"]) == (2, 1)
+        assert got["entscheidung_aussetzen"] == 3
+
+
+@pytest.mark.parametrize("change", [{"sit_out_streak": 2}, {"points": 2}], ids=["R-10", "R-11"])
+def test_forced_decisions_are_not_counted(client: TestClient, change: dict[str, int]) -> None:
+    with contextlib.ExitStack() as stack:
+        data, devices = setup_game(client, stack, 3)
+        room = manager_of(client).rooms[data["raum"]]
+        assert room.game is not None
+        players = tuple(replace(p, **change) for p in room.game.players)
+        room.game = replace(room.game, players=players)
+        to_decisions(devices, "H")
+        actor = actor_of(devices)
+        actor.act("entscheiden", {"mitspielen": False})
+        assert actor.until_error()["code"] == "aussetzen_verboten"
+        step(devices, "entscheiden", mitspielen=True)
+        step(devices, "entscheiden", mitspielen=True)
+        assert devices[0].view["phase"] == "stiche"
+        assert new_counts(client) == {}
+
+
+def test_kreuz_leaves_no_decision_to_count(client: TestClient) -> None:  # R-09
+    with contextlib.ExitStack() as stack:
+        _, devices = setup_game(client, stack, 3)
+        to_decisions(devices, "X")
+        play_until(devices, random.Random(1), "wertung")
+        assert new_counts(client) == {}
+
+
+@pytest.mark.parametrize("who", ["time_is_up", "away", "computer"])
+def test_only_people_decide(client: TestClient, clock: FakeClock, who: str) -> None:
+    with contextlib.ExitStack() as stack:
+        data, devices = setup_game(client, stack, 3)
+        manager = manager_of(client)
+        room = manager.rooms[data["raum"]]
+        to_decisions(devices, "H")
+        assert room.game is not None
+        for seat, member in enumerate(room.members):
+            if seat != room.game.first_player and who != "time_is_up":
+                setattr(member, who, True)
+        assert client.portal is not None
+        while devices[0].view["phase"] != "wertung":
+            version = devices[0].view["version"]
+            clock.advance(60.5)
+            client.portal.call(manager.tick)
+            sync(devices, version + 1)
+        decided = [e for e in devices[0].events if e["art"] == "entschieden"]
+        assert [e["standardzug"] for e in decided] == [who == "time_is_up"] * 2
+        assert new_counts(client) == {"runde_herz": 1}
+
+
+def test_decision_counts_only_once_stored(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:  # E-65
+    async def broken(*_: Any) -> None:
+        raise OSError
+
+    with contextlib.ExitStack() as stack:
+        _, devices = setup_game(client, stack, 3)
+        to_decisions(devices, "H")
+        actor = actor_of(devices)
+        with monkeypatch.context() as patch:
+            patch.setattr(manager_of(client).store, "save", broken)
+            actor.act("entscheiden", {"mitspielen": True})
+            assert actor.until_error()["code"] == "speichern_fehlgeschlagen"
+        assert new_counts(client) == {}
+        actor.errors.clear()
+        step(devices, "entscheiden", mitspielen=True)
+        assert new_counts(client) == {"entscheidung_mitspielen": 1}
 
 
 def test_room_without_game(client: TestClient, clock: FakeClock) -> None:

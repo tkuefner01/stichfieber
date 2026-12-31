@@ -3,11 +3,14 @@
 from __future__ import annotations
 
 import random
+from dataclasses import replace
 from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
 
+from engine.cards import Suit
+from engine.game import new_game
 from server.codec import room_from_json, room_to_json
 from server.model import Room
 from server.store import MemoryStore
@@ -125,6 +128,22 @@ def test_counted_only_as_practice_rounds(client: TestClient, clock: FakeClock) -
     assert data["raum"] not in manager_of(client).rooms
     assert counts(client) == {"uebung_runde": rounds}
     assert not manager_of(client).stats.pending_nicknames
+
+
+def test_herz_and_decisions_are_not_counted(client: TestClient, clock: FakeClock) -> None:
+    """E-79: a free decision of the human in a Herz round, but only practice."""
+    data = create(client)
+    room = room_of(client, data)
+    room.game, _ = new_game(3, random.Random(1), first_dealer=0)  # a computer is first
+    manager_of(client)._set_deadline(room)
+    with client.websocket_connect("/ws") as ws:
+        device = enter(ws, data)
+        play_to(client, clock, device, "tauschen")
+        room.game = replace(room.game, trump=Suit.HERZ)
+        play_to(client, clock, device, "wertung")
+        assert [e["art"] for e in device.events].count("entschieden") == 2
+    assert room.game is not None and room.game.trump is Suit.HERZ
+    assert counts(client) == {"uebung_runde": 1}
 
 
 def test_another_round_after_the_end(client: TestClient, clock: FakeClock) -> None:

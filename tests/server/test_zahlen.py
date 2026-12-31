@@ -98,6 +98,18 @@ def test_numbers_include_counts_not_stored_yet(tmp_path: Path, clock: FakeClock)
         assert store.stats["2026-12-26"]["raum_erstellt"] == 3  # only read
 
 
+def test_counters_of_the_test_rounds(tmp_path: Path, clock: FakeClock) -> None:  # E-79
+    names = ["runde_herz", "entscheidung_mitspielen", "entscheidung_aussetzen"]
+    with make(tmp_path, clock) as client:
+        for name in names:
+            manager_of(client).stats.count(name)
+        values = ask(client).json()["werte"]
+    assert [values[name][-1] for name in names] == [1, 1, 1]
+    order = list(values)
+    after = order.index("runde_gespielt") + 1
+    assert order[after : after + 3] == names
+
+
 def test_store_failure(tmp_path: Path, clock: FakeClock, monkeypatch: pytest.MonkeyPatch) -> None:
     async def broken(first_day: str) -> dict[str, dict[str, int]]:
         raise OSError
