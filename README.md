@@ -4,7 +4,9 @@ Online-Version des Kartenspiels **Stichfieber**: Jeder Spieler spielt auf seinem
 
 ## Stand
 
-Phase 5 von 8: Spiel-Engine (`engine/`), lokaler Server (`server/`), Handy-Ansicht und Tisch-Ansicht für ein Tablet (`web/`, Preact + Vite + TypeScript, gestaltet nach dem Design System „Stichfieber“). Man kann eine komplette Partie mit 3 bis 5 Handys im WLAN spielen, auf Wunsch mit einem Tablet als gemeinsamem Spielfeld. Nächster Schritt: Ausrollen auf Cloud Run (siehe `docs/technisches-konzept.md`, Abschnitt 13).
+Das Spiel läuft unter [stichfieber.de](https://stichfieber.de) auf Cloud Run. Fertig sind Spiel-Engine (`engine/`), Server (`server/`), Handy-Ansicht und Tisch-Ansicht für ein Tablet (`web/`, Preact + Vite + TypeScript), Computergegner, Übungsrunde, englische Fassung und vier umschaltbare Designs. Man spielt zu dritt bis zu fünft, am selben Tisch oder von unterwegs.
+
+Aktuell: Schritt 7 von 8, Testrunden mit Familie und Freunden (siehe `docs/technisches-konzept.md`, Abschnitt 13). Schritt 8, die Computergegner, ist schon umgesetzt.
 
 ## Entwicklung
 
