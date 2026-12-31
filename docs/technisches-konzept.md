@@ -213,7 +213,7 @@ stichfieber/
 
 ## 13. Umsetzungsschritte
 
-1. **Regeln einfrieren** (umgesetzt): Regel-Kennungen R-01 bis R-14 ins Regeldokument übernehmen. *Abnahme:* keine offene Regelfrage mehr.
+1. **Regeln einfrieren** (umgesetzt, Kennungen R-01 bis R-15 stehen in Abschnitt 5 statt im Regeldokument): Regel-Kennungen festlegen. *Abnahme:* keine offene Regelfrage mehr.
 2. **Spiel-Engine** (umgesetzt): Zustandsmaschine, Regeln, Wertung, 5-Spieler-Variante. *Abnahme:* alle Regeltests grün, 10.000 Zufallspartien ohne Fehler.
 3. **Server lokal** (umgesetzt): Räume, WebSocket-Protokoll, Sichtfilter, Wiederverbinden, Firestore-Emulator. *Abnahme:* eine Partie mit 4 Testclients per Skript, Neustart mitten im Spiel ohne Datenverlust.
 4. **Handy-Ansicht** (umgesetzt): Beitritt, Kartenhand, alle Aktionen, kompakte Spielfeld-Leiste, Gestaltung nach Design System. *Abnahme:* komplette Partie mit 4 Handys im WLAN.
