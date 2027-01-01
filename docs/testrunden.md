@@ -40,6 +40,9 @@ Einmal insgesamt, nach den gewerteten Partien und in einer eigenen Partie.
 
 | Nr. | Datum | Version | Schwerpunkt | Spieler am Tisch / außerhalb / Computer | Partien beendet / gestartet | Bestanden |
 |---|---|---|---|---|---|---|
+| 1 | 2026-12-31 | 2026.12.31 | S4, mit Tablet als Tisch | 5 / 0 / 0 | mindestens 3 / mindestens 3 | ja |
+
+Zu Abend 1: gespielt bis nach Mitternacht, am Tag danach aus der Erinnerung eingetragen. Kein Abbruch wegen eines Fehlers, keine falsche Regel oder Wertung, keine Befunde. Genaue Partienzahl und Beginn sind nicht notiert; die Version gilt, wenn nach etwa 19:20 Uhr begonnen wurde. Nutzungszahlen vom 31.12. und 01.01. zusammen, auch von anderen Runden: 7 Partien zu fünft gestartet, alle 19 beendeten Partien unter 30 Minuten.
 
 ## Befundklassen
 
